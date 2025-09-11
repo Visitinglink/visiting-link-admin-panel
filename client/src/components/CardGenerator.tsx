@@ -21,8 +21,11 @@ import {
   Calendar,
   Smartphone,
   MessageSquare,
-  GripVertical
+  GripVertical,
+  Layout,
+  Sparkles
 } from 'lucide-react';
+import { CARD_LAYOUTS, CARD_THEMES, DEFAULT_LAYOUT, DEFAULT_THEME, CardLayout, CardTheme } from '../types/cardLayouts';
 
 interface CardSection {
   id: string;
@@ -71,10 +74,12 @@ interface CardData {
       accent?: string;
     };
     fontFamily?: string;
+    theme?: string;
   };
   layout?: {
     sectionOrder?: string[];
     sectionStates?: Record<string, boolean>;
+    cardLayout?: string;
   };
 }
 
@@ -85,7 +90,11 @@ interface CardGeneratorProps {
 }
 
 const CardGenerator: React.FC<CardGeneratorProps> = ({ initialData, submissionId, customizedCardId }) => {
-  const [activeTab, setActiveTab] = useState<'content' | 'design' | 'layout'>('content');
+  const [activeTab, setActiveTab] = useState<'content' | 'design' | 'themes' | 'layout'>('content');
+  
+  // Layout and theme selection
+  const [selectedLayout, setSelectedLayout] = useState<CardLayout>(DEFAULT_LAYOUT);
+  const [selectedTheme, setSelectedTheme] = useState<CardTheme>(DEFAULT_THEME);
   
   // Form data with all sections
   const [formData, setFormData] = useState({
@@ -188,6 +197,22 @@ const CardGenerator: React.FC<CardGeneratorProps> = ({ initialData, submissionId
           textColor: initialData.design?.colors?.text || prev.textColor,
           font: initialData.design?.fontFamily || prev.font
         }));
+        
+        // Apply saved theme if available
+        if (initialData.design?.theme) {
+          const savedTheme = CARD_THEMES.find(t => t.id === initialData.design?.theme);
+          if (savedTheme) {
+            setSelectedTheme(savedTheme);
+          }
+        }
+      }
+      
+      // Apply saved layout if available
+      if (initialData.layout?.cardLayout) {
+        const savedLayout = CARD_LAYOUTS.find(l => l.id === initialData.layout?.cardLayout);
+        if (savedLayout) {
+          setSelectedLayout(savedLayout);
+        }
       }
     }
   }, [initialData]);
@@ -258,15 +283,17 @@ const CardGenerator: React.FC<CardGeneratorProps> = ({ initialData, submissionId
       ...formData,
       design: {
         colors: {
-          background: design.backgroundColor,
-          text: design.textColor,
-          accent: design.backgroundColor
+          background: selectedTheme.colors.background,
+          text: selectedTheme.colors.text,
+          accent: selectedTheme.colors.accent
         },
-        fontFamily: design.font
+        fontFamily: selectedTheme.fonts.primary,
+        theme: selectedTheme.id
       },
       layout: {
         sectionOrder,
-        sectionStates // Save which sections are enabled/disabled
+        sectionStates, // Save which sections are enabled/disabled
+        cardLayout: selectedLayout.id
       }
     };
     
@@ -423,214 +450,258 @@ const CardGenerator: React.FC<CardGeneratorProps> = ({ initialData, submissionId
   const CardPreview = () => {
     const enabledSections = sections.filter(s => s.enabled).sort((a, b) => a.order - b.order);
     
+    // For side-by-side layouts, separate profile from other sections
+    const profileSection = enabledSections.find(s => s.id === 'profile');
+    const otherSections = enabledSections.filter(s => s.id !== 'profile');
+    
     return (
       <div 
-        className="rounded-xl shadow-lg overflow-hidden max-w-sm mx-auto"
+        className={selectedLayout.styles.card}
         style={{ 
-          background: `linear-gradient(135deg, ${design.backgroundColor} 0%, ${design.backgroundColor}dd 100%)`,
-          color: design.textColor,
-          fontFamily: design.font
+          background: selectedTheme.effects.gradient || selectedTheme.colors.background,
+          color: selectedTheme.colors.text,
+          fontFamily: selectedTheme.fonts.primary,
+          boxShadow: selectedTheme.effects.shadow || '0 10px 25px -3px rgba(0, 0, 0, 0.1)',
+          border: selectedTheme.effects.border || 'none'
         }}
       >
-        {enabledSections.map((section) => {
-          switch (section.id) {
-            case 'profile':
-              return (
-                <div key={section.id} className="p-6 text-center border-b border-white border-opacity-20">
-                  <img 
-                    src={formData.profilePic}
-                    alt={formData.name}
-                    className="w-20 h-20 rounded-full object-cover mx-auto mb-4 border-3 border-white shadow-lg"
-                  />
-                  <h1 className="text-2xl font-bold mb-1">{formData.name}</h1>
-                  <p className="opacity-90 mb-1">{formData.title}</p>
-                  <p className="text-sm opacity-75 mb-2">{formData.company}</p>
-                  {formData.tagline && (
-                    <p className="text-sm italic opacity-80">"{formData.tagline}"</p>
-                  )}
-                </div>
-              );
-
-            case 'contact':
-              return (
-                <div key={section.id} className="p-4 border-b border-white border-opacity-20">
-                  <h3 className="font-semibold mb-3 flex items-center">
-                    <Phone className="h-4 w-4 mr-2" />
-                    Contact Details
-                  </h3>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex items-center">
-                      <Phone className="h-3 w-3 mr-2 opacity-75" />
-                      <span>{formData.phone}</span>
-                    </div>
-                    <div className="flex items-center">
-                      <Mail className="h-3 w-3 mr-2 opacity-75" />
-                      <span>{formData.email}</span>
-                    </div>
-                    <div className="flex items-center">
-                      <Globe className="h-3 w-3 mr-2 opacity-75" />
-                      <span>{formData.website}</span>
-                    </div>
-                  </div>
-                </div>
-              );
-
-            case 'social':
-              return (
-                <div key={section.id} className="p-4 border-b border-white border-opacity-20">
-                  <h3 className="font-semibold mb-3 flex items-center">
-                    <Facebook className="h-4 w-4 mr-2" />
-                    Social Media
-                  </h3>
-                  <div className="flex justify-center space-x-4">
-                    <Facebook className="h-5 w-5 hover:opacity-70 cursor-pointer transition-opacity" />
-                    <Instagram className="h-5 w-5 hover:opacity-70 cursor-pointer transition-opacity" />
-                    <Linkedin className="h-5 w-5 hover:opacity-70 cursor-pointer transition-opacity" />
-                    <Twitter className="h-5 w-5 hover:opacity-70 cursor-pointer transition-opacity" />
-                  </div>
-                </div>
-              );
-
-            case 'about':
-              return (
-                <div key={section.id} className="p-4 border-b border-white border-opacity-20">
-                  <h3 className="font-semibold mb-3 flex items-center">
-                    <User className="h-4 w-4 mr-2" />
-                    About
-                  </h3>
-                  <p className="text-sm opacity-90 leading-relaxed">{formData.about}</p>
-                </div>
-              );
-
-            case 'services':
-              return (
-                <div key={section.id} className="p-4 border-b border-white border-opacity-20">
-                  <h3 className="font-semibold mb-3 flex items-center">
-                    <Briefcase className="h-4 w-4 mr-2" />
-                    Services
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {formData.services.map((service, index) => (
-                      <span key={index} className="bg-white bg-opacity-20 px-2 py-1 rounded-md text-xs">
-                        {service}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              );
-
-            case 'portfolio':
-              return (
-                <div key={section.id} className="p-4 border-b border-white border-opacity-20">
-                  <h3 className="font-semibold mb-3 flex items-center">
-                    <Image className="h-4 w-4 mr-2" />
-                    Portfolio
-                  </h3>
-                  <div className="space-y-3">
-                    {formData.portfolio.slice(0, 2).map((item, index) => (
-                      <div key={index} className="flex items-center space-x-3">
-                        <img 
-                          src={item.image} 
-                          alt={item.title}
-                          className="w-12 h-8 object-cover rounded"
-                        />
-                        <div>
-                          <p className="text-sm font-medium">{item.title}</p>
-                          <p className="text-xs opacity-75">{item.description}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-
-            case 'appointments':
-              return (
-                <div key={section.id} className="p-4 border-b border-white border-opacity-20">
-                  <h3 className="font-semibold mb-3 flex items-center">
-                    <Calendar className="h-4 w-4 mr-2" />
-                    Appointments
-                  </h3>
-                  <div className="space-y-2">
-                    {formData.appointments.slice(0, 3).map((slot, index) => (
-                      <div key={index} className="flex justify-between items-center text-sm">
-                        <span>{slot.day}</span>
-                        <span className={`px-2 py-1 rounded text-xs ${
-                          slot.available 
-                            ? 'bg-green-500 bg-opacity-20 text-green-100' 
-                            : 'bg-red-500 bg-opacity-20 text-red-100'
-                        }`}>
-                          {slot.available ? 'Available' : 'Booked'}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-
-            case 'location':
-              return (
-                <div key={section.id} className="p-4 border-b border-white border-opacity-20">
-                  <h3 className="font-semibold mb-3 flex items-center">
-                    <MapPin className="h-4 w-4 mr-2" />
-                    Location
-                  </h3>
-                  <div className="text-sm space-y-2">
-                    <p>{formData.address}</p>
-                    <div className="bg-white bg-opacity-20 rounded p-2 text-center">
-                      <MapPin className="h-8 w-8 mx-auto mb-1 opacity-75" />
-                      <p className="text-xs opacity-75">Google Maps Preview</p>
-                    </div>
-                  </div>
-                </div>
-              );
-
-            case 'appDownload':
-              return (
-                <div key={section.id} className="p-4 border-b border-white border-opacity-20">
-                  <h3 className="font-semibold mb-3 flex items-center">
-                    <Smartphone className="h-4 w-4 mr-2" />
-                    Download App
-                  </h3>
-                  <div className="text-center">
-                    <p className="text-sm mb-3">{formData.appDownload.appName}</p>
-                    <p className="text-xs opacity-75 mb-3">{formData.appDownload.description}</p>
-                    <div className="flex justify-center space-x-2">
-                      <div className="bg-white bg-opacity-20 px-3 py-1 rounded text-xs">Play Store</div>
-                      <div className="bg-white bg-opacity-20 px-3 py-1 rounded text-xs">App Store</div>
-                    </div>
-                  </div>
-                </div>
-              );
-
-            case 'contactForm':
-              return (
-                <div key={section.id} className="p-4">
-                  <h3 className="font-semibold mb-3 flex items-center">
-                    <MessageSquare className="h-4 w-4 mr-2" />
-                    {formData.contactForm.title}
-                  </h3>
-                  <p className="text-xs opacity-75 mb-3">{formData.contactForm.description}</p>
-                  <div className="space-y-2">
-                    {formData.contactForm.fields.slice(0, 2).map((field, index) => (
-                      <div key={index} className="bg-white bg-opacity-20 rounded px-2 py-1">
-                        <p className="text-xs opacity-75">{field}</p>
-                      </div>
-                    ))}
-                    <div className="bg-white bg-opacity-30 rounded px-2 py-1 text-center">
-                      <p className="text-xs">Send Message</p>
-                    </div>
-                  </div>
-                </div>
-              );
-
-            default:
-              return null;
-          }
-        })}
+        {/* For side-by-side layouts (modern), render profile and content separately */}
+        {selectedLayout.id === 'modern' ? (
+          <div className="flex">
+            {/* Profile Section */}
+            {profileSection && (
+              <div className={selectedLayout.styles.profile}>
+                <img 
+                  src={formData.profilePic}
+                  alt={formData.name}
+                  className="w-16 h-16 rounded-full object-cover mx-auto mb-3 border-2 border-white shadow-lg"
+                />
+                <h1 className="text-lg font-bold mb-1">{formData.name}</h1>
+                <p className="text-xs opacity-90 mb-1">{formData.title}</p>
+                <p className="text-xs opacity-75 mb-2">{formData.company}</p>
+                {formData.tagline && (
+                  <p className="text-xs italic opacity-80">"{formData.tagline}"</p>
+                )}
+              </div>
+            )}
+            
+            {/* Content Sections */}
+            <div className="flex-1">
+              {otherSections.map((section) => {
+                return renderSection(section);
+              })}
+            </div>
+          </div>
+        ) : (
+          /* For vertical layouts, render all sections normally */
+          enabledSections.map((section) => {
+            return renderSection(section);
+          })
+        )}
       </div>
     );
   };
+
+  const renderSection = (section: CardSection) => {
+    switch (section.id) {
+      case "profile":
+        if (selectedLayout.id === "modern") return null;
+        return (
+          <div key={section.id} className={selectedLayout.styles.profile}>
+            <img
+              src={formData.profilePic}
+              alt={formData.name}
+              className="w-20 h-20 rounded-full object-cover mx-auto mb-4 border-3 border-white shadow-lg"
+            />
+            <h1 className="text-2xl font-bold mb-1">{formData.name}</h1>
+            <p className="opacity-90 mb-1">{formData.title}</p>
+            <p className="text-sm opacity-75 mb-2">{formData.company}</p>
+            {formData.tagline && (
+              <p className="text-sm italic opacity-80">"{formData.tagline}"</p>
+            )}
+          </div>
+        );
+  
+      case "contact":
+        return (
+          <div key={section.id} className={selectedLayout.styles.sections}>
+            <h3 className="font-semibold mb-3 flex items-center">
+              <Phone className="h-4 w-4 mr-2" />
+              Contact Details
+            </h3>
+            <div className="space-y-2 text-sm">
+              <div className="flex items-center">
+                <Phone className="h-3 w-3 mr-2 opacity-75" />
+                <span>{formData.phone}</span>
+              </div>
+              <div className="flex items-center">
+                <Mail className="h-3 w-3 mr-2 opacity-75" />
+                <span>{formData.email}</span>
+              </div>
+              <div className="flex items-center">
+                <Globe className="h-3 w-3 mr-2 opacity-75" />
+                <span>{formData.website}</span>
+              </div>
+            </div>
+          </div>
+        );
+  
+      case "social":
+        return (
+          <div key={section.id} className={selectedLayout.styles.sections}>
+            <h3 className="font-semibold mb-3 flex items-center">
+              <Facebook className="h-4 w-4 mr-2" />
+              Social Media
+            </h3>
+            <div className="flex justify-center space-x-4">
+              <Facebook className="h-5 w-5 hover:opacity-70 cursor-pointer transition-opacity" />
+              <Instagram className="h-5 w-5 hover:opacity-70 cursor-pointer transition-opacity" />
+              <Linkedin className="h-5 w-5 hover:opacity-70 cursor-pointer transition-opacity" />
+              <Twitter className="h-5 w-5 hover:opacity-70 cursor-pointer transition-opacity" />
+            </div>
+          </div>
+        );
+  
+      case "about":
+        return (
+          <div key={section.id} className={selectedLayout.styles.sections}>
+            <h3 className="font-semibold mb-3 flex items-center">
+              <User className="h-4 w-4 mr-2" />
+              About
+            </h3>
+            <p className="text-sm opacity-90 leading-relaxed">{formData.about}</p>
+          </div>
+        );
+  
+      case "services":
+        return (
+          <div key={section.id} className={selectedLayout.styles.sections}>
+            <h3 className="font-semibold mb-3 flex items-center">
+              <Briefcase className="h-4 w-4 mr-2" />
+              Services
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {formData.services.map((service, index) => (
+                <span key={index} className="bg-white bg-opacity-20 px-2 py-1 rounded-md text-xs">
+                  {service}
+                </span>
+              ))}
+            </div>
+          </div>
+        );
+  
+      case "portfolio":
+        return (
+          <div key={section.id} className={selectedLayout.styles.sections}>
+            <h3 className="font-semibold mb-3 flex items-center">
+              <Image className="h-4 w-4 mr-2" />
+              Portfolio
+            </h3>
+            <div className="space-y-3">
+              {formData.portfolio.slice(0, 2).map((item, index) => (
+                <div key={index} className="flex items-center space-x-3">
+                  <img
+                    src={item.image}
+                    alt={item.title}
+                    className="w-12 h-8 object-cover rounded"
+                  />
+                  <div>
+                    <p className="text-sm font-medium">{item.title}</p>
+                    <p className="text-xs opacity-75">{item.description}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+  
+      case "appointments":
+        return (
+          <div key={section.id} className={selectedLayout.styles.sections}>
+            <h3 className="font-semibold mb-3 flex items-center">
+              <Calendar className="h-4 w-4 mr-2" />
+              Appointments
+            </h3>
+            <div className="space-y-2">
+              {formData.appointments.slice(0, 3).map((slot, index) => (
+                <div key={index} className="flex justify-between items-center text-sm">
+                  <span>{slot.day}</span>
+                  <span
+                    className={`px-2 py-1 rounded text-xs ${
+                      slot.available
+                        ? "bg-green-500 bg-opacity-20 text-green-100"
+                        : "bg-red-500 bg-opacity-20 text-red-100"
+                    }`}
+                  >
+                    {slot.available ? "Available" : "Booked"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+  
+      case "location":
+        return (
+          <div key={section.id} className={selectedLayout.styles.sections}>
+            <h3 className="font-semibold mb-3 flex items-center">
+              <MapPin className="h-4 w-4 mr-2" />
+              Location
+            </h3>
+            <div className="text-sm space-y-2">
+              <p>{formData.address}</p>
+              <div className="bg-white bg-opacity-20 rounded p-2 text-center">
+                <MapPin className="h-8 w-8 mx-auto mb-1 opacity-75" />
+                <p className="text-xs opacity-75">Google Maps Preview</p>
+              </div>
+            </div>
+          </div>
+        );
+  
+      case "appDownload":
+        return (
+          <div key={section.id} className={selectedLayout.styles.sections}>
+            <h3 className="font-semibold mb-3 flex items-center">
+              <Smartphone className="h-4 w-4 mr-2" />
+              Download App
+            </h3>
+            <div className="text-center">
+              <p className="text-sm mb-3">{formData.appDownload.appName}</p>
+              <p className="text-xs opacity-75 mb-3">{formData.appDownload.description}</p>
+              <div className="flex justify-center space-x-2">
+                <div className="bg-white bg-opacity-20 px-3 py-1 rounded text-xs">Play Store</div>
+                <div className="bg-white bg-opacity-20 px-3 py-1 rounded text-xs">App Store</div>
+              </div>
+            </div>
+          </div>
+        );
+  
+      case "contactForm":
+        return (
+          <div key={section.id} className={selectedLayout.styles.sections}>
+            <h3 className="font-semibold mb-3 flex items-center">
+              <MessageSquare className="h-4 w-4 mr-2" />
+              {formData.contactForm.title}
+            </h3>
+            <p className="text-xs opacity-75 mb-3">{formData.contactForm.description}</p>
+            <div className="space-y-2">
+              {formData.contactForm.fields.slice(0, 2).map((field, index) => (
+                <div key={index} className="bg-white bg-opacity-20 rounded px-2 py-1">
+                  <p className="text-xs opacity-75">{field}</p>
+                </div>
+              ))}
+              <div className="bg-white bg-opacity-30 rounded px-2 py-1 text-center">
+                <p className="text-xs">Send Message</p>
+              </div>
+            </div>
+          </div>
+        );
+  
+      default:
+        return null;
+    }
+  };
+  
 
   return (
     <div className="p-6 space-y-6">
@@ -669,13 +740,14 @@ const CardGenerator: React.FC<CardGeneratorProps> = ({ initialData, submissionId
               {[
                 { id: 'content', name: 'Content', icon: Type },
                 { id: 'design', name: 'Design', icon: Palette },
+                { id: 'themes', name: 'Themes', icon: Sparkles },
                 { id: 'layout', name: 'Layout', icon: Move }
               ].map((tab) => {
                 const Icon = tab.icon;
                 return (
                   <button
                     key={tab.id}
-                    onClick={() => setActiveTab(tab.id as 'content' | 'design' | 'layout')}
+                    onClick={() => setActiveTab(tab.id as 'content' | 'design' | 'themes' | 'layout')}
                     className={`flex items-center space-x-2 py-4 border-b-2 font-medium text-sm transition-colors ${
                       activeTab === tab.id
                         ? 'border-blue-500 text-blue-600'
@@ -978,6 +1050,91 @@ const CardGenerator: React.FC<CardGeneratorProps> = ({ initialData, submissionId
                       </option>
                     ))}
                   </select>
+                </div>
+              </div>
+            )}
+
+            {/* Themes Tab */}
+            {activeTab === 'themes' && (
+              <div className="space-y-6">
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Choose a Theme</h3>
+                  <p className="text-sm text-gray-600 mb-6">Select a pre-designed theme that includes colors, fonts, and effects</p>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {CARD_THEMES.map((theme) => (
+                      <button
+                        key={theme.id}
+                        onClick={() => {
+                          setIsSaved(false);
+                          setSelectedTheme(theme);
+                        }}
+                        className={`p-4 rounded-lg border-2 transition-all text-left ${
+                          selectedTheme.id === theme.id
+                            ? 'border-blue-500 ring-2 ring-blue-200'
+                            : 'border-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        <div className="flex items-center space-x-3 mb-3">
+                          <div 
+                            className="w-8 h-8 rounded-full border-2 border-white shadow-lg"
+                            style={{ backgroundColor: theme.colors.primary }}
+                          ></div>
+                          <div>
+                            <h4 className="font-semibold text-gray-900">{theme.name}</h4>
+                            <p className="text-sm text-gray-600">{theme.description}</p>
+                          </div>
+                        </div>
+                        <div className="flex space-x-2">
+                          <div 
+                            className="w-4 h-4 rounded border"
+                            style={{ backgroundColor: theme.colors.primary }}
+                          ></div>
+                          <div 
+                            className="w-4 h-4 rounded border"
+                            style={{ backgroundColor: theme.colors.secondary }}
+                          ></div>
+                          <div 
+                            className="w-4 h-4 rounded border"
+                            style={{ backgroundColor: theme.colors.accent }}
+                          ></div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Choose a Layout</h3>
+                  <p className="text-sm text-gray-600 mb-6">Select how your card sections are arranged</p>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {CARD_LAYOUTS.map((layout) => (
+                      <button
+                        key={layout.id}
+                        onClick={() => {
+                          setIsSaved(false);
+                          setSelectedLayout(layout);
+                        }}
+                        className={`p-4 rounded-lg border-2 transition-all text-left ${
+                          selectedLayout.id === layout.id
+                            ? 'border-blue-500 ring-2 ring-blue-200'
+                            : 'border-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        <div className="flex items-center space-x-3 mb-3">
+                          <Layout className="h-6 w-6 text-gray-600" />
+                          <div>
+                            <h4 className="font-semibold text-gray-900">{layout.name}</h4>
+                            <p className="text-sm text-gray-600">{layout.description}</p>
+                          </div>
+                        </div>
+                        <div className="text-xs text-gray-500 bg-gray-50 p-2 rounded">
+                          {layout.preview}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
