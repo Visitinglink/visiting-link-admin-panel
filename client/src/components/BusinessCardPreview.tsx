@@ -22,7 +22,8 @@ import {
   MessageSquare
 } from 'lucide-react';
 import QRCode from 'react-qr-code';
-import { CARD_LAYOUTS, CARD_THEMES, DEFAULT_LAYOUT, DEFAULT_THEME } from '../types/cardLayouts';
+import { CARD_TEMPLATES, DEFAULT_TEMPLATE } from '../types/cardTemplates';
+import CardSelector from './CardSelector';
 
 interface Business {
   _id: string;
@@ -132,14 +133,10 @@ const BusinessCardPreview: React.FC<BusinessCardPreviewProps> = ({
   const [showQR, setShowQR] = useState(false);
   const [shareableLink] = useState(`https://cardgen.demo/card/${business._id}`);
 
-  // Determine layout and theme
-  const selectedLayout = business.customizedCard?.layout?.cardLayout 
-    ? CARD_LAYOUTS.find(l => l.id === business.customizedCard?.layout?.cardLayout) || DEFAULT_LAYOUT
-    : DEFAULT_LAYOUT;
-  
-  const selectedTheme = business.customizedCard?.design?.theme 
-    ? CARD_THEMES.find(t => t.id === business.customizedCard?.design?.theme) || DEFAULT_THEME
-    : DEFAULT_THEME;
+  // Determine template
+  const selectedTemplate = business.customizedCard?.layout?.cardLayout 
+    ? CARD_TEMPLATES.find(t => t.id === business.customizedCard?.layout?.cardLayout) || DEFAULT_TEMPLATE
+    : DEFAULT_TEMPLATE;
 
   // Use customized card data if available, otherwise use default data
   const cardData = business.customizedCard ? {
@@ -322,273 +319,12 @@ const BusinessCardPreview: React.FC<BusinessCardPreviewProps> = ({
               )}
             </div>
             
-            {/* Comprehensive Card Preview */}
-            <div 
-              className={selectedLayout.styles.card}
-              style={{
-                background: selectedTheme.effects.gradient || selectedTheme.colors.background,
-                color: selectedTheme.colors.text,
-                fontFamily: selectedTheme.fonts.primary,
-                boxShadow: selectedTheme.effects.shadow || '0 10px 25px -3px rgba(0, 0, 0, 0.1)',
-                border: selectedTheme.effects.border || 'none'
-              }}
-            >
-              {/* For side-by-side layouts (modern), render profile and content separately */}
-              {selectedLayout.id === 'modern' ? (
-                <div className="flex">
-                  {/* Profile Section */}
-                  <div className={selectedLayout.styles.profile}>
-                    <img 
-                      src={cardData.profilePic}
-                      alt={cardData.name}
-                      className="w-16 h-16 rounded-full object-cover mx-auto mb-3 border-2 border-white shadow-lg"
-                    />
-                    <h1 className="text-lg font-bold mb-1">{cardData.name}</h1>
-                    <p className="text-xs opacity-90 mb-1">{cardData.title}</p>
-                    <p className="text-xs opacity-75 mb-2">{cardData.company}</p>
-                    {cardData.tagline && (
-                      <p className="text-xs italic opacity-80">"{cardData.tagline}"</p>
-                    )}
-                  </div>
-                  
-                  {/* Content Sections */}
-                  <div className="flex-1">
-                    {/* Contact Details */}
-                    <div className={selectedLayout.styles.sections}>
-                      <h3 className="font-semibold mb-2 flex items-center text-sm">
-                        <Phone className="h-3 w-3 mr-1" />
-                        Contact
-                      </h3>
-                      <div className="space-y-1 text-xs">
-                        <div className="flex items-center">
-                          <Phone className="h-2 w-2 mr-1 opacity-75" />
-                          <span>{cardData.phone}</span>
-                        </div>
-                        <div className="flex items-center">
-                          <Mail className="h-2 w-2 mr-1 opacity-75" />
-                          <span>{cardData.email}</span>
-                        </div>
-                        <div className="flex items-center">
-                          <Globe className="h-2 w-2 mr-1 opacity-75" />
-                          <span>{cardData.website}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Social Media */}
-                    <div className={selectedLayout.styles.sections}>
-                      <h3 className="font-semibold mb-2 flex items-center text-sm">
-                        <Facebook className="h-3 w-3 mr-1" />
-                        Social
-                      </h3>
-                      <div className="flex space-x-2">
-                        <Facebook className="h-4 w-4 hover:opacity-70 cursor-pointer transition-opacity" />
-                        <Instagram className="h-4 w-4 hover:opacity-70 cursor-pointer transition-opacity" />
-                        <Linkedin className="h-4 w-4 hover:opacity-70 cursor-pointer transition-opacity" />
-                        <Twitter className="h-4 w-4 hover:opacity-70 cursor-pointer transition-opacity" />
-                      </div>
-                    </div>
-
-                    {/* About */}
-                    <div className={selectedLayout.styles.sections}>
-                      <h3 className="font-semibold mb-2 flex items-center text-sm">
-                        <User className="h-3 w-3 mr-1" />
-                        About
-                      </h3>
-                      <p className="text-xs opacity-90 leading-relaxed">{cardData.about}</p>
-                    </div>
-
-                    {/* Services */}
-                    <div className={selectedLayout.styles.sections}>
-                      <h3 className="font-semibold mb-2 flex items-center text-sm">
-                        <Briefcase className="h-3 w-3 mr-1" />
-                        Services
-                      </h3>
-                      <div className="flex flex-wrap gap-1">
-                        {cardData.services.slice(0, 3).map((service: string, index: number) => (
-                          <span key={index} className="bg-white bg-opacity-20 px-1 py-0.5 rounded text-xs">
-                            {service}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                /* For vertical layouts, render all sections normally */
-                <>
-                  {/* Profile Header */}
-                  <div className={selectedLayout.styles.profile}>
-                    <img 
-                      src={cardData.profilePic}
-                      alt={cardData.name}
-                      className="w-20 h-20 rounded-full object-cover mx-auto mb-4 border-3 border-white shadow-lg"
-                    />
-                    <h1 className="text-2xl font-bold mb-1">{cardData.name}</h1>
-                    <p className="opacity-90 mb-1">{cardData.title}</p>
-                    <p className="text-sm opacity-75 mb-2">{cardData.company}</p>
-                    {cardData.tagline && (
-                      <p className="text-sm italic opacity-80">"{cardData.tagline}"</p>
-                    )}
-                  </div>
-
-                  {/* Contact Details */}
-                  <div className={selectedLayout.styles.sections}>
-                    <h3 className="font-semibold mb-3 flex items-center">
-                      <Phone className="h-4 w-4 mr-2" />
-                      Contact Details
-                    </h3>
-                    <div className="space-y-2 text-sm">
-                      <div className="flex items-center">
-                        <Phone className="h-3 w-3 mr-2 opacity-75" />
-                        <span>{cardData.phone}</span>
-                      </div>
-                      <div className="flex items-center">
-                        <Mail className="h-3 w-3 mr-2 opacity-75" />
-                        <span>{cardData.email}</span>
-                      </div>
-                      <div className="flex items-center">
-                        <Globe className="h-3 w-3 mr-2 opacity-75" />
-                        <span>{cardData.website}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Social Media */}
-                  <div className={selectedLayout.styles.sections}>
-                    <h3 className="font-semibold mb-3 flex items-center">
-                      <Facebook className="h-4 w-4 mr-2" />
-                      Social Media
-                    </h3>
-                    <div className="flex justify-center space-x-4">
-                      <Facebook className="h-5 w-5 hover:opacity-70 cursor-pointer transition-opacity" />
-                      <Instagram className="h-5 w-5 hover:opacity-70 cursor-pointer transition-opacity" />
-                      <Linkedin className="h-5 w-5 hover:opacity-70 cursor-pointer transition-opacity" />
-                      <Twitter className="h-5 w-5 hover:opacity-70 cursor-pointer transition-opacity" />
-                    </div>
-                  </div>
-
-                  {/* About */}
-                  <div className={selectedLayout.styles.sections}>
-                    <h3 className="font-semibold mb-3 flex items-center">
-                      <User className="h-4 w-4 mr-2" />
-                      About
-                    </h3>
-                    <p className="text-sm opacity-90 leading-relaxed">{cardData.about}</p>
-                  </div>
-
-                  {/* Services */}
-                  <div className={selectedLayout.styles.sections}>
-                    <h3 className="font-semibold mb-3 flex items-center">
-                      <Briefcase className="h-4 w-4 mr-2" />
-                      Services
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                      {cardData.services.map((service: string, index: number) => (
-                        <span key={index} className="bg-white bg-opacity-20 px-2 py-1 rounded-md text-xs">
-                          {service}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Portfolio */}
-                  <div className={selectedLayout.styles.sections}>
-                    <h3 className="font-semibold mb-3 flex items-center">
-                      <Image className="h-4 w-4 mr-2" />
-                      Portfolio
-                    </h3>
-                    <div className="space-y-3">
-                      {cardData.portfolio.slice(0, 2).map((item: { title: string; description: string; image: string }, index: number) => (
-                        <div key={index} className="flex items-center space-x-3">
-                          <img 
-                            src={item.image} 
-                            alt={item.title}
-                            className="w-12 h-8 object-cover rounded"
-                          />
-                          <div>
-                            <p className="text-sm font-medium">{item.title}</p>
-                            <p className="text-xs opacity-75">{item.description}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Appointments */}
-                  <div className={selectedLayout.styles.sections}>
-                    <h3 className="font-semibold mb-3 flex items-center">
-                      <Calendar className="h-4 w-4 mr-2" />
-                      Appointments
-                    </h3>
-                    <div className="space-y-2">
-                      {cardData.appointments.slice(0, 3).map((slot: { day: string; time: string; available: boolean }, index: number) => (
-                        <div key={index} className="flex justify-between items-center text-sm">
-                          <span>{slot.day}</span>
-                          <span className={`px-2 py-1 rounded text-xs ${
-                            slot.available 
-                              ? 'bg-green-500 bg-opacity-20 text-green-100' 
-                              : 'bg-red-500 bg-opacity-20 text-red-100'
-                          }`}>
-                            {slot.available ? 'Available' : 'Booked'}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Location */}
-                  <div className={selectedLayout.styles.sections}>
-                    <h3 className="font-semibold mb-3 flex items-center">
-                      <MapPin className="h-4 w-4 mr-2" />
-                      Location
-                    </h3>
-                    <div className="text-sm space-y-2">
-                      <p>{cardData.address}</p>
-                      <div className="bg-white bg-opacity-20 rounded p-2 text-center">
-                        <MapPin className="h-8 w-8 mx-auto mb-1 opacity-75" />
-                        <p className="text-xs opacity-75">Google Maps Preview</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* App Download */}
-                  <div className={selectedLayout.styles.sections}>
-                    <h3 className="font-semibold mb-3 flex items-center">
-                      <Smartphone className="h-4 w-4 mr-2" />
-                      Download App
-                    </h3>
-                    <div className="text-center">
-                      <p className="text-sm mb-3">{cardData.appDownload.appName}</p>
-                      <p className="text-xs opacity-75 mb-3">{cardData.appDownload.description}</p>
-                      <div className="flex justify-center space-x-2">
-                        <div className="bg-white bg-opacity-20 px-3 py-1 rounded text-xs">Play Store</div>
-                        <div className="bg-white bg-opacity-20 px-3 py-1 rounded text-xs">App Store</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Contact Form */}
-                  <div className={selectedLayout.styles.sections}>
-                    <h3 className="font-semibold mb-3 flex items-center">
-                      <MessageSquare className="h-4 w-4 mr-2" />
-                      {cardData.contactForm.title}
-                    </h3>
-                    <p className="text-xs opacity-75 mb-3">{cardData.contactForm.description}</p>
-                    <div className="space-y-2">
-                      {cardData.contactForm.fields.slice(0, 2).map((field: string, index: number) => (
-                        <div key={index} className="bg-white bg-opacity-20 rounded px-2 py-1">
-                          <p className="text-xs opacity-75">{field}</p>
-                        </div>
-                      ))}
-                      <div className="bg-white bg-opacity-30 rounded px-2 py-1 text-center">
-                        <p className="text-xs">Send Message</p>
-                      </div>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
+            {/* Card Preview using CardSelector */}
+            <CardSelector 
+              templateId={selectedTemplate.id}
+              data={cardData}
+              template={selectedTemplate}
+            />
           </div>
 
           {/* Actions Panel */}
