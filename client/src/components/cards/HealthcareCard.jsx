@@ -21,22 +21,17 @@ import {
   Activity
 } from 'lucide-react';
 
-interface HealthcareCardProps {
-  data: any;
-  template: any;
-}
-
-const HealthcareCard: React.FC<HealthcareCardProps> = ({ data, template }) => {
-  const [expandedSection, setExpandedSection] = useState<string | null>(null);
+const HealthcareCard = ({ data, template }) => {
+  const [expandedSection, setExpandedSection] = useState(null);
   const [activeTab, setActiveTab] = useState('appointments');
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
 
-  const toggleSection = (sectionId: string) => {
+  const toggleSection = (sectionId) => {
     setExpandedSection(expandedSection === sectionId ? null : sectionId);
   };
 
-  const getAvailableSlots = (day: string) => {
-    return data.appointments?.filter((slot: any) => slot.day === day && slot.available) || [];
+  const getAvailableSlots = (day) => {
+    return data.appointments?.filter((slot) => slot.day === day && slot.available) || [];
   };
 
   return (
@@ -115,7 +110,7 @@ const HealthcareCard: React.FC<HealthcareCardProps> = ({ data, template }) => {
                 Available Appointments
               </h3>
               <div className="space-y-2">
-                {(data.appointments || []).slice(0, 5).map((slot: any, index: number) => (
+                {(data.appointments || []).slice(0, 5).map((slot, index) => (
                   <div 
                     key={index}
                     className={`p-3 rounded-lg border-2 transition-all ${
@@ -164,7 +159,7 @@ const HealthcareCard: React.FC<HealthcareCardProps> = ({ data, template }) => {
                 Credentials
               </h3>
               <div className="space-y-2">
-                {(data.credentials || []).map((credential: string, index: number) => (
+                {(data.credentials || []).map((credential, index) => (
                   <div key={index} className="flex items-center space-x-2">
                     <CheckCircle className="h-4 w-4 text-green-500" />
                     <span className="text-sm">{credential}</span>
@@ -180,7 +175,7 @@ const HealthcareCard: React.FC<HealthcareCardProps> = ({ data, template }) => {
                 Services
               </h3>
               <div className="grid grid-cols-2 gap-2">
-                {(data.services || []).map((service: string, index: number) => (
+                {(data.services || []).map((service, index) => (
                   <div key={index} className="bg-white bg-opacity-30 rounded-lg p-2 text-center">
                     <div className="text-xs font-medium">{service}</div>
                   </div>
@@ -195,7 +190,7 @@ const HealthcareCard: React.FC<HealthcareCardProps> = ({ data, template }) => {
                 Insurance Accepted
               </h3>
               <div className="flex flex-wrap gap-1">
-                {(data.insuranceAccepted || []).map((insurance: string, index: number) => (
+                {(data.insuranceAccepted || []).map((insurance, index) => (
                   <span key={index} className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">
                     {insurance}
                   </span>

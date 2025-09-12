@@ -1,27 +1,9 @@
-const API_BASE = (import.meta as { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE = import.meta.env?.VITE_API_URL || 'http://localhost:5000/api';
 
-export interface LoginResponse {
-  success: boolean;
-  token: string;
-  user: {
-    id: string;
-    username: string;
-    role: string;
-  };
-}
-
-export interface AuthState {
-  isAuthenticated: boolean;
-  token: string | null;
-  user: {
-    id: string;
-    username: string;
-    role: string;
-  } | null;
-}
+// Interfaces removed - using JavaScript
 
 // Login with admin credentials
-export async function adminLogin(username: string, password: string): Promise<LoginResponse> {
+export async function adminLogin(username, password) {
   const res = await fetch(`${API_BASE}/auth/admin-login`, {
     method: 'POST',
     headers: {
@@ -39,12 +21,12 @@ export async function adminLogin(username: string, password: string): Promise<Lo
 }
 
 // Store auth data in localStorage
-export function setAuthData(authData: LoginResponse) {
+export function setAuthData(authData) {
   localStorage.setItem('auth', JSON.stringify(authData));
 }
 
 // Get auth data from localStorage
-export function getAuthData(): AuthState | null {
+export function getAuthData() {
   const authStr = localStorage.getItem('auth');
   if (!authStr) return null;
   
@@ -66,7 +48,7 @@ export function clearAuthData() {
 }
 
 // Get auth token
-export function getAuthToken(): string | null {
+export function getAuthToken() {
   const authData = getAuthData();
   return authData?.token || null;
 }

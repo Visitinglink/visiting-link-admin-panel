@@ -12,62 +12,14 @@ import BusinessCardPreview from './BusinessCardPreview';
 import * as XLSX from 'xlsx';
 import { getAllSubmissions, getCardBySubmissionId, getAllCardsDebug } from '../api/cards';
 
-interface Business {
-  _id: string;
-  name: string;
-  title?: string;
-  email?: string;
-  phone?: string;
-  status: 'Pending' | 'Completed' | 'Draft' | 'Published' | 'Archived';
-  createdAt: string;
-  company?: string;
-  customizedCard?: any; // The customized card if it exists
-}
+// Interfaces removed - using JavaScript
 
-interface CardData {
-  name: string;
-  title: string;
-  company: string;
-  tagline: string;
-  profilePic: string;
-  email: string;
-  phone: string;
-  website: string;
-  location: string;
-  address: string;
-  about: string;
-  services: string[];
-  portfolio: Array<{ title: string; description: string; image: string }>;
-  appointments: Array<{ day: string; time: string; available: boolean }>;
-  appDownload: {
-    appName: string;
-    description: string;
-    playStoreUrl: string;
-    appStoreUrl: string;
-  };
-  social: {
-    facebook: string;
-    instagram: string;
-    linkedin: string;
-    twitter: string;
-  };
-  contactForm: {
-    title: string;
-    description: string;
-    fields: string[];
-  };
-}
-
-interface BusinessDirectoryProps {
-  onEditCard?: (businessData: CardData, submissionId?: string, customizedCardId?: string) => void;
-}
-
-const BusinessDirectory: React.FC<BusinessDirectoryProps> = ({ onEditCard }) => {
+const BusinessDirectory = ({ onEditCard }) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'All' | 'Pending' | 'Completed'>('All');
-  const [selectedBusiness, setSelectedBusiness] = useState<Business | null>(null);
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [selectedBusiness, setSelectedBusiness] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
-  const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [businesses, setBusinesses] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Fetch submissions and check for customized cards
@@ -139,7 +91,7 @@ const BusinessDirectory: React.FC<BusinessDirectoryProps> = ({ onEditCard }) => 
     return matchesSearch && matchesStatus;
   });
 
-  const handleStatusChange = (businessId: string, newStatus: 'Pending' | 'Completed') => {
+  const handleStatusChange = (businessId, newStatus) => {
     setBusinesses(prev => prev.map(business => 
       business._id === businessId ? { ...business, status: newStatus } : business
     ));
@@ -163,7 +115,7 @@ const BusinessDirectory: React.FC<BusinessDirectoryProps> = ({ onEditCard }) => 
     XLSX.writeFile(workbook, 'business_directory.xlsx');
   };
 
-  const formatDate = (dateString: string) => {
+  const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
@@ -218,7 +170,7 @@ const BusinessDirectory: React.FC<BusinessDirectoryProps> = ({ onEditCard }) => 
             <Filter className="h-4 w-4 text-gray-500" />
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as 'All' | 'Pending' | 'Completed')}
+              onChange={(e) => setStatusFilter(e.target.value)}
               className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
               <option value="All">All Status</option>

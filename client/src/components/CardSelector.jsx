@@ -5,13 +5,7 @@ import EcommerceCard from './cards/EcommerceCard';
 import CreativeCard from './cards/CreativeCard';
 import HealthcareCard from './cards/HealthcareCard';
 
-interface CardSelectorProps {
-  templateId: string;
-  data: any;
-  template: any;
-}
-
-const CardSelector: React.FC<CardSelectorProps> = ({ templateId, data, template }) => {
+const CardSelector = ({ templateId, data, template }) => {
   switch (templateId) {
     case 'corporate':
       return <CorporateCard data={data} template={template} />;

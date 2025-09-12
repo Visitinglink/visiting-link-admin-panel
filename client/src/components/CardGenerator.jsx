@@ -29,79 +29,19 @@ import {
   GraduationCap,
   Shield
 } from 'lucide-react';
-import { CARD_TEMPLATES, DEFAULT_TEMPLATE, CardTemplate } from '../types/cardTemplates';
+import { CARD_TEMPLATES, DEFAULT_TEMPLATE } from '../types/cardTemplates';
 import CardSelector from './CardSelector';
 
-interface CardSection {
-  id: string;
-  name: string;
-  enabled: boolean;
-  icon: React.ComponentType<{ className?: string }>;
-  order: number;
-}
+// Interfaces removed - using JavaScript
 
-interface CardData {
-  name: string;
-  title: string;
-  company: string;
-  tagline: string;
-  profilePic: string;
-  email: string;
-  phone: string;
-  website: string;
-  location: string;
-  address: string;
-  about: string;
-  services: string[];
-  portfolio: Array<{ title: string; description: string; image: string }>;
-  appointments: Array<{ day: string; time: string; available: boolean }>;
-  appDownload: {
-    appName: string;
-    description: string;
-    playStoreUrl: string;
-    appStoreUrl: string;
-  };
-  social: {
-    facebook: string;
-    instagram: string;
-    linkedin: string;
-    twitter: string;
-  };
-  contactForm: {
-    title: string;
-    description: string;
-    fields: string[];
-  };
-  design?: {
-    colors?: {
-      background?: string;
-      text?: string;
-      accent?: string;
-    };
-    fontFamily?: string;
-    theme?: string;
-  };
-  layout?: {
-    sectionOrder?: string[];
-    sectionStates?: Record<string, boolean>;
-    cardLayout?: string;
-  };
-}
-
-interface CardGeneratorProps {
-  initialData?: CardData;
-  submissionId?: string; // Link to original submission
-  customizedCardId?: string; // ID of existing customized card (for updates)
-}
-
-const CardGenerator: React.FC<CardGeneratorProps> = ({ initialData, submissionId, customizedCardId }) => {
-  const [activeTab, setActiveTab] = useState<'content' | 'templates' | 'layout'>('content');
+const CardGenerator = ({ initialData, submissionId, customizedCardId }) => {
+  const [activeTab, setActiveTab] = useState('content');
   
   // Template selection
-  const [selectedTemplate, setSelectedTemplate] = useState<CardTemplate>(DEFAULT_TEMPLATE);
+  const [selectedTemplate, setSelectedTemplate] = useState(DEFAULT_TEMPLATE);
   
   // Form data with all sections
-  const [formData, setFormData] = useState<any>(() => ({
+  const [formData, setFormData] = useState(() => ({
     ...DEFAULT_TEMPLATE.sampleData,
     // Default contact form
     contactForm: {
@@ -125,8 +65,8 @@ const CardGenerator: React.FC<CardGeneratorProps> = ({ initialData, submissionId
         const savedStates = initialData.layout.sectionStates || {};
         
         setSections(prev => {
-          const orderMap: Record<string, number> = {};
-          savedOrder.forEach((key: string, idx: number) => {
+          const orderMap = {};
+          savedOrder.forEach((key, idx) => {
             orderMap[key] = idx + 1;
           });
           
@@ -162,8 +102,8 @@ const CardGenerator: React.FC<CardGeneratorProps> = ({ initialData, submissionId
   // Design customization - removed as we now use templates
 
   // Available sections with order - initialized from template
-  const [sections, setSections] = useState<CardSection[]>(() => {
-    const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  const [sections, setSections] = useState(() => {
+    const iconMap = {
       'profile': User,
       'contact': Phone,
       'social': Facebook,
@@ -195,7 +135,7 @@ const CardGenerator: React.FC<CardGeneratorProps> = ({ initialData, submissionId
   });
 
   // Persisted id for update flow
-  const [savedCardId, setSavedCardId] = useState<string | null>(null);
+  const [savedCardId, setSavedCardId] = useState(null);
   const [isSaved, setIsSaved] = useState(false);
 
   // Map UI design + sections to backend schema
@@ -219,14 +159,14 @@ const CardGenerator: React.FC<CardGeneratorProps> = ({ initialData, submissionId
     });
 
     // Create section states object to track which sections are enabled/disabled
-    const sectionStates: Record<string, boolean> = {};
+    const sectionStates = {};
     sections.forEach(s => {
       const key = s.id === 'profile' ? 'profileHeader' : 
                  s.id === 'contact' ? 'contactDetails' : s.id;
       sectionStates[key] = s.enabled;
     });
 
-    const payload: Record<string, unknown> = {
+    const payload = {
       ...formData,
       design: {
         colors: {
@@ -300,14 +240,14 @@ const CardGenerator: React.FC<CardGeneratorProps> = ({ initialData, submissionId
 
   // Removed unused fonts and colorPresets as we now use templates
 
-  const handleInputChange = (field: string, value: string | number | boolean) => {
+  const handleInputChange = (field, value) => {
     setIsSaved(false); // Mark as unsaved when user makes changes
     if (field.includes('.')) {
       const [parent, child] = field.split('.');
       setFormData(prev => ({
         ...prev,
         [parent]: {
-          ...(prev[parent as keyof typeof prev] as Record<string, unknown>),
+          ...(prev[parent]),
           [child]: value
         }
       }));
@@ -316,33 +256,33 @@ const CardGenerator: React.FC<CardGeneratorProps> = ({ initialData, submissionId
     }
   };
 
-  const handleArrayChange = (field: string, index: number, value: string) => {
+  const handleArrayChange = (field, index, value) => {
     setIsSaved(false);
     setFormData(prev => ({
       ...prev,
-      [field]: (prev[field as keyof typeof prev] as string[]).map((item, i) => 
+      [field]: (prev[field]).map((item, i) => 
         i === index ? value : item
       )
     }));
   };
 
-  const addArrayItem = (field: string) => {
+  const addArrayItem = (field) => {
     setIsSaved(false);
     setFormData(prev => ({
       ...prev,
-      [field]: [...(prev[field as keyof typeof prev] as string[]), '']
+      [field]: [...(prev[field]), '']
     }));
   };
 
-  const removeArrayItem = (field: string, index: number) => {
+  const removeArrayItem = (field, index) => {
     setIsSaved(false);
     setFormData(prev => ({
       ...prev,
-      [field]: (prev[field as keyof typeof prev] as string[]).filter((_, i) => i !== index)
+      [field]: (prev[field]).filter((_, i) => i !== index)
     }));
   };
 
-  const handleSectionToggle = (sectionId: string) => {
+  const handleSectionToggle = (sectionId) => {
     setIsSaved(false);
     setSections(prev => prev.map(section => 
       section.id === sectionId 
@@ -351,7 +291,7 @@ const CardGenerator: React.FC<CardGeneratorProps> = ({ initialData, submissionId
     ));
   };
 
-  const moveSectionUp = (sectionId: string) => {
+  const moveSectionUp = (sectionId) => {
     setIsSaved(false);
     setSections(prev => {
       const sectionIndex = prev.findIndex(s => s.id === sectionId);
@@ -365,7 +305,7 @@ const CardGenerator: React.FC<CardGeneratorProps> = ({ initialData, submissionId
     });
   };
 
-  const moveSectionDown = (sectionId: string) => {
+  const moveSectionDown = (sectionId) => {
     setIsSaved(false);
     setSections(prev => {
       const sectionIndex = prev.findIndex(s => s.id === sectionId);
@@ -435,7 +375,7 @@ const CardGenerator: React.FC<CardGeneratorProps> = ({ initialData, submissionId
                 return (
                   <button
                     key={tab.id}
-                    onClick={() => setActiveTab(tab.id as 'content' | 'templates' | 'layout')}
+                    onClick={() => setActiveTab(tab.id)}
                     className={`flex items-center space-x-2 py-4 border-b-2 font-medium text-sm transition-colors ${
                       activeTab === tab.id
                         ? 'border-blue-500 text-blue-600'
@@ -671,7 +611,7 @@ const CardGenerator: React.FC<CardGeneratorProps> = ({ initialData, submissionId
                             contactForm: prev.contactForm // Keep existing contact form
                           }));
                           // Update sections based on template
-                          const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+                          const iconMap = {
                             'profile': User,
                             'contact': Phone,
                             'social': Facebook,

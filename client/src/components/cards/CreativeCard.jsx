@@ -22,12 +22,7 @@ import {
   Dribbble
 } from 'lucide-react';
 
-interface CreativeCardProps {
-  data: any;
-  template: any;
-}
-
-const CreativeCard: React.FC<CreativeCardProps> = ({ data, template }) => {
+const CreativeCard = ({ data, template }) => {
   const [currentPortfolio, setCurrentPortfolio] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -178,7 +173,7 @@ const CreativeCard: React.FC<CreativeCardProps> = ({ data, template }) => {
                 Skills & Tools
               </h3>
               <div className="grid grid-cols-2 gap-2">
-                {(data.skills || []).map((skill: string, index: number) => (
+                {(data.skills || []).map((skill, index) => (
                   <div key={index} className="bg-white bg-opacity-30 rounded-lg p-3 text-center">
                     <div className="text-sm font-medium">{skill}</div>
                   </div>
@@ -190,7 +185,7 @@ const CreativeCard: React.FC<CreativeCardProps> = ({ data, template }) => {
             <div className="bg-white bg-opacity-20 rounded-2xl p-4">
               <h3 className="font-semibold text-gray-800 mb-3">Services</h3>
               <div className="space-y-2">
-                {(data.services || []).map((service: string, index: number) => (
+                {(data.services || []).map((service, index) => (
                   <div key={index} className="flex items-center space-x-2">
                     <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
                     <span className="text-sm">{service}</span>
@@ -217,7 +212,7 @@ const CreativeCard: React.FC<CreativeCardProps> = ({ data, template }) => {
                 Awards & Recognition
               </h3>
               <div className="space-y-2">
-                {(data.awards || []).map((award: any, index: number) => (
+                {(data.awards || []).map((award, index) => (
                   <div key={index} className="flex items-center space-x-2">
                     <Star className="h-4 w-4 text-yellow-500" />
                     <div>

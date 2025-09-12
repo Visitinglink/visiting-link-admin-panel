@@ -20,12 +20,7 @@ import {
   Filter
 } from 'lucide-react';
 
-interface EcommerceCardProps {
-  data: any;
-  template: any;
-}
-
-const EcommerceCard: React.FC<EcommerceCardProps> = ({ data, template }) => {
+const EcommerceCard = ({ data, template }) => {
   const [currentProduct, setCurrentProduct] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState('products');
@@ -172,7 +167,7 @@ const EcommerceCard: React.FC<EcommerceCardProps> = ({ data, template }) => {
                 Store Hours
               </h3>
               <div className="space-y-2">
-                {(data.storeHours || []).map((hours: any, index: number) => (
+                {(data.storeHours || []).map((hours, index) => (
                   <div key={index} className="flex justify-between text-sm">
                     <span className="text-gray-600">{hours.day || 'Monday - Friday'}</span>
                     <span className="font-medium">{hours.hours || '9:00 AM - 7:00 PM'}</span>

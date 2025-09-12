@@ -1,49 +1,6 @@
-export interface CardTemplate {
-  id: string;
-  name: string;
-  description: string;
-  category: string;
-  icon: string;
-  preview: string;
-  fields: {
-    required: string[];
-    optional: string[];
-    sections: {
-      id: string;
-      name: string;
-      enabled: boolean;
-      order: number;
-      fields: string[];
-    }[];
-  };
-  layout: {
-    card: string;
-    profile: string;
-    sections: string;
-    spacing: string;
-  };
-  theme: {
-    colors: {
-      primary: string;
-      secondary: string;
-      background: string;
-      text: string;
-      accent: string;
-    };
-    fonts: {
-      primary: string;
-      secondary: string;
-    };
-    effects: {
-      gradient?: string;
-      shadow?: string;
-      border?: string;
-    };
-  };
-  sampleData: Record<string, any>;
-}
+// CardTemplate interface removed - using JavaScript
 
-export const CARD_TEMPLATES: CardTemplate[] = [
+export const CARD_TEMPLATES = [
   {
     id: 'corporate',
     name: 'Corporate Professional',

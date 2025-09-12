@@ -8,13 +8,13 @@ import {
   Activity
 } from 'lucide-react';
 
-const Dashboard: React.FC = () => {
+const Dashboard = () => {
   const stats = [
     {
       title: 'Total Submissions',
       value: '120',
       change: '+12%',
-      changeType: 'positive' as const,
+      changeType: 'positive',
       icon: Users,
       color: 'blue'
     },
@@ -22,7 +22,7 @@ const Dashboard: React.FC = () => {
       title: 'Generated Cards',
       value: '85',
       change: '+8%',
-      changeType: 'positive' as const,
+      changeType: 'positive',
       icon: CreditCard,
       color: 'green'
     },
@@ -30,7 +30,7 @@ const Dashboard: React.FC = () => {
       title: 'Active Businesses',
       value: '60',
       change: '+5%',
-      changeType: 'positive' as const,
+      changeType: 'positive',
       icon: Building2,
       color: 'purple'
     },
@@ -38,7 +38,7 @@ const Dashboard: React.FC = () => {
       title: 'Conversion Rate',
       value: '70.8%',
       change: '+2.1%',
-      changeType: 'positive' as const,
+      changeType: 'positive',
       icon: TrendingUp,
       color: 'orange'
     }
@@ -52,24 +52,24 @@ const Dashboard: React.FC = () => {
     { id: 5, action: 'QR code generated for StartupXYZ', time: '3 hours ago', type: 'qr' },
   ];
 
-  const getColorClasses = (color: string) => {
+  const getColorClasses = (color) => {
     const colors = {
       blue: 'bg-blue-50 text-blue-700 border-blue-200',
       green: 'bg-green-50 text-green-700 border-green-200',
       purple: 'bg-purple-50 text-purple-700 border-purple-200',
       orange: 'bg-orange-50 text-orange-700 border-orange-200',
     };
-    return colors[color as keyof typeof colors] || colors.blue;
+    return colors[color] || colors.blue;
   };
 
-  const getIconBgColor = (color: string) => {
+  const getIconBgColor = (color) => {
     const colors = {
       blue: 'bg-blue-100',
       green: 'bg-green-100',
       purple: 'bg-purple-100',
       orange: 'bg-orange-100',
     };
-    return colors[color as keyof typeof colors] || colors.blue;
+    return colors[color] || colors.blue;
   };
 
   return (

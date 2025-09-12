@@ -1,41 +1,9 @@
-const API_BASE = (import.meta as { env?: { VITE_API_URL?: string } }).env?.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE = import.meta.env?.VITE_API_URL || 'http://localhost:5000/api';
 
-export interface SaveCardPayload {
-  // loosely typed to match backend flexibility
-  [key: string]: unknown;
-}
-
-export interface CardDoc {
-  _id: string;
-  name: string;
-  title?: string;
-  company?: string;
-  email?: string;
-  phone?: string;
-  website?: string;
-  design?: {
-    colors: {
-      text: string;
-      background: string;
-      accent: string;
-    };
-    fontFamily: string;
-    customCss?: string;
-  };
-  layout?: {
-    sectionOrder: string[];
-    locked: boolean;
-  };
-  status: 'Draft' | 'Published' | 'Archived';
-  isPublic: boolean;
-  views: number;
-  createdAt: string;
-  updatedAt: string;
-  [key: string]: unknown;
-}
+// Interfaces removed - using JavaScript
 
 // Card API functions
-export async function getAllCards(params?: { status?: string; isPublic?: boolean }): Promise<CardDoc[]> {
+export async function getAllCards(params) {
   const query = new URLSearchParams();
   if (params?.status) query.append('status', params.status);
   if (params?.isPublic !== undefined) query.append('isPublic', params.isPublic.toString());
@@ -45,13 +13,13 @@ export async function getAllCards(params?: { status?: string; isPublic?: boolean
   return res.json();
 }
 
-export async function getCardById(id: string): Promise<{ card: CardDoc; shareableLink: string; qrCode: string; publicUrl: string }> {
+export async function getCardById(id) {
   const res = await fetch(`${API_BASE}/cards/${id}`);
   if (!res.ok) throw new Error(`Get card failed: ${res.status}`);
   return res.json();
 }
 
-export async function getCardBySubmissionId(submissionId: string): Promise<CardDoc | null> {
+export async function getCardBySubmissionId(submissionId) {
   try {
     const res = await fetch(`${API_BASE}/cards/submission/${submissionId}`);
     if (res.status === 404) {
@@ -68,21 +36,21 @@ export async function getCardBySubmissionId(submissionId: string): Promise<CardD
 }
 
 // Submission API functions
-export async function getAllSubmissions(): Promise<CardDoc[]> {
+export async function getAllSubmissions() {
   const res = await fetch(`${API_BASE}/submissions`);
   if (!res.ok) throw new Error(`Get submissions failed: ${res.status}`);
   return res.json();
 }
 
 // Debug function to see all cards
-export async function getAllCardsDebug(): Promise<CardDoc[]> {
+export async function getAllCardsDebug() {
   const res = await fetch(`${API_BASE}/cards`);
   if (!res.ok) throw new Error(`Get cards failed: ${res.status}`);
   return res.json();
 }
 
-export async function createCard(payload: SaveCardPayload, token?: string): Promise<CardDoc> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+export async function createCard(payload, token) {
+  const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   
   const res = await fetch(`${API_BASE}/cards`, {
@@ -98,8 +66,8 @@ export async function createCard(payload: SaveCardPayload, token?: string): Prom
   return res.json();
 }
 
-export async function updateCard(id: string, payload: SaveCardPayload, token?: string): Promise<CardDoc> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+export async function updateCard(id, payload, token) {
+  const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   
   const res = await fetch(`${API_BASE}/cards/${id}`, {
@@ -111,8 +79,8 @@ export async function updateCard(id: string, payload: SaveCardPayload, token?: s
   return res.json();
 }
 
-export async function deleteCard(id: string, token?: string): Promise<{ message: string }> {
-  const headers: Record<string, string> = {};
+export async function deleteCard(id, token) {
+  const headers = {};
   if (token) headers.Authorization = `Bearer ${token}`;
   
   const res = await fetch(`${API_BASE}/cards/${id}`, {
@@ -123,8 +91,8 @@ export async function deleteCard(id: string, token?: string): Promise<{ message:
   return res.json();
 }
 
-export async function toggleCardPublic(id: string, token?: string): Promise<{ message: string; isPublic: boolean }> {
-  const headers: Record<string, string> = {};
+export async function toggleCardPublic(id, token) {
+  const headers = {};
   if (token) headers.Authorization = `Bearer ${token}`;
   
   const res = await fetch(`${API_BASE}/cards/${id}/toggle-public`, {
@@ -135,14 +103,8 @@ export async function toggleCardPublic(id: string, token?: string): Promise<{ me
   return res.json();
 }
 
-export async function getCardAnalytics(id: string, token?: string): Promise<{
-  views: number;
-  lastViewed: string;
-  createdAt: string;
-  updatedAt: string;
-  isPublic: boolean;
-}> {
-  const headers: Record<string, string> = {};
+export async function getCardAnalytics(id, token) {
+  const headers = {};
   if (token) headers.Authorization = `Bearer ${token}`;
   
   const res = await fetch(`${API_BASE}/cards/${id}/analytics`, {
@@ -154,15 +116,15 @@ export async function getCardAnalytics(id: string, token?: string): Promise<{
 }
 
 // Legacy submission API (for backward compatibility)
-export async function createSubmission(payload: SaveCardPayload): Promise<CardDoc> {
+export async function createSubmission(payload) {
   return createCard(payload);
 }
 
-export async function updateSubmission(id: string, payload: SaveCardPayload): Promise<CardDoc> {
+export async function updateSubmission(id, payload) {
   return updateCard(id, payload);
 }
 
-export async function getSubmissionById(id: string): Promise<CardDoc> {
+export async function getSubmissionById(id) {
   const result = await getCardById(id);
   return result.card;
 }

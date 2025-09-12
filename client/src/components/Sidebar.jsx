@@ -7,13 +7,7 @@ import {
   Building2 
 } from 'lucide-react';
 
-interface SidebarProps {
-  currentPage: string;
-  setCurrentPage: (page: string) => void;
-  onLogout: () => void;
-}
-
-const Sidebar: React.FC<SidebarProps> = ({ currentPage, setCurrentPage, onLogout }) => {
+const Sidebar = ({ currentPage, setCurrentPage, onLogout }) => {
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'directory', label: 'Business Directory', icon: Users },

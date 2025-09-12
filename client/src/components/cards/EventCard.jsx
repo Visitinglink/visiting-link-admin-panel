@@ -18,12 +18,7 @@ import {
   Camera
 } from 'lucide-react';
 
-interface EventCardProps {
-  data: any;
-  template: any;
-}
-
-const EventCard: React.FC<EventCardProps> = ({ data, template }) => {
+const EventCard = ({ data, template }) => {
   const [selectedEvent, setSelectedEvent] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
 
@@ -80,7 +75,7 @@ const EventCard: React.FC<EventCardProps> = ({ data, template }) => {
         </h3>
         
         <div className="space-y-3">
-          {(data.upcomingEvents || []).map((event: any, index: number) => (
+          {(data.upcomingEvents || []).map((event, index) => (
             <div 
               key={index}
               className={`p-4 rounded-xl border-2 transition-all cursor-pointer ${
@@ -136,7 +131,7 @@ const EventCard: React.FC<EventCardProps> = ({ data, template }) => {
       <div className="px-6 pb-4">
         <h3 className="font-semibold text-gray-800 mb-3">Our Services</h3>
         <div className="grid grid-cols-2 gap-2">
-          {(data.services || []).map((service: string, index: number) => (
+          {(data.services || []).map((service, index) => (
             <div key={index} className="bg-white bg-opacity-20 rounded-lg p-3 text-center">
               <div className="text-sm font-medium">{service}</div>
             </div>

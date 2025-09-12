@@ -1,39 +1,6 @@
-export interface CardLayout {
-  id: string;
-  name: string;
-  description: string;
-  preview: string;
-  styles: {
-    card: string;
-    profile: string;
-    sections: string;
-    spacing: string;
-  };
-}
+// CardLayout and CardTheme interfaces removed - using JavaScript
 
-export interface CardTheme {
-  id: string;
-  name: string;
-  description: string;
-  colors: {
-    primary: string;
-    secondary: string;
-    background: string;
-    text: string;
-    accent: string;
-  };
-  fonts: {
-    primary: string;
-    secondary: string;
-  };
-  effects: {
-    gradient?: string;
-    shadow?: string;
-    border?: string;
-  };
-}
-
-export const CARD_LAYOUTS: CardLayout[] = [
+export const CARD_LAYOUTS = [
   {
     id: 'classic',
     name: 'Classic',
@@ -108,7 +75,7 @@ export const CARD_LAYOUTS: CardLayout[] = [
   }
 ];
 
-export const CARD_THEMES: CardTheme[] = [
+export const CARD_THEMES = [
   {
     id: 'ocean',
     name: 'Ocean Blue',

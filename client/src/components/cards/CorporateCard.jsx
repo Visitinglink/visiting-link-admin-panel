@@ -16,16 +16,11 @@ import {
   MessageSquare
 } from 'lucide-react';
 
-interface CorporateCardProps {
-  data: any;
-  template: any;
-}
-
-const CorporateCard: React.FC<CorporateCardProps> = ({ data, template }) => {
-  const [expandedSection, setExpandedSection] = useState<string | null>(null);
+const CorporateCard = ({ data, template }) => {
+  const [expandedSection, setExpandedSection] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
 
-  const toggleSection = (sectionId: string) => {
+  const toggleSection = (sectionId) => {
     setExpandedSection(expandedSection === sectionId ? null : sectionId);
   };
 
@@ -101,7 +96,7 @@ const CorporateCard: React.FC<CorporateCardProps> = ({ data, template }) => {
                 Core Services
               </h3>
               <div className="flex flex-wrap gap-2">
-                {(data.services || []).slice(0, 4).map((service: string, index: number) => (
+                {(data.services || []).slice(0, 4).map((service, index) => (
                   <span 
                     key={index}
                     className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-xs font-medium"
