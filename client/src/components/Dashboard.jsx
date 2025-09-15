@@ -1,45 +1,102 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Users, 
   CreditCard, 
   Building2, 
   TrendingUp, 
   Calendar,
-  Activity
+  Activity,
+  Eye,
+  Plus,
+  Settings,
+  Database
 } from 'lucide-react';
+import { getCategories } from '../api/categories';
 
-const Dashboard = () => {
-  const stats = [
+const Dashboard = ({ onNavigate }) => {
+  const [stats, setStats] = useState({
+    categories: 0,
+    templates: 0,
+    cards: 0,
+    submissions: 0
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadStats();
+  }, []);
+
+  const loadStats = async () => {
+    try {
+      setLoading(true);
+      
+      // Load categories and count templates
+      console.log('Dashboard: Loading categories...');
+      try {
+        const categoriesResponse = await getCategories();
+        console.log('Dashboard: Categories response:', categoriesResponse);
+        const categories = categoriesResponse.data || [];
+        console.log('Dashboard: Categories data:', categories);
+        
+        let totalTemplates = 0;
+        categories.forEach(category => {
+          totalTemplates += category.templates?.length || 0;
+        });
+
+        setStats({
+          categories: categories.length,
+          templates: totalTemplates,
+          cards: 85, // Mock data - replace with actual API call
+          submissions: 120 // Mock data - replace with actual API call
+        });
+      } catch (apiError) {
+        console.warn('Dashboard: API not available, using mock data:', apiError);
+        // Fallback to mock data if API is not available
+        setStats({
+          categories: 5, // Mock data
+          templates: 10, // Mock data
+          cards: 85, // Mock data
+          submissions: 120 // Mock data
+        });
+      }
+    } catch (error) {
+      console.error('Dashboard: Error loading stats:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const statsData = [
     {
-      title: 'Total Submissions',
-      value: '120',
-      change: '+12%',
+      title: 'Total Categories',
+      value: stats.categories,
+      change: '+2',
       changeType: 'positive',
-      icon: Users,
+      icon: Database,
       color: 'blue'
     },
     {
-      title: 'Generated Cards',
-      value: '85',
-      change: '+8%',
+      title: 'Total Templates',
+      value: stats.templates,
+      change: '+5',
       changeType: 'positive',
-      icon: CreditCard,
+      icon: Settings,
       color: 'green'
     },
     {
-      title: 'Active Businesses',
-      value: '60',
-      change: '+5%',
+      title: 'Generated Cards',
+      value: stats.cards,
+      change: '+8%',
       changeType: 'positive',
-      icon: Building2,
+      icon: CreditCard,
       color: 'purple'
     },
     {
-      title: 'Conversion Rate',
-      value: '70.8%',
-      change: '+2.1%',
+      title: 'Total Submissions',
+      value: stats.submissions,
+      change: '+12%',
       changeType: 'positive',
-      icon: TrendingUp,
+      icon: Users,
       color: 'orange'
     }
   ];
@@ -87,27 +144,42 @@ const Dashboard = () => {
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat, index) => {
-          const Icon = stat.icon;
-          return (
-            <div key={index} className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+        {loading ? (
+          Array.from({ length: 4 }).map((_, index) => (
+            <div key={index} className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 animate-pulse">
               <div className="flex items-center justify-between mb-4">
-                <div className={`p-3 rounded-lg ${getIconBgColor(stat.color)}`}>
-                  <Icon className={`h-6 w-6 ${stat.color === 'blue' ? 'text-blue-600' : stat.color === 'green' ? 'text-green-600' : stat.color === 'purple' ? 'text-purple-600' : 'text-orange-600'}`} />
-                </div>
-                <span className={`text-sm px-2 py-1 rounded-full border ${getColorClasses(stat.color)} ${
-                  stat.changeType === 'positive' ? 'text-green-700' : 'text-red-700'
-                }`}>
-                  {stat.change}
-                </span>
+                <div className="w-12 h-12 bg-gray-200 rounded-lg"></div>
+                <div className="w-16 h-6 bg-gray-200 rounded-full"></div>
               </div>
               <div>
-                <h3 className="text-sm font-medium text-gray-600 mb-1">{stat.title}</h3>
-                <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
+                <div className="w-24 h-4 bg-gray-200 rounded mb-2"></div>
+                <div className="w-16 h-8 bg-gray-200 rounded"></div>
               </div>
             </div>
-          );
-        })}
+          ))
+        ) : (
+          statsData.map((stat, index) => {
+            const Icon = stat.icon;
+            return (
+              <div key={index} className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                <div className="flex items-center justify-between mb-4">
+                  <div className={`p-3 rounded-lg ${getIconBgColor(stat.color)}`}>
+                    <Icon className={`h-6 w-6 ${stat.color === 'blue' ? 'text-blue-600' : stat.color === 'green' ? 'text-green-600' : stat.color === 'purple' ? 'text-purple-600' : 'text-orange-600'}`} />
+                  </div>
+                  <span className={`text-sm px-2 py-1 rounded-full border ${getColorClasses(stat.color)} ${
+                    stat.changeType === 'positive' ? 'text-green-700' : 'text-red-700'
+                  }`}>
+                    {stat.change}
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium text-gray-600 mb-1">{stat.title}</h3>
+                  <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
+                </div>
+              </div>
+            );
+          })
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -145,17 +217,33 @@ const Dashboard = () => {
             <h2 className="text-lg font-semibold text-gray-900">Quick Actions</h2>
           </div>
           <div className="p-6 space-y-4">
-            <button className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2">
-              <CreditCard className="h-4 w-4" />
+            <button 
+              onClick={() => onNavigate?.('generator')}
+              className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2"
+            >
+              <Plus className="h-4 w-4" />
               <span>Generate New Card</span>
             </button>
-            <button className="w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-200 transition-colors flex items-center justify-center space-x-2">
-              <Users className="h-4 w-4" />
-              <span>View All Submissions</span>
-            </button>
-            <button className="w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-200 transition-colors flex items-center justify-center space-x-2">
+            <button 
+              onClick={() => onNavigate?.('directory')}
+              className="w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-200 transition-colors flex items-center justify-center space-x-2"
+            >
               <Building2 className="h-4 w-4" />
-              <span>Manage Businesses</span>
+              <span>Business Directory</span>
+            </button>
+            <button 
+              onClick={() => onNavigate?.('categories')}
+              className="w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-200 transition-colors flex items-center justify-center space-x-2"
+            >
+              <Database className="h-4 w-4" />
+              <span>View Categories</span>
+            </button>
+            <button 
+              onClick={() => onNavigate?.('templates')}
+              className="w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-200 transition-colors flex items-center justify-center space-x-2"
+            >
+              <Settings className="h-4 w-4" />
+              <span>View Templates</span>
             </button>
           </div>
         </div>

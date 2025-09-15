@@ -1,733 +1,363 @@
 import React, { useState, useEffect } from 'react';
-import { createCard, updateCard } from '../api/cards';
-import { getAuthData, clearAuthData } from '../api/auth';
-import { 
-  Save, 
-  Eye, 
-  Type, 
-  Move,
-  Phone,
-  Mail,
-  Globe,
-  MapPin,
-  Facebook,
-  Instagram,
-  Linkedin,
-  Twitter,
-  User,
-  Briefcase,
-  Image,
-  Calendar,
-  Smartphone,
-  MessageSquare,
-  GripVertical,
-  Sparkles,
-  Clock,
-  Truck,
-  Star,
-  Award,
-  GraduationCap,
-  Shield
-} from 'lucide-react';
-import { CARD_TEMPLATES, DEFAULT_TEMPLATE } from '../types/cardTemplates';
-import CardSelector from './CardSelector';
+import { ArrowLeft, Save, Eye, EyeOff, ToggleLeft, ToggleRight, CheckCircle, AlertCircle } from 'lucide-react';
+import { getCategories } from '../api/categories';
+import { createCard } from '../api/cards';
+import { getInquiryById } from '../api/inquiries';
+import { useToast } from '../contexts/ToastContext';
 
-// Interfaces removed - using JavaScript
+const CardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
+  const [inquiry, setInquiry] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [cardData, setCardData] = useState({});
+  const [hiddenFields, setHiddenFields] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null);
+  const { success: showSuccess, error: showError } = useToast();
 
-const CardGenerator = ({ initialData, submissionId, customizedCardId }) => {
-  const [activeTab, setActiveTab] = useState('content');
-  
-  // Template selection
-  const [selectedTemplate, setSelectedTemplate] = useState(DEFAULT_TEMPLATE);
-  
-  // Form data with all sections
-  const [formData, setFormData] = useState(() => ({
-    ...DEFAULT_TEMPLATE.sampleData,
-    // Default contact form
-    contactForm: {
-      title: 'Get In Touch',
-      description: 'Send me a message and I\'ll get back to you within 24 hours',
-      fields: ['Name', 'Email', 'Subject', 'Message']
-    }
-  }));
-
-  // Populate form data when initialData is provided
   useEffect(() => {
-    if (initialData) {
-      setFormData(prev => ({
-        ...prev,
-        ...initialData
-      }));
-
-      // Apply saved layout if available
-      if (initialData.layout?.sectionOrder) {
-        const savedOrder = initialData.layout.sectionOrder;
-        const savedStates = initialData.layout.sectionStates || {};
+    const fetchData = async () => {
+      try {
+        setLoading(true);
         
-        setSections(prev => {
-          const orderMap = {};
-          savedOrder.forEach((key, idx) => {
-            orderMap[key] = idx + 1;
-          });
-          
-          return prev.map(s => {
-            const key = s.id === 'profile' ? 'profileHeader' : 
-                       s.id === 'contact' ? 'contactDetails' : s.id;
-            const newOrder = orderMap[key] ?? s.order;
-            const isEnabled = savedStates[key] !== undefined ? savedStates[key] : (key in orderMap);
-            return { ...s, enabled: isEnabled, order: newOrder };
-          }).sort((a, b) => a.order - b.order);
+        // Fetch inquiry data
+        const inquiryData = await getInquiryById(inquiryId);
+        setInquiry(inquiryData);
+        
+        // Pre-populate card data with inquiry data
+        setCardData({
+          name: inquiryData.name || '',
+          email: inquiryData.email || '',
+          phone: inquiryData.phone || '',
+          message: inquiryData.message || '',
+          businessType: inquiryData.businessType || ''
         });
-      }
-
-      // Apply saved template if available
-      if (initialData.layout?.cardLayout) {
-        const savedTemplate = CARD_TEMPLATES.find(t => t.id === initialData.layout?.cardLayout);
-        if (savedTemplate) {
-          setSelectedTemplate(savedTemplate);
+        
+        // Set default category based on business type
+        const businessTypeMap = {
+          'Business': 'business',
+          'Doctor': 'doctor',
+          'Lawyer': 'lawyer',
+          'Artist': 'artist',
+          'Freelancer': 'freelancer'
+        };
+        
+        const defaultCategory = businessTypeMap[inquiryData.businessType];
+        if (defaultCategory) {
+          setSelectedCategory(defaultCategory);
         }
-      }
-    }
-  }, [initialData]);
-
-  // Set savedCardId when editing an existing customized card
-  useEffect(() => {
-    console.log('CardGenerator received customizedCardId:', customizedCardId);
-    if (customizedCardId) {
-      console.log('Setting savedCardId to:', customizedCardId);
-      setSavedCardId(customizedCardId);
-    }
-  }, [customizedCardId]);
-
-  // Design customization - removed as we now use templates
-
-  // Available sections with order - initialized from template
-  const [sections, setSections] = useState(() => {
-    const iconMap = {
-      'profile': User,
-      'contact': Phone,
-      'social': Facebook,
-      'about': User,
-      'services': Briefcase,
-      'portfolio': Image,
-      'appointments': Calendar,
-      'location': MapPin,
-      'appDownload': Smartphone,
-      'contactForm': MessageSquare,
-      'upcomingEvents': Calendar,
-      'bookingInfo': Calendar,
-      'products': Image,
-      'storeHours': Clock,
-      'shippingInfo': Truck,
-      'skills': Star,
-      'awards': Award,
-      'credentials': GraduationCap,
-      'insuranceAccepted': Shield
-    };
-    
-    return DEFAULT_TEMPLATE.fields.sections.map(section => ({
-      id: section.id,
-      name: section.name,
-      enabled: section.enabled,
-      icon: iconMap[section.id] || User,
-      order: section.order
-    }));
-  });
-
-  // Persisted id for update flow
-  const [savedCardId, setSavedCardId] = useState(null);
-  const [isSaved, setIsSaved] = useState(false);
-
-  // Map UI design + sections to backend schema
-  const buildPayload = () => {
-    const enabledSections = sections.filter(s => s.enabled).sort((a, b) => a.order - b.order);
-    
-    const sectionOrder = enabledSections.map(s => {
-      switch (s.id) {
-        case 'profile': return 'profileHeader';
-        case 'contact': return 'contactDetails';
-        case 'social': return 'social';
-        case 'about': return 'about';
-        case 'services': return 'services';
-        case 'portfolio': return 'portfolio';
-        case 'appointments': return 'appointments';
-        case 'location': return 'location';
-        case 'appDownload': return 'appDownload';
-        case 'contactForm': return 'contactForm';
-        default: return s.id;
-      }
-    });
-
-    // Create section states object to track which sections are enabled/disabled
-    const sectionStates = {};
-    sections.forEach(s => {
-      const key = s.id === 'profile' ? 'profileHeader' : 
-                 s.id === 'contact' ? 'contactDetails' : s.id;
-      sectionStates[key] = s.enabled;
-    });
-
-    const payload = {
-      ...formData,
-      design: {
-        colors: {
-          background: selectedTemplate.theme.colors.background,
-          text: selectedTemplate.theme.colors.text,
-          accent: selectedTemplate.theme.colors.accent
-        },
-        fontFamily: selectedTemplate.theme.fonts.primary,
-        theme: selectedTemplate.id
-      },
-      layout: {
-        sectionOrder,
-        sectionStates, // Save which sections are enabled/disabled
-        cardLayout: selectedTemplate.id
+        
+        // Fetch categories
+        const categoriesResponse = await getCategories();
+        const categoriesData = categoriesResponse.data || categoriesResponse;
+        setCategories(categoriesData);
+        
+      } catch (err) {
+        console.error('Error fetching data:', err);
+        setError('Failed to load data');
+        showError('Failed to load data');
+      } finally {
+        setLoading(false);
       }
     };
-    
-    // Link to submission if provided
-    if (submissionId) {
-      payload.submissionId = submissionId;
+
+    if (inquiryId) {
+      fetchData();
     }
-    
-    console.log('Building payload with submissionId:', submissionId);
-    console.log('Section order:', sectionOrder);
-    console.log('Section states:', sectionStates);
-    
-    return payload;
+  }, [inquiryId]);
+
+  // Toast functions are now available from context
+
+  const handleCategoryChange = (categoryId) => {
+    setSelectedCategory(categoryId);
+    setCardData({});
+    setHiddenFields([]);
   };
 
+  const handleFieldChange = (fieldName, value) => {
+    setCardData(prev => ({
+      ...prev,
+      [fieldName]: value
+    }));
+  };
+
+  const toggleFieldVisibility = (fieldName) => {
+    setHiddenFields(prev => {
+      if (prev.includes(fieldName)) {
+        return prev.filter(f => f !== fieldName);
+      } else {
+        return [...prev, fieldName];
+      }
+    });
+  };
 
   const handleSave = async () => {
     try {
-      const authData = getAuthData();
-      if (!authData?.token) {
-        alert('Please login first to save cards.');
-        return;
-      }
-
-      const payload = buildPayload();
-      console.log('Current savedCardId:', savedCardId);
-      console.log('Will update existing card:', !!savedCardId);
+      setSaving(true);
+      setError(null);
+      setSuccess(null);
       
-      if (savedCardId) {
-        console.log('Updating existing card with ID:', savedCardId);
-        const updated = await updateCard(savedCardId, payload, authData.token);
-        setSavedCardId(updated._id);
-        setIsSaved(true);
-        alert('Card updated successfully!');
+      // Validate required selections
+      if (!selectedCategory) {
+        setError('Please select a category');
+        showError('Please select a category');
         return;
       }
-      console.log('Creating new card');
-      const created = await createCard(payload, authData.token);
-      setSavedCardId(created._id);
-      setIsSaved(true);
-      alert('Card saved successfully!');
-    } catch (error) {
-      console.error('Save failed:', error);
-      alert(`Failed to save card: ${error instanceof Error ? error.message : 'Unknown error'}`);
-    }
-  };
-
-
-  const handleLogout = () => {
-    clearAuthData();
-    setSavedCardId(null);
-    setIsSaved(false);
-    alert('Logged out successfully!');
-    // You might want to redirect to login page here
-  };
-
-
-  // Removed unused fonts and colorPresets as we now use templates
-
-  const handleInputChange = (field, value) => {
-    setIsSaved(false); // Mark as unsaved when user makes changes
-    if (field.includes('.')) {
-      const [parent, child] = field.split('.');
-      setFormData(prev => ({
-        ...prev,
-        [parent]: {
-          ...(prev[parent]),
-          [child]: value
+      
+      const category = categories.find(cat => cat.categoryId === selectedCategory);
+      if (!category || !category.templates || category.templates.length === 0) {
+        setError('No template found for selected category');
+        showError('No template found for selected category');
+        return;
+      }
+      
+      const template = category.templates[0]; // Use first template
+      
+      const cardPayload = {
+        clientId: inquiryId,
+        categoryId: selectedCategory,
+        templateId: template.templateId,
+        data: cardData,
+        hiddenFields,
+        customizations: {}
+      };
+      
+      console.log('Creating card with payload:', cardPayload);
+      const newCard = await createCard(cardPayload);
+      
+      // Mark inquiry as cardGenerated
+      try {
+        const updateResponse = await fetch(`/api/inquiries/${inquiryId}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          },
+          body: JSON.stringify({ cardGenerated: true })
+        });
+        
+        if (!updateResponse.ok) {
+          console.warn('Failed to update inquiry status');
         }
-      }));
-    } else {
-      setFormData(prev => ({ ...prev, [field]: value }));
+      } catch (updateErr) {
+        console.warn('Error updating inquiry status:', updateErr);
+      }
+      
+      if (onCardGenerated) {
+        onCardGenerated(newCard);
+      }
+      
+      showSuccess('Card generated successfully!');
+      
+    } catch (err) {
+      console.error('Error creating card:', err);
+      const errorMessage = err.message || 'Failed to create card';
+      setError(errorMessage);
+      showError(errorMessage);
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleArrayChange = (field, index, value) => {
-    setIsSaved(false);
-    setFormData(prev => ({
-      ...prev,
-      [field]: (prev[field]).map((item, i) => 
-        i === index ? value : item
-      )
-    }));
+  const getCurrentCategory = () => {
+    return categories.find(cat => cat.categoryId === selectedCategory);
   };
 
-  const addArrayItem = (field) => {
-    setIsSaved(false);
-    setFormData(prev => ({
-      ...prev,
-      [field]: [...(prev[field]), '']
-    }));
-  };
-
-  const removeArrayItem = (field, index) => {
-    setIsSaved(false);
-    setFormData(prev => ({
-      ...prev,
-      [field]: (prev[field]).filter((_, i) => i !== index)
-    }));
-  };
-
-  const handleSectionToggle = (sectionId) => {
-    setIsSaved(false);
-    setSections(prev => prev.map(section => 
-      section.id === sectionId 
-        ? { ...section, enabled: !section.enabled }
-        : section
-    ));
-  };
-
-  const moveSectionUp = (sectionId) => {
-    setIsSaved(false);
-    setSections(prev => {
-      const sectionIndex = prev.findIndex(s => s.id === sectionId);
-      if (sectionIndex > 0) {
-        const newSections = [...prev];
-        [newSections[sectionIndex - 1], newSections[sectionIndex]] = 
-        [newSections[sectionIndex], newSections[sectionIndex - 1]];
-        return newSections.map((section, index) => ({ ...section, order: index + 1 }));
-      }
-      return prev;
-    });
-  };
-
-  const moveSectionDown = (sectionId) => {
-    setIsSaved(false);
-    setSections(prev => {
-      const sectionIndex = prev.findIndex(s => s.id === sectionId);
-      if (sectionIndex < prev.length - 1) {
-        const newSections = [...prev];
-        [newSections[sectionIndex], newSections[sectionIndex + 1]] = 
-        [newSections[sectionIndex + 1], newSections[sectionIndex]];
-        return newSections.map((section, index) => ({ ...section, order: index + 1 }));
-      }
-      return prev;
-    });
-  };
-
-  const CardPreview = () => {
+  if (loading) {
     return (
-      <CardSelector 
-        templateId={selectedTemplate.id}
-        data={formData}
-        template={selectedTemplate}
-      />
+      <div className="p-6">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-gray-500">Loading...</div>
+        </div>
+      </div>
     );
-  };
+  }
 
-  // Removed renderSection function as we now use dedicated card components
-  
+  if (error && !inquiry) {
+    return (
+      <div className="p-6">
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+          {error}
+        </div>
+      </div>
+    );
+  }
+
+  if (!inquiry) {
+    return (
+      <div className="p-6">
+        <div className="text-gray-500">Inquiry not found</div>
+      </div>
+    );
+  }
+
+  const currentCategory = getCurrentCategory();
+  const template = currentCategory?.templates?.[0];
 
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Card Generator</h1>
-          <p className="text-gray-600 mt-1">Create and customize business cards with live preview</p>
-        </div>
-        <div className="flex items-center space-x-3">
-          {isSaved && (
-            <div className="flex items-center space-x-2 text-green-600 text-sm">
-              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-              <span>Saved</span>
-            </div>
-          )}
-          <div className="flex items-center space-x-2 text-sm text-gray-600">
-            <span>Logged in as: {getAuthData()?.user?.username || 'Unknown'}</span>
-            <button onClick={handleLogout} className="text-red-600 hover:text-red-800">
-              Logout
-            </button>
+        <div className="flex items-center space-x-4">
+          <button
+            onClick={onBack}
+            className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">Generate Card</h1>
+            <p className="text-gray-600">Create a business card for {inquiry.name}</p>
           </div>
-          <button onClick={handleSave} className="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg font-medium hover:bg-gray-200 transition-colors flex items-center space-x-2">
+        </div>
+        <div className="flex space-x-2">
+          <button
+            onClick={handleSave}
+            disabled={!selectedCategory || saving}
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-2"
+          >
             <Save className="h-4 w-4" />
-            <span>{savedCardId ? 'Update' : 'Save Card'}</span>
+            <span>{saving ? 'Saving...' : 'Save Card'}</span>
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Form Panel */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100">
-          {/* Tabs */}
-          <div className="border-b border-gray-200">
-            <nav className="flex space-x-8 px-6">
-              {[
-                { id: 'content', name: 'Content', icon: Type },
-                { id: 'templates', name: 'Templates', icon: Sparkles },
-                { id: 'layout', name: 'Layout', icon: Move }
-              ].map((tab) => {
-                const Icon = tab.icon;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center space-x-2 py-4 border-b-2 font-medium text-sm transition-colors ${
-                      activeTab === tab.id
-                        ? 'border-blue-500 text-blue-600'
-                        : 'border-transparent text-gray-500 hover:text-gray-700'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    <span>{tab.name}</span>
-                  </button>
-                );
-              })}
-            </nav>
+      {/* Success/Error Messages */}
+      {success && (
+        <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded flex items-center space-x-2">
+          <CheckCircle className="h-5 w-5" />
+          <span>{success}</span>
+        </div>
+      )}
+
+      {error && (
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded flex items-center space-x-2">
+          <AlertCircle className="h-5 w-5" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Form Section */}
+        <div className="space-y-6">
+          {/* Category Selection */}
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Category Selection</h3>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Category
+                </label>
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => handleCategoryChange(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                  <option value="">Select a category</option>
+                  {categories.map(category => (
+                    <option key={category.categoryId} value={category.categoryId}>
+                      {category.categoryName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
           </div>
 
-          <div className="p-6 max-h-[600px] overflow-y-auto">
-            {/* Content Tab */}
-            {activeTab === 'content' && (
-              <div className="space-y-8">
-                {/* Profile Header */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-                    <User className="h-5 w-5 mr-2" />
-                    Profile Header
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
-                      <input
-                        type="text"
-                        value={formData.name || ''}
-                        onChange={(e) => handleInputChange('name', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Job Title</label>
-                      <input
-                        type="text"
-                        value={formData.title || ''}
-                        onChange={(e) => handleInputChange('title', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Company</label>
-                      <input
-                        type="text"
-                        value={formData.company || ''}
-                        onChange={(e) => handleInputChange('company', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Tagline</label>
-                      <input
-                        type="text"
-                        value={formData.tagline || ''}
-                        onChange={(e) => handleInputChange('tagline', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Contact Details */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-                    <Phone className="h-5 w-5 mr-2" />
-                    Contact Details
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-                      <input
-                        type="email"
-                        value={formData.email || ''}
-                        onChange={(e) => handleInputChange('email', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Phone</label>
-                      <input
-                        type="tel"
-                        value={formData.phone || ''}
-                        onChange={(e) => handleInputChange('phone', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Website</label>
-                      <input
-                        type="url"
-                        value={formData.website || ''}
-                        onChange={(e) => handleInputChange('website', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Address</label>
-                      <input
-                        type="text"
-                        value={formData.address || ''}
-                        onChange={(e) => handleInputChange('address', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* About Section */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-gray-900">About</h3>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">About Description</label>
-                    <textarea
-                      value={formData.about || ''}
-                      onChange={(e) => handleInputChange('about', e.target.value)}
-                      rows={4}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    />
-                  </div>
-                </div>
-
-                {/* Services */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-                    <Briefcase className="h-5 w-5 mr-2" />
-                    Services
-                  </h3>
-                  <div className="space-y-2">
-                    {(formData.services || []).map((service, index) => (
-                      <div key={index} className="flex items-center space-x-2">
-                        <input
-                          type="text"
-                          value={service}
-                          onChange={(e) => handleArrayChange('services', index, e.target.value)}
-                          className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        />
-                        <button
-                          onClick={() => removeArrayItem('services', index)}
-                          className="text-red-500 hover:text-red-700 px-2 py-2"
-                        >
-                          ×
-                        </button>
-                      </div>
-                    ))}
-                    <button
-                      onClick={() => addArrayItem('services')}
-                      className="text-blue-600 hover:text-blue-800 text-sm font-medium"
-                    >
-                      + Add Service
-                    </button>
-                  </div>
-                </div>
-
-                {/* App Download */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-                    <Smartphone className="h-5 w-5 mr-2" />
-                    App Download
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">App Name</label>
-                      <input
-                        type="text"
-                        value={formData.appDownload?.appName || ''}
-                        onChange={(e) => handleInputChange('appDownload.appName', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-                      <input
-                        type="text"
-                        value={formData.appDownload?.description || ''}
-                        onChange={(e) => handleInputChange('appDownload.description', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Contact Form */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-                    <MessageSquare className="h-5 w-5 mr-2" />
-                    Contact Form
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Form Title</label>
-                      <input
-                        type="text"
-                        value={formData.contactForm?.title || ''}
-                        onChange={(e) => handleInputChange('contactForm.title', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
-                      <input
-                        type="text"
-                        value={formData.contactForm?.description || ''}
-                        onChange={(e) => handleInputChange('contactForm.description', e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Templates Tab */}
-            {activeTab === 'templates' && (
-              <div className="space-y-6">
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">Choose a Card Template</h3>
-                  <p className="text-sm text-gray-600 mb-6">Select a pre-designed template for your business type</p>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {CARD_TEMPLATES.map((template) => (
+          {/* Card Fields */}
+          {template && (
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Card Fields</h3>
+              
+              <div className="space-y-4">
+                {template.fields.map(field => (
+                  <div key={field.name} className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <label className="block text-sm font-medium text-gray-700">
+                        {field.label}
+                      </label>
                       <button
-                        key={template.id}
-                        onClick={() => {
-                          setIsSaved(false);
-                          setSelectedTemplate(template);
-                          // Update form data with template sample data
-                          setFormData(prev => ({
-                            ...prev,
-                            ...template.sampleData,
-                            contactForm: prev.contactForm // Keep existing contact form
-                          }));
-                          // Update sections based on template
-                          const iconMap = {
-                            'profile': User,
-                            'contact': Phone,
-                            'social': Facebook,
-                            'about': User,
-                            'services': Briefcase,
-                            'portfolio': Image,
-                            'appointments': Calendar,
-                            'location': MapPin,
-                            'appDownload': Smartphone,
-                            'contactForm': MessageSquare,
-                            'upcomingEvents': Calendar,
-                            'bookingInfo': Calendar,
-                            'products': Image,
-                            'storeHours': Clock,
-                            'shippingInfo': Truck,
-                            'skills': Star,
-                            'awards': Award,
-                            'credentials': GraduationCap,
-                            'insuranceAccepted': Shield
-                          };
-                          
-                          setSections(template.fields.sections.map(section => ({
-                            id: section.id,
-                            name: section.name,
-                            enabled: section.enabled,
-                            icon: iconMap[section.id] || User,
-                            order: section.order
-                          })));
-                        }}
-                        className={`p-4 rounded-lg border-2 transition-all text-left ${
-                          selectedTemplate.id === template.id
-                            ? 'border-blue-500 ring-2 ring-blue-200'
-                            : 'border-gray-200 hover:border-gray-300'
-                        }`}
+                        type="button"
+                        onClick={() => toggleFieldVisibility(field.name)}
+                        className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
                       >
-                        <div className="flex items-center space-x-3 mb-3">
-                          <div className="text-2xl">{template.icon}</div>
-                          <div>
-                            <h4 className="font-semibold text-gray-900">{template.name}</h4>
-                            <p className="text-sm text-gray-600">{template.description}</p>
-                            <p className="text-xs text-gray-500">{template.category}</p>
-                          </div>
-                        </div>
-                        <div className="text-xs text-gray-500 bg-gray-50 p-2 rounded">
-                          {template.preview}
-                        </div>
+                        {hiddenFields.includes(field.name) ? (
+                          <>
+                            <EyeOff className="h-4 w-4" />
+                            <span>Hidden</span>
+                          </>
+                        ) : (
+                          <>
+                            <Eye className="h-4 w-4" />
+                            <span>Visible</span>
+                          </>
+                        )}
                       </button>
-                    ))}
+                    </div>
+                    
+                    {field.type === 'textarea' ? (
+                      <textarea
+                        value={cardData[field.name] || ''}
+                        onChange={(e) => handleFieldChange(field.name, e.target.value)}
+                        placeholder={field.placeholder}
+                        rows={3}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      />
+                    ) : (
+                      <input
+                        type={field.type}
+                        value={cardData[field.name] || ''}
+                        onChange={(e) => handleFieldChange(field.name, e.target.value)}
+                        placeholder={field.placeholder}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      />
+                    )}
                   </div>
-                </div>
+                ))}
               </div>
-            )}
-
-            {/* Layout Tab */}
-            {activeTab === 'layout' && (
-              <div className="space-y-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-3">Card Sections</label>
-                  <p className="text-sm text-gray-600 mb-4">Toggle sections on/off and reorder them using the arrows</p>
-                  <div className="space-y-3">
-                    {sections.map((section, index) => {
-                      const Icon = section.icon;
-                      return (
-                        <div
-                          key={section.id}
-                          className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border"
-                        >
-                          <div className="flex items-center space-x-3">
-                            <GripVertical className="h-4 w-4 text-gray-400" />
-                            <Icon className="h-5 w-5 text-gray-600" />
-                            <span className="font-medium text-gray-900">{section.name}</span>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <button
-                              onClick={() => moveSectionUp(section.id)}
-                              disabled={index === 0}
-                              className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed"
-                            >
-                              ↑
-                            </button>
-                            <button
-                              onClick={() => moveSectionDown(section.id)}
-                              disabled={index === sections.length - 1}
-                              className="p-1 text-gray-400 hover:text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed"
-                            >
-                              ↓
-                            </button>
-                            <label className="relative inline-flex items-center cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={section.enabled}
-                                onChange={() => handleSectionToggle(section.id)}
-                                className="sr-only peer"
-                              />
-                              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
-                            </label>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
-        {/* Preview Panel */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 sticky top-6">
-          <div className="flex items-center space-x-2 mb-4">
-            <Eye className="h-5 w-5 text-gray-600" />
-            <h3 className="text-lg font-semibold text-gray-900">Live Preview</h3>
-          </div>
-          <div className="max-h-[600px] overflow-y-auto">
-            <CardPreview />
-          </div>
+        {/* Preview Section */}
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Preview</h3>
+          
+          {template ? (
+            <div className="space-y-4">
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <h4 className="font-semibold text-gray-900">{cardData.name || 'Name'}</h4>
+                <p className="text-sm text-gray-600">{cardData.title || 'Title'}</p>
+                <p className="text-sm text-gray-600">{cardData.company || 'Company'}</p>
+                
+                {!hiddenFields.includes('email') && (
+                  <p className="text-sm text-gray-600">{cardData.email || 'Email'}</p>
+                )}
+                {!hiddenFields.includes('phone') && (
+                  <p className="text-sm text-gray-600">{cardData.phone || 'Phone'}</p>
+                )}
+                {!hiddenFields.includes('website') && (
+                  <p className="text-sm text-gray-600">{cardData.website || 'Website'}</p>
+                )}
+                
+                {cardData.about && !hiddenFields.includes('about') && (
+                  <p className="text-sm text-gray-600 mt-2">{cardData.about}</p>
+                )}
+              </div>
+              
+              <div className="text-sm text-gray-500">
+                <p>Hidden fields: {hiddenFields.length > 0 ? hiddenFields.join(', ') : 'None'}</p>
+                <p>Category: {currentCategory?.categoryName}</p>
+              </div>
+            </div>
+          ) : (
+            <div className="text-gray-500 text-center py-8">
+              Select a category to see preview
+            </div>
+          )}
         </div>
       </div>
     </div>

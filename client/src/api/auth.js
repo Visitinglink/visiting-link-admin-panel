@@ -52,3 +52,32 @@ export function getAuthToken() {
   const authData = getAuthData();
   return authData?.token || null;
 }
+
+// Helper function for authenticated API calls
+export async function authenticatedFetch(endpoint, options = {}) {
+  const token = getAuthToken();
+  const url = `${API_BASE}${endpoint}`;
+  
+  const config = {
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token && { 'Authorization': `Bearer ${token}` }),
+      ...options.headers
+    },
+    ...options
+  };
+
+  console.log(`Authenticated API call to: ${url}`);
+  
+  const response = await fetch(url, config);
+  
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: 'Unknown error' }));
+    console.error(`API Error - Status: ${response.status}`, error);
+    console.error(`API Error - URL: ${url}`);
+    console.error(`API Error - Config:`, config);
+    throw new Error(error.error || `Request failed: ${response.status}`);
+  }
+
+  return response.json();
+}

@@ -3,11 +3,13 @@ import {
   getAllCards, 
   getCardById, 
   getCardBySubmissionId,
+  getCardByClientId,
   createCard, 
   updateCard, 
   deleteCard, 
   toggleCardPublic, 
-  getCardAnalytics 
+  getCardAnalytics,
+  updatePaymentStatus
 } from "../controllers/cardController.js";
 import { protect } from "../middleware/authMiddleware.js";
 
@@ -17,12 +19,14 @@ const router = express.Router();
 router.get("/", getAllCards); // Get all public cards or filtered cards
 router.get("/:id", getCardById); // Get specific card by ID
 router.get("/submission/:submissionId", getCardBySubmissionId); // Get card by submission ID
+router.get("/client/:clientId", getCardByClientId); // Get card by client ID
 
 // Protected routes (auth required)
 router.post("/", protect, createCard); // Create new card
 router.put("/:id", protect, updateCard); // Update card
 router.delete("/:id", protect, deleteCard); // Delete card
 router.patch("/:id/toggle-public", protect, toggleCardPublic); // Toggle public status
+router.patch("/:cardId/payment-status", protect, updatePaymentStatus); // Update payment status
 router.get("/:id/analytics", protect, getCardAnalytics); // Get card analytics
 
 export default router;

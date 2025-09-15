@@ -3,6 +3,7 @@ import {
   LayoutDashboard, 
   Users, 
   CreditCard, 
+  MessageSquare,
   LogOut, 
   Building2 
 } from 'lucide-react';
@@ -11,6 +12,7 @@ const Sidebar = ({ currentPage, setCurrentPage, onLogout }) => {
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'directory', label: 'Business Directory', icon: Users },
+    { id: 'inquiries', label: 'Inquiries', icon: MessageSquare },
     { id: 'generator', label: 'Card Generator', icon: CreditCard },
   ];
 

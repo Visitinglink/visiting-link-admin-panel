@@ -2,134 +2,199 @@ import React, { useState, useEffect } from 'react';
 import { 
   Search, 
   Filter, 
+  Plus, 
   Eye, 
-  Download,
-  Check,
-  Clock,
-  MoreHorizontal
+  Edit3, 
+  CheckCircle, 
+  Clock, 
+  DollarSign,
+  AlertCircle,
+  RefreshCw
 } from 'lucide-react';
-import BusinessCardPreview from './BusinessCardPreview';
-import * as XLSX from 'xlsx';
-import { getAllSubmissions, getCardBySubmissionId, getAllCardsDebug } from '../api/cards';
+import { getAllInquiries } from '../api/inquiries';
+import { updatePaymentStatus } from '../api/cards';
+import CardGenerator from './CardGenerator';
+import { useToast } from '../contexts/ToastContext';
 
-// Interfaces removed - using JavaScript
-
-const BusinessDirectory = ({ onEditCard }) => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('All');
-  const [selectedBusiness, setSelectedBusiness] = useState(null);
-  const [showPreview, setShowPreview] = useState(false);
-  const [businesses, setBusinesses] = useState([]);
+const BusinessDirectory = () => {
+  const [inquiries, setInquiries] = useState([]);
+  const [filteredInquiries, setFilteredInquiries] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [paymentFilter, setPaymentFilter] = useState('');
+  const [selectedInquiry, setSelectedInquiry] = useState(null);
+  const [showCardGenerator, setShowCardGenerator] = useState(false);
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null);
+  const { success: showSuccess, error: showError } = useToast();
 
-  // Fetch submissions and check for customized cards
+  const categories = [
+    { value: 'business', label: 'Business' },
+    { value: 'doctor', label: 'Doctor' },
+    { value: 'lawyer', label: 'Lawyer' },
+    { value: 'artist', label: 'Artist' },
+    { value: 'freelancer', label: 'Freelancer' }
+  ];
+
   useEffect(() => {
-    const fetchSubmissions = async () => {
-      try {
-        setLoading(true);
-        console.log('Fetching submissions...');
-        const submissions = await getAllSubmissions();
-        console.log('Fetched submissions:', submissions.map(s => ({ _id: s._id, name: s.name })));
-        
-        // Debug: Check what cards exist in the database
-        try {
-          const allCards = await getAllCardsDebug();
-          console.log('All cards in database:', allCards.map(c => ({ _id: c._id, submissionId: c.submissionId, name: c.name })));
-        } catch (error) {
-          console.error('Error fetching all cards:', error);
-        }
-        
-        // Check each submission for customized cards
-        const businessesWithCards = await Promise.all(
-          submissions.map(async (submission) => {
-            try {
-              console.log(`Checking for customized card for submission: ${submission._id}`);
-              const customizedCard = await getCardBySubmissionId(submission._id);
-              if (customizedCard) {
-                console.log(`✅ Found customized card for submission ${submission._id}:`, customizedCard._id);
-              } else {
-                console.log(`ℹ️ No customized card found for submission ${submission._id} (this is normal)`);
-              }
-              return {
-                ...submission,
-                customizedCard
-              };
-            } catch (error) {
-              console.log(`ℹ️ No customized card for submission ${submission._id} (404 is normal)`);
-              return {
-                ...submission,
-                customizedCard: null
-              };
-            }
-          })
-        );
-        
-        console.log('Final businesses with cards:', businessesWithCards.map(b => ({ 
-          _id: b._id, 
-          name: b.name, 
-          hasCustomizedCard: !!b.customizedCard,
-          customizedCardId: b.customizedCard?._id 
-        })));
-        setBusinesses(businessesWithCards);
-      } catch (error) {
-        console.error('Error fetching submissions:', error);
-        // Fallback to empty array
-        setBusinesses([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchSubmissions();
+    fetchInquiries();
   }, []);
 
-  const filteredBusinesses = businesses.filter(business => {
-    const matchesSearch = business.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         (business.email && business.email.toLowerCase().includes(searchTerm.toLowerCase())) ||
-                         (business.company && business.company.toLowerCase().includes(searchTerm.toLowerCase()));
-    const matchesStatus = statusFilter === 'All' || business.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  useEffect(() => {
+    filterInquiries();
+  }, [inquiries, searchTerm, categoryFilter, statusFilter, paymentFilter]);
 
-  const handleStatusChange = (businessId, newStatus) => {
-    setBusinesses(prev => prev.map(business => 
-      business._id === businessId ? { ...business, status: newStatus } : business
+  const fetchInquiries = async () => {
+    try {
+      setLoading(true);
+      const data = await getAllInquiries();
+      setInquiries(data);
+    } catch (err) {
+      console.error('Error fetching inquiries:', err);
+      setError('Failed to load inquiries');
+      showError('Failed to load inquiries');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Toast functions are now available from context
+
+  const filterInquiries = () => {
+    let filtered = inquiries;
+
+    // Search filter
+    if (searchTerm) {
+      filtered = filtered.filter(inquiry =>
+        inquiry.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        inquiry.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        inquiry.phone?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    // Category filter
+    if (categoryFilter) {
+      filtered = filtered.filter(inquiry => inquiry.businessType === categoryFilter);
+    }
+
+    // Status filter
+    if (statusFilter) {
+      if (statusFilter === 'generated') {
+        filtered = filtered.filter(inquiry => inquiry.cardGenerated);
+      } else if (statusFilter === 'pending') {
+        filtered = filtered.filter(inquiry => !inquiry.cardGenerated);
+      }
+    }
+
+    // Payment filter
+    if (paymentFilter) {
+      filtered = filtered.filter(inquiry => {
+        const paymentStatus = inquiry.generatedCard?.paymentStatus || 'Pending';
+        return paymentStatus === paymentFilter;
+      });
+    }
+
+    setFilteredInquiries(filtered);
+  };
+
+  const handleGenerateCard = (inquiry) => {
+    setSelectedInquiry(inquiry);
+    setShowCardGenerator(true);
+  };
+
+  const handleCardGenerated = (card) => {
+    // Update local state
+    setInquiries(prev => prev.map(inquiry => 
+      inquiry._id === selectedInquiry._id 
+        ? { ...inquiry, cardGenerated: true, generatedCard: card }
+        : inquiry
     ));
+    setShowCardGenerator(false);
+    setSelectedInquiry(null);
+    showSuccess('Card generated successfully!');
   };
 
-  const exportToExcel = () => {
-    const exportData = businesses.map(business => ({
-      'Name': business.name,
-      'Title': business.title || '',
-      'Email': business.email || '',
-      'Phone': business.phone || '',
-      'Company': business.company || '',
-      'Status': business.status,
-      'Submitted': new Date(business.createdAt).toLocaleDateString(),
-      'Has Customized Card': business.customizedCard ? 'Yes' : 'No'
-    }));
-
-    const worksheet = XLSX.utils.json_to_sheet(exportData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Business Directory');
-    XLSX.writeFile(workbook, 'business_directory.xlsx');
+  const handleBackToDirectory = () => {
+    setShowCardGenerator(false);
+    setSelectedInquiry(null);
   };
 
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric'
-    });
+  const handlePaymentStatusChange = async (inquiry, newStatus) => {
+    try {
+      if (inquiry.generatedCard) {
+        await updatePaymentStatus(inquiry.generatedCard._id, newStatus);
+        
+        // Update local state
+        setInquiries(prev => prev.map(inq => 
+          inq._id === inquiry._id 
+            ? { 
+                ...inq, 
+                generatedCard: { 
+                  ...inq.generatedCard, 
+                  paymentStatus: newStatus 
+                } 
+              }
+            : inq
+        ));
+        
+        showSuccess(`Payment status updated to ${newStatus}`);
+      }
+    } catch (err) {
+      console.error('Error updating payment status:', err);
+      showError('Failed to update payment status');
+    }
   };
 
-  if (loading) {
+  const getCardStatus = (inquiry) => {
+    if (inquiry.cardGenerated) {
+      return (
+        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+          <CheckCircle className="h-3 w-3 mr-1" />
+          Generated
+        </span>
+      );
+    }
     return (
-      <div className="p-6 space-y-6">
-        <div className="flex items-center justify-center h-64">
-          <div className="text-gray-500">Loading submissions...</div>
-        </div>
-      </div>
+      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+        <Clock className="h-3 w-3 mr-1" />
+        Pending
+      </span>
+    );
+  };
+
+  const getPaymentStatus = (inquiry) => {
+    const paymentStatus = inquiry.generatedCard?.paymentStatus || 'Pending';
+    const isDone = paymentStatus === 'Done';
+    
+    return (
+      <button
+        onClick={() => handlePaymentStatusChange(inquiry, isDone ? 'Pending' : 'Done')}
+        className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium transition-colors hover:opacity-80 ${
+          isDone
+            ? 'bg-green-100 text-green-800'
+            : 'bg-yellow-100 text-yellow-800'
+        }`}
+        title={`Click to change payment status to ${isDone ? 'Pending' : 'Done'}`}
+      >
+        {isDone ? (
+          <CheckCircle className="h-3 w-3 mr-1" />
+        ) : (
+          <DollarSign className="h-3 w-3 mr-1" />
+        )}
+        {paymentStatus}
+      </button>
+    );
+  };
+
+  if (showCardGenerator && selectedInquiry) {
+    return (
+      <CardGenerator
+        inquiryId={selectedInquiry._id}
+        onBack={handleBackToDirectory}
+        onCardGenerated={handleCardGenerated}
+      />
     );
   }
 
@@ -138,145 +203,184 @@ const BusinessDirectory = ({ onEditCard }) => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Business Directory</h1>
-          <p className="text-gray-600 mt-1">Manage all business card submissions and their status</p>
+          <h1 className="text-2xl font-bold text-gray-900">Business Directory</h1>
+          <p className="text-gray-600">Manage inquiries and generate business cards</p>
         </div>
         <button
-          onClick={exportToExcel}
-          className="bg-green-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-700 transition-colors flex items-center space-x-2"
+          onClick={fetchInquiries}
+          className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
         >
-          <Download className="h-4 w-4" />
-          <span>Export Excel</span>
+          <RefreshCw className="h-4 w-4" />
+          <span>Refresh</span>
         </button>
       </div>
 
+      {/* Success/Error Messages */}
+      {success && (
+        <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded flex items-center space-x-2">
+          <CheckCircle className="h-5 w-5" />
+          <span>{success}</span>
+        </div>
+      )}
+
+      {error && (
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded flex items-center space-x-2">
+          <AlertCircle className="h-5 w-5" />
+          <span>{error}</span>
+        </div>
+      )}
+
       {/* Filters */}
       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0 md:space-x-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Search */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-            <input
-              type="text"
-              placeholder="Search businesses..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            />
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Search</label>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search by name, email, or phone..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+            </div>
+          </div>
+
+          {/* Category Filter */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Category</label>
+            <select
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="">All Categories</option>
+              {categories.map(category => (
+                <option key={category.value} value={category.value}>
+                  {category.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Status Filter */}
-          <div className="flex items-center space-x-2">
-            <Filter className="h-4 w-4 text-gray-500" />
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Card Status</label>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
-              <option value="All">All Status</option>
+              <option value="">All Status</option>
+              <option value="generated">Generated</option>
+              <option value="pending">Pending</option>
+            </select>
+          </div>
+
+          {/* Payment Filter */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Payment Status</label>
+            <select
+              value={paymentFilter}
+              onChange={(e) => setPaymentFilter(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="">All Payments</option>
+              <option value="Done">Done</option>
               <option value="Pending">Pending</option>
-              <option value="Completed">Completed</option>
             </select>
           </div>
         </div>
       </div>
 
-      {/* Table */}
+      {/* Results */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 border-b border-gray-200">
-              <tr>
-                <th className="text-left py-4 px-6 font-semibold text-gray-900">Business</th>
-                <th className="text-left py-4 px-6 font-semibold text-gray-900">Contact</th>
-                <th className="text-left py-4 px-6 font-semibold text-gray-900">Status</th>
-                <th className="text-left py-4 px-6 font-semibold text-gray-900">Submitted</th>
-                <th className="text-left py-4 px-6 font-semibold text-gray-900">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-200">
-              {filteredBusinesses.map((business) => (
-                <tr 
-                  key={business._id} 
-                  className="hover:bg-gray-50 transition-colors cursor-pointer"
-                  onClick={() => {
-                    setSelectedBusiness(business);
-                    setShowPreview(true);
-                  }}
-                >
-                  <td className="py-4 px-6">
-                    <div>
-                      <div className="font-semibold text-gray-900">{business.name}</div>
-                      <div className="text-sm text-gray-600">{business.title || 'No title'}</div>
-                      <div className="text-sm text-gray-500">{business.company || 'No company'}</div>
-                      {business.customizedCard && (
-                        <div className="text-xs text-blue-600 font-medium mt-1">
-                          ✨ Customized Card Available
-                        </div>
-                      )}
-                    </div>
-                  </td>
-                  <td className="py-4 px-6">
-                    <div>
-                      <div className="text-sm text-gray-900">{business.email || 'No email'}</div>
-                      <div className="text-sm text-gray-600">{business.phone || 'No phone'}</div>
-                    </div>
-                  </td>
-                  <td className="py-4 px-6">
-                    <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
-                      business.status === 'Completed'
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-yellow-100 text-yellow-800'
-                    }`}>
-                      {business.status === 'Completed' ? <Check className="h-3 w-3 mr-1" /> : <Clock className="h-3 w-3 mr-1" />}
-                      {business.status}
-                    </span>
-                  </td>
-                  <td className="py-4 px-6 text-sm text-gray-600">
-                    {formatDate(business.createdAt)}
-                  </td>
-                  <td className="py-4 px-6">
-                    <div className="flex items-center space-x-2">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedBusiness(business);
-                          setShowPreview(true);
-                        }}
-                        className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                      >
-                        <Eye className="h-4 w-4" />
-                      </button>
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          // Handle more actions
-                        }}
-                        className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-50 rounded-lg transition-colors"
-                      >
-                        <MoreHorizontal className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </td>
+        {loading ? (
+          <div className="flex items-center justify-center h-64">
+            <div className="text-gray-500">Loading inquiries...</div>
+          </div>
+        ) : filteredInquiries.length === 0 ? (
+          <div className="flex items-center justify-center h-64">
+            <div className="text-center">
+              <AlertCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+              <p className="text-gray-500">No inquiries found</p>
+            </div>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50 border-b border-gray-200">
+                <tr>
+                  <th className="text-left py-4 px-6 font-semibold text-gray-900">Name</th>
+                  <th className="text-left py-4 px-6 font-semibold text-gray-900">Category</th>
+                  <th className="text-left py-4 px-6 font-semibold text-gray-900">Card Status</th>
+                  <th className="text-left py-4 px-6 font-semibold text-gray-900">Payment Status</th>
+                  <th className="text-left py-4 px-6 font-semibold text-gray-900">Contact</th>
+                  <th className="text-left py-4 px-6 font-semibold text-gray-900">Submitted</th>
+                  <th className="text-left py-4 px-6 font-semibold text-gray-900">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-gray-200">
+                {filteredInquiries.map((inquiry) => (
+                  <tr key={inquiry._id} className="hover:bg-gray-50">
+                    <td className="py-4 px-6">
+                      <div>
+                        <div className="font-medium text-gray-900">{inquiry.name}</div>
+                        <div className="text-sm text-gray-500">{inquiry.businessType}</div>
+                      </div>
+                    </td>
+                    <td className="py-4 px-6">
+                      <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        {inquiry.businessType}
+                      </span>
+                    </td>
+                    <td className="py-4 px-6">
+                      {getCardStatus(inquiry)}
+                    </td>
+                    <td className="py-4 px-6">
+                      {inquiry.cardGenerated ? getPaymentStatus(inquiry) : (
+                        <span className="text-gray-400 text-sm">N/A</span>
+                      )}
+                    </td>
+                    <td className="py-4 px-6">
+                      <div className="text-sm text-gray-600">
+                        <div>{inquiry.email}</div>
+                        <div>{inquiry.phone}</div>
+                      </div>
+                    </td>
+                    <td className="py-4 px-6">
+                      <div className="text-sm text-gray-600">
+                        {new Date(inquiry.createdAt).toLocaleDateString()}
+                      </div>
+                    </td>
+                    <td className="py-4 px-6">
+                      <div className="flex space-x-2">
+                        <button
+                          onClick={() => handleGenerateCard(inquiry)}
+                          className="flex items-center space-x-1 px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
+                        >
+                          <Edit3 className="h-3 w-3" />
+                          <span>Generate Card</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
-      {/* Business Card Preview Modal */}
-      {showPreview && selectedBusiness && (
-        <BusinessCardPreview
-          business={selectedBusiness}
-          onClose={() => {
-            setShowPreview(false);
-            setSelectedBusiness(null);
-          }}
-          onStatusChange={handleStatusChange}
-          onEditCard={onEditCard}
-        />
-      )}
+      {/* Summary */}
+      <div className="bg-gray-50 p-4 rounded-lg">
+        <div className="flex items-center justify-between text-sm text-gray-600">
+          <span>Total: {inquiries.length} inquiries</span>
+          <span>Filtered: {filteredInquiries.length} inquiries</span>
+        </div>
+      </div>
     </div>
   );
 };

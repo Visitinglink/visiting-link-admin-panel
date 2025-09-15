@@ -2,18 +2,17 @@ import { useState, useEffect } from 'react';
 import LoginForm from './components/LoginForm';
 import Dashboard from './components/Dashboard';
 import BusinessDirectory from './components/BusinessDirectory';
+import InquiriesPage from './components/InquiriesPage';
 import CardGenerator from './components/CardGenerator';
 import Sidebar from './components/Sidebar';
 import { getAuthData, clearAuthData } from './api/auth';
 
-// CardData interface removed - using JavaScript
-
-const App = () => {
+// Admin Panel App - separate from website
+const AdminApp = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentPage, setCurrentPage] = useState('dashboard');
-  const [cardData, setCardData] = useState(null);
-  const [submissionId, setSubmissionId] = useState(undefined);
-  const [customizedCardId, setCustomizedCardId] = useState(undefined);
+  const [inquiryId, setInquiryId] = useState(undefined);
+  const [generatedCardId, setGeneratedCardId] = useState(undefined);
 
   useEffect(() => {
     // Check if user is already authenticated
@@ -31,19 +30,29 @@ const App = () => {
     clearAuthData();
     setIsAuthenticated(false);
     setCurrentPage('dashboard');
-    setCardData(null);
-    setSubmissionId(undefined);
-    setCustomizedCardId(undefined);
+    setInquiryId(undefined);
+    setGeneratedCardId(undefined);
   };
 
-  const handleEditCard = (data, submissionId, customizedCardId) => {
-    console.log('App - handleEditCard called with:');
-    console.log('  submissionId:', submissionId);
-    console.log('  customizedCardId:', customizedCardId);
-    setCardData(data);
-    setSubmissionId(submissionId);
-    setCustomizedCardId(customizedCardId);
+  const handleGenerateCard = (inquiry, inquiryId, generatedCardId) => {
+    console.log('AdminApp - handleGenerateCard called with:');
+    console.log('  inquiryId:', inquiryId);
+    console.log('  generatedCardId:', generatedCardId);
+    setInquiryId(inquiryId);
+    setGeneratedCardId(generatedCardId);
     setCurrentPage('generator');
+  };
+
+  const handleCardGenerated = (card) => {
+    console.log('Card generated:', card);
+    setGeneratedCardId(card._id);
+    // Optionally navigate back to directory or show success message
+  };
+
+  const handleBackToDirectory = () => {
+    setCurrentPage('directory');
+    setInquiryId(undefined);
+    setGeneratedCardId(undefined);
   };
 
   if (!isAuthenticated) {
@@ -53,13 +62,21 @@ const App = () => {
   const renderCurrentPage = () => {
     switch (currentPage) {
       case 'dashboard':
-        return <Dashboard />;
+        return <Dashboard onNavigate={setCurrentPage} />;
       case 'directory':
-        return <BusinessDirectory onEditCard={handleEditCard} />;
+        return <BusinessDirectory onEditCard={handleGenerateCard} />;
+      case 'inquiries':
+        return <InquiriesPage />;
       case 'generator':
-        return <CardGenerator initialData={cardData} submissionId={submissionId} customizedCardId={customizedCardId} />;
+        return (
+          <CardGenerator 
+            inquiryId={inquiryId}
+            onBack={handleBackToDirectory}
+            onCardGenerated={handleCardGenerated}
+          />
+        );
       default:
-        return <Dashboard />;
+        return <Dashboard onNavigate={setCurrentPage} />;
     }
   };
 
@@ -77,4 +94,4 @@ const App = () => {
   );
 };
 
-export default App;
+export default AdminApp;

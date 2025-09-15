@@ -1,16 +1,18 @@
 import Card from "../models/Card.js";
 import { generateQR } from "../utils/generateQR.js";
+import { dataValidator } from "../utils/dataValidation.js";
 
 // Get all cards (with optional filtering)
 export const getAllCards = async (req, res) => {
   try {
     const { status, isPublic } = req.query;
-    const filter = { userId: 'admin' }; // Only show admin cards
+    const filter = { adminId: 'admin' }; // Only show admin cards
     
     if (status) filter.status = status;
     if (isPublic !== undefined) filter.isPublic = isPublic === 'true';
     
     const cards = await Card.find(filter)
+      .populate('clientId')
       .sort({ updatedAt: -1 });
     
     res.json(cards);
@@ -68,29 +70,123 @@ export const getCardBySubmissionId = async (req, res) => {
   }
 };
 
+// Get card by client ID (for inquiry integration)
+export const getCardByClientId = async (req, res) => {
+  try {
+    const { clientId } = req.params;
+    console.log('Looking for card with clientId:', clientId);
+    
+    const card = await Card.findOne({ clientId }).populate('clientId');
+    console.log('Found card:', card ? 'Yes' : 'No');
+    
+    if (!card) {
+      console.log('No card found for clientId:', clientId);
+      return res.status(404).json({ error: "No generated card found for this inquiry" });
+    }
+
+    res.json(card);
+  } catch (err) {
+    console.error('Error in getCardByClientId:', err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
 // Create new card
 export const createCard = async (req, res) => {
   try {
-    const cardData = {
-      ...req.body,
-      userId: 'admin' // Since this is admin-only panel, always use 'admin'
+    const { clientId, categoryId, templateId, data, hiddenFields, customizations } = req.body;
+    
+    // Validate required fields
+    if (!clientId || !categoryId || !templateId || !data) {
+      return res.status(400).json({ 
+        error: "clientId, categoryId, templateId, and data are required" 
+      });
+    }
+    
+    // Validate against template
+    const Category = (await import('../models/Category.js')).default;
+    const category = await Category.findByCategoryId(categoryId);
+    
+    if (!category) {
+      return res.status(404).json({ 
+        error: "Category not found" 
+      });
+    }
+    
+    const template = category.getTemplate(templateId);
+    if (!template) {
+      return res.status(404).json({ 
+        error: "Template not found in category" 
+      });
+    }
+    
+    // Process and validate card data using the new validation system
+    if (process.env.DEBUG === 'true') {
+      console.log('Processing card data:', data);
+      console.log('Template fields:', template.fields);
+      console.log('Hidden fields:', hiddenFields);
+    }
+    
+    const validation = dataValidator.processCardData(data, template, hiddenFields);
+    
+    if (process.env.DEBUG === 'true') {
+      console.log('Validation result:', validation);
+    }
+    
+    if (!validation.isValid) {
+      if (process.env.DEBUG === 'true') {
+        console.log('Validation failed with errors:', validation.errors);
+      }
+      return res.status(400).json({ 
+        error: "Invalid card data", 
+        details: validation.errors 
+      });
+    }
+    
+    // Use the processed data instead of raw data
+    const processedData = validation.data;
+    
+    const cardDataToSave = {
+      clientId,
+      categoryId,
+      templateId,
+      data: processedData, // Use processed data instead of raw data
+      hiddenFields: hiddenFields || [],
+      customizations: customizations || {},
+      adminId: 'admin' // Since this is admin-only panel, always use 'admin'
     };
     
-    console.log('Creating card with data:', cardData);
-    console.log('SubmissionId being saved:', cardData.submissionId);
+    if (process.env.DEBUG === 'true') {
+      console.log('Creating card with data:', cardDataToSave);
+    }
     
-    const newCard = new Card(cardData);
+    const newCard = new Card(cardDataToSave);
     await newCard.save();
     
-    console.log('Card created successfully with ID:', newCard._id);
-    console.log('Card submissionId:', newCard.submissionId);
+    if (process.env.DEBUG === 'true') {
+      console.log('Card created successfully with ID:', newCard._id);
+    }
     
     // Generate QR code for the new card
     const qrCode = await generateQR(newCard.publicUrl);
     newCard.qrCode = qrCode;
     await newCard.save();
     
-    res.status(201).json(newCard);
+    // Mark the inquiry as cardGenerated
+    try {
+      const Inquiry = (await import('../models/Inquiry.js')).default;
+      await Inquiry.findByIdAndUpdate(clientId, { cardGenerated: true });
+      console.log('Inquiry marked as cardGenerated:', clientId);
+    } catch (updateErr) {
+      console.warn('Failed to update inquiry status:', updateErr);
+      // Don't fail the card creation if inquiry update fails
+    }
+    
+    res.status(201).json({
+      success: true,
+      message: 'Card created successfully',
+      card: newCard
+    });
   } catch (err) {
     console.error('Create card error:', err);
     res.status(400).json({ error: err.message });
@@ -164,6 +260,37 @@ export const getCardAnalytics = async (req, res) => {
       isPublic: card.isPublic
     });
   } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// Update payment status
+export const updatePaymentStatus = async (req, res) => {
+  try {
+    const { cardId } = req.params;
+    const { paymentStatus } = req.body;
+    
+    if (!paymentStatus || !['Pending', 'Done'].includes(paymentStatus)) {
+      return res.status(400).json({ 
+        error: "Invalid payment status. Must be 'Pending' or 'Done'" 
+      });
+    }
+    
+    const card = await Card.findById(cardId);
+    if (!card) {
+      return res.status(404).json({ error: "Card not found" });
+    }
+    
+    card.paymentStatus = paymentStatus;
+    await card.save();
+    
+    res.json({ 
+      message: `Payment status updated to ${paymentStatus}`,
+      paymentStatus: card.paymentStatus,
+      cardId: card._id
+    });
+  } catch (err) {
+    console.error('Update payment status error:', err);
     res.status(500).json({ error: err.message });
   }
 };
