@@ -85,20 +85,6 @@ export const createInquiry = async (req, res) => {
       });
     }
     
-    // Validate business type
-    const validBusinessTypes = ['Business', 'Events', 'E-commerce', 'Creative', 'Healthcare'];
-    if (!validBusinessTypes.includes(businessType)) {
-      return res.status(400).json({ 
-        error: 'Invalid business type. Must be one of: ' + validBusinessTypes.join(', ') 
-      });
-    }
-    
-    // Validate email format
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      return res.status(400).json({ error: 'Invalid email format' });
-    }
-    
     const inquiry = new Inquiry({
       name,
       email,
@@ -122,7 +108,9 @@ export const createInquiry = async (req, res) => {
 // Update inquiry status or details (admin only)
 export const updateInquiry = async (req, res) => {
   try {
-    const { status, adminNotes, cardId, resolved, cardGenerated } = req.body;
+    const { status, adminNotes, cardId, resolved, cardGenerated, generatedCard } = req.body;
+    
+    // console.log('Update inquiry request body:', req.body);
     
     const updateData = {};
     if (status) updateData.status = status;
@@ -130,6 +118,9 @@ export const updateInquiry = async (req, res) => {
     if (cardId) updateData.cardId = cardId;
     if (resolved !== undefined) updateData.resolved = resolved;
     if (cardGenerated !== undefined) updateData.cardGenerated = cardGenerated;
+    if (generatedCard) updateData.generatedCard = generatedCard;
+    
+    // console.log('Update data:', updateData);
     
     const inquiry = await Inquiry.findByIdAndUpdate(
       req.params.id,

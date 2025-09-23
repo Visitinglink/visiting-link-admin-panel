@@ -6,14 +6,17 @@ import {
   Eye, 
   Edit3, 
   CheckCircle, 
-  Clock, 
+  Clock,
   DollarSign,
   AlertCircle,
-  RefreshCw
+  RefreshCw,
+  EyeIcon
 } from 'lucide-react';
-import { getAllInquiries } from '../api/inquiries';
+import { getAllInquiries, getInquiryById } from '../api/inquiries';
 import { updatePaymentStatus } from '../api/cards';
+import { getCategories } from '../api/categories';
 import CardGenerator from './CardGenerator';
+import CardPreviewModal from './CardPreviewModal';
 import { useToast } from '../contexts/ToastContext';
 
 const BusinessDirectory = () => {
@@ -26,20 +29,34 @@ const BusinessDirectory = () => {
   const [paymentFilter, setPaymentFilter] = useState('');
   const [selectedInquiry, setSelectedInquiry] = useState(null);
   const [showCardGenerator, setShowCardGenerator] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const [previewInquiry, setPreviewInquiry] = useState(null);
+  const [categories, setCategories] = useState([]);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
   const { success: showSuccess, error: showError } = useToast();
 
-  const categories = [
+  const categoryOptions = [
     { value: 'business', label: 'Business' },
     { value: 'doctor', label: 'Doctor' },
     { value: 'lawyer', label: 'Lawyer' },
     { value: 'artist', label: 'Artist' },
-    { value: 'freelancer', label: 'Freelancer' }
+    { value: 'makeup-artist', label: 'Makeup Artist' }
   ];
+
+  // Mapping between business type display names and category IDs
+  const businessTypeToCategoryId = {
+    'Business': 'business',
+    'Doctor': 'doctor', 
+    'Lawyer': 'lawyer',
+    'Artist': 'artist',
+    'Makeup Artist': 'makeup-artist',
+    'makeup-artist': 'makeup-artist' // Handle both formats
+  };
 
   useEffect(() => {
     fetchInquiries();
+    fetchCategories();
   }, []);
 
   useEffect(() => {
@@ -47,16 +64,27 @@ const BusinessDirectory = () => {
   }, [inquiries, searchTerm, categoryFilter, statusFilter, paymentFilter]);
 
   const fetchInquiries = async () => {
-    try {
-      setLoading(true);
+      try {
+        setLoading(true);
       const data = await getAllInquiries();
       setInquiries(data);
     } catch (err) {
       console.error('Error fetching inquiries:', err);
       setError('Failed to load inquiries');
       showError('Failed to load inquiries');
-    } finally {
-      setLoading(false);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+  const fetchCategories = async () => {
+    try {
+      const response = await getCategories();
+      const categoriesData = response.data || response;
+      setCategories(categoriesData);
+    } catch (err) {
+      console.error('Error fetching categories:', err);
+      showError('Failed to load categories');
     }
   };
 
@@ -76,15 +104,18 @@ const BusinessDirectory = () => {
 
     // Category filter
     if (categoryFilter) {
-      filtered = filtered.filter(inquiry => inquiry.businessType === categoryFilter);
+      filtered = filtered.filter(inquiry => {
+        const categoryId = businessTypeToCategoryId[inquiry.businessType];
+        return categoryId === categoryFilter;
+      });
     }
 
     // Status filter
     if (statusFilter) {
       if (statusFilter === 'generated') {
-        filtered = filtered.filter(inquiry => inquiry.cardGenerated);
+        filtered = filtered.filter(inquiry => inquiry.cardId);
       } else if (statusFilter === 'pending') {
-        filtered = filtered.filter(inquiry => !inquiry.cardGenerated);
+        filtered = filtered.filter(inquiry => !inquiry.cardId);
       }
     }
 
@@ -108,7 +139,7 @@ const BusinessDirectory = () => {
     // Update local state
     setInquiries(prev => prev.map(inquiry => 
       inquiry._id === selectedInquiry._id 
-        ? { ...inquiry, cardGenerated: true, generatedCard: card }
+        ? { ...inquiry, cardId: card._id, generatedCard: card }
         : inquiry
     ));
     setShowCardGenerator(false);
@@ -119,6 +150,97 @@ const BusinessDirectory = () => {
   const handleBackToDirectory = () => {
     setShowCardGenerator(false);
     setSelectedInquiry(null);
+  };
+
+  const handlePreviewCard = async (inquiry) => {
+    try {
+      // Validate that we have the necessary data for preview
+      if (!inquiry) {
+        showError('No inquiry data available for preview');
+        return;
+      }
+
+      // Only allow preview for generated cards (check cardId)
+      if (!inquiry.cardId) {
+        showError('Card must be generated before preview is available');
+        return;
+      }
+
+      // Check if we have categories loaded
+      if (categories.length === 0) {
+        showError('Categories not loaded yet. Please try again.');
+        return;
+      }
+
+      // Find the category for this inquiry using the mapping
+      let categoryId = businessTypeToCategoryId[inquiry.businessType];
+      
+      // If not found, try to find by category ID directly
+      if (!categoryId) {
+        const directMapping = {
+          'business': 'business',
+          'doctor': 'doctor',
+          'lawyer': 'lawyer',
+          'artist': 'artist',
+          'makeup-artist': 'makeup-artist'
+        };
+        categoryId = directMapping[inquiry.businessType];
+      }
+      
+      if (!categoryId) {
+        console.log('Available business types:', Object.keys(businessTypeToCategoryId));
+        console.log('Inquiry business type:', inquiry.businessType);
+        showError(`Unknown business type: '${inquiry.businessType}'. Available: ${Object.keys(businessTypeToCategoryId).join(', ')}`);
+        return;
+      }
+      
+      const category = categories.find(cat => cat.categoryId === categoryId);
+      if (!category) {
+        showError(`Category '${inquiry.businessType}' not found`);
+        return;
+      }
+
+      // Fetch the latest inquiry data to ensure we have updated card data
+      try {
+        const updatedInquiry = await getInquiryById(inquiry._id);
+        if (updatedInquiry) {
+          console.log('Updated inquiry data:', updatedInquiry);
+          console.log('Card ID:', updatedInquiry.cardId);
+          setPreviewInquiry(updatedInquiry);
+        } else {
+          console.log('Using cached inquiry data:', inquiry);
+          setPreviewInquiry(inquiry);
+        }
+      } catch (fetchError) {
+        console.warn('Could not fetch updated inquiry data, using cached data:', fetchError);
+        setPreviewInquiry(inquiry);
+      }
+
+      setShowPreview(true);
+    } catch (err) {
+      console.error('Error opening preview:', err);
+      showError('Failed to open preview');
+    }
+  };
+
+  const handleClosePreview = () => {
+    setShowPreview(false);
+    setPreviewInquiry(null);
+  };
+
+  const handleRefreshPreview = async () => {
+    if (previewInquiry) {
+      try {
+        const updatedInquiry = await getInquiryById(previewInquiry._id);
+        if (updatedInquiry) {
+          setPreviewInquiry(updatedInquiry);
+          showSuccess('Preview data refreshed');
+        }
+      } catch (error) {
+        console.error('Error refreshing preview data:', error);
+        showError('Failed to refresh preview data');
+      }
+    }
   };
 
   const handlePaymentStatusChange = async (inquiry, newStatus) => {
@@ -148,7 +270,7 @@ const BusinessDirectory = () => {
   };
 
   const getCardStatus = (inquiry) => {
-    if (inquiry.cardGenerated) {
+    if (inquiry.cardId) {
       return (
         <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
           <CheckCircle className="h-3 w-3 mr-1" />
@@ -165,6 +287,7 @@ const BusinessDirectory = () => {
   };
 
   const getPaymentStatus = (inquiry) => {
+    // Always show Pending by default, even if no card is generated
     const paymentStatus = inquiry.generatedCard?.paymentStatus || 'Pending';
     const isDone = paymentStatus === 'Done';
     
@@ -238,11 +361,11 @@ const BusinessDirectory = () => {
             <label className="block text-sm font-medium text-gray-700 mb-2">Search</label>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <input
-                type="text"
+            <input
+              type="text"
                 placeholder="Search by name, email, or phone..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
@@ -257,7 +380,7 @@ const BusinessDirectory = () => {
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
               <option value="">All Categories</option>
-              {categories.map(category => (
+              {categoryOptions.map(category => (
                 <option key={category.value} value={category.value}>
                   {category.label}
                 </option>
@@ -309,29 +432,29 @@ const BusinessDirectory = () => {
             </div>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead className="bg-gray-50 border-b border-gray-200">
+              <tr>
                   <th className="text-left py-4 px-6 font-semibold text-gray-900">Name</th>
                   <th className="text-left py-4 px-6 font-semibold text-gray-900">Category</th>
                   <th className="text-left py-4 px-6 font-semibold text-gray-900">Card Status</th>
                   <th className="text-left py-4 px-6 font-semibold text-gray-900">Payment Status</th>
-                  <th className="text-left py-4 px-6 font-semibold text-gray-900">Contact</th>
-                  <th className="text-left py-4 px-6 font-semibold text-gray-900">Submitted</th>
-                  <th className="text-left py-4 px-6 font-semibold text-gray-900">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+                <th className="text-left py-4 px-6 font-semibold text-gray-900">Contact</th>
+                <th className="text-left py-4 px-6 font-semibold text-gray-900">Submitted</th>
+                <th className="text-left py-4 px-6 font-semibold text-gray-900">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
                 {filteredInquiries.map((inquiry) => (
                   <tr key={inquiry._id} className="hover:bg-gray-50">
-                    <td className="py-4 px-6">
-                      <div>
+                  <td className="py-4 px-6">
+                    <div>
                         <div className="font-medium text-gray-900">{inquiry.name}</div>
                         <div className="text-sm text-gray-500">{inquiry.businessType}</div>
-                      </div>
-                    </td>
-                    <td className="py-4 px-6">
+                    </div>
+                  </td>
+                  <td className="py-4 px-6">
                       <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                         {inquiry.businessType}
                       </span>
@@ -340,36 +463,54 @@ const BusinessDirectory = () => {
                       {getCardStatus(inquiry)}
                     </td>
                     <td className="py-4 px-6">
-                      {inquiry.cardGenerated ? getPaymentStatus(inquiry) : (
-                        <span className="text-gray-400 text-sm">N/A</span>
-                      )}
+                      {getPaymentStatus(inquiry)}
                     </td>
                     <td className="py-4 px-6">
                       <div className="text-sm text-gray-600">
                         <div>{inquiry.email}</div>
                         <div>{inquiry.phone}</div>
-                      </div>
-                    </td>
-                    <td className="py-4 px-6">
+                    </div>
+                  </td>
+                  <td className="py-4 px-6">
                       <div className="text-sm text-gray-600">
                         {new Date(inquiry.createdAt).toLocaleDateString()}
                       </div>
-                    </td>
-                    <td className="py-4 px-6">
+                  </td>
+                  <td className="py-4 px-6">
                       <div className="flex space-x-2">
+                      {/* Eye icon for preview - only show if card is generated */}
+                      {inquiry.cardId && inquiry.generatedCard && (
                         <button
+                          onClick={() => handlePreviewCard(inquiry)}
+                          className="flex items-center justify-center p-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors"
+                          title="Preview Card"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </button>
+                      )}
+                      {/* Edit/Generate Card button */}
+                      <button
                           onClick={() => handleGenerateCard(inquiry)}
                           className="flex items-center space-x-1 px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
                         >
-                          <Edit3 className="h-3 w-3" />
-                          <span>Generate Card</span>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                          {inquiry.cardId ? (
+                            <>
+                              <Edit3 className="h-3 w-3" />
+                              <span>Edit Card</span>
+                            </>
+                          ) : (
+                            <>
+                              <Edit3 className="h-3 w-3" />
+                              <span>Generate Card</span>
+                            </>
+                          )}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
           </div>
         )}
       </div>
@@ -381,6 +522,48 @@ const BusinessDirectory = () => {
           <span>Filtered: {filteredInquiries.length} inquiries</span>
         </div>
       </div>
+
+      {/* Card Preview Modal */}
+      {previewInquiry && (
+        <CardPreviewModal
+          isOpen={showPreview}
+          onClose={handleClosePreview}
+          inquiry={previewInquiry}
+          cardData={previewInquiry.generatedCard?.data || {}}
+          category={categories.find(cat => {
+            // Use the same robust mapping logic as in handlePreviewCard
+            let categoryId = businessTypeToCategoryId[previewInquiry.businessType];
+            if (!categoryId) {
+              const directMapping = {
+                'business': 'business',
+                'doctor': 'doctor',
+                'lawyer': 'lawyer',
+                'artist': 'artist',
+                'makeup-artist': 'makeup-artist'
+              };
+              categoryId = directMapping[previewInquiry.businessType];
+            }
+            return cat.categoryId === categoryId;
+          })}
+          template={categories.find(cat => {
+            let categoryId = businessTypeToCategoryId[previewInquiry.businessType];
+            if (!categoryId) {
+              const directMapping = {
+                'business': 'business',
+                'doctor': 'doctor',
+                'lawyer': 'lawyer',
+                'artist': 'artist',
+                'makeup-artist': 'makeup-artist'
+              };
+              categoryId = directMapping[previewInquiry.businessType];
+            }
+            return cat.categoryId === categoryId;
+          })?.templates?.[0]}
+          hiddenFields={previewInquiry.generatedCard?.hiddenFields || []}
+          cardId={previewInquiry.cardId}
+          onRefresh={handleRefreshPreview}
+        />
+      )}
     </div>
   );
 };

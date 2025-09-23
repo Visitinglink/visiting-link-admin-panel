@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Save, Eye, EyeOff, ToggleLeft, ToggleRight, CheckCircle, AlertCircle } from 'lucide-react';
 import { getCategories } from '../api/categories';
-import { createCard } from '../api/cards';
+import { createCard, updateCard } from '../api/cards';
 import { getInquiryById } from '../api/inquiries';
+import { authenticatedFetch } from '../api/auth';
 import { useToast } from '../contexts/ToastContext';
+import CardRenderer from './CardRenderer';
 
 const CardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
   const [inquiry, setInquiry] = useState(null);
@@ -27,26 +29,67 @@ const CardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         setInquiry(inquiryData);
         
         // Pre-populate card data with inquiry data
-        setCardData({
+        let initialCardData = {
           name: inquiryData.name || '',
           email: inquiryData.email || '',
           phone: inquiryData.phone || '',
           message: inquiryData.message || '',
           businessType: inquiryData.businessType || ''
-        });
-        
-        // Set default category based on business type
-        const businessTypeMap = {
-          'Business': 'business',
-          'Doctor': 'doctor',
-          'Lawyer': 'lawyer',
-          'Artist': 'artist',
-          'Freelancer': 'freelancer'
         };
+
+        // If card is already generated (has cardId), load the existing card data
+        if (inquiryData.cardId && inquiryData.generatedCard && inquiryData.generatedCard.data) {
+          console.log('Loading existing card data for cardId:', inquiryData.cardId);
+          console.log('Loading from generatedCard:', inquiryData.generatedCard.data);
+          initialCardData = {
+            ...initialCardData,
+            ...inquiryData.generatedCard.data
+          };
+        }
+
+        setCardData(initialCardData);
         
-        const defaultCategory = businessTypeMap[inquiryData.businessType];
+        // Set default category based on business type or existing card data
+        let defaultCategory = '';
+        
+        // If card is already generated (has cardId), use the existing category
+        if (inquiryData.cardId && inquiryData.generatedCard && inquiryData.generatedCard.categoryId) {
+          defaultCategory = inquiryData.generatedCard.categoryId;
+          console.log('Using existing category:', defaultCategory);
+        } else {
+          // Otherwise, determine category from business type
+          const businessTypeMap = {
+            'Business': 'business',
+            'Doctor': 'doctor',
+            'Lawyer': 'lawyer',
+            'Artist': 'artist',
+            'Makeup Artist': 'makeup-artist',
+            'makeup-artist': 'makeup-artist' // Handle both formats
+          };
+          
+          defaultCategory = businessTypeMap[inquiryData.businessType];
+          
+          // If not found, try direct category ID mapping
+          if (!defaultCategory) {
+            const directMapping = {
+              'business': 'business',
+              'doctor': 'doctor',
+              'lawyer': 'lawyer',
+              'artist': 'artist',
+              'makeup-artist': 'makeup-artist'
+            };
+            defaultCategory = directMapping[inquiryData.businessType];
+          }
+        }
+        
         if (defaultCategory) {
           setSelectedCategory(defaultCategory);
+        }
+
+        // Load hidden fields if card is already generated (has cardId)
+        if (inquiryData.cardId && inquiryData.generatedCard && inquiryData.generatedCard.hiddenFields) {
+          console.log('Loading existing hidden fields:', inquiryData.generatedCard.hiddenFields);
+          setHiddenFields(inquiryData.generatedCard.hiddenFields);
         }
         
         // Fetch categories
@@ -124,36 +167,61 @@ const CardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         customizations: {}
       };
       
-      console.log('Creating card with payload:', cardPayload);
-      const newCard = await createCard(cardPayload);
+      const isFirstCard = !inquiry?.cardId;
+      let effectiveCardId = inquiry?.cardId || null;
+      let cardResponse = null;
+
+      if (isFirstCard) {
+        console.log('Creating card with payload:', cardPayload);
+        cardResponse = await createCard(cardPayload);
+        effectiveCardId = cardResponse?.card?._id || cardResponse?._id;
+      } else {
+        console.log('Updating existing card', inquiry.cardId, 'with payload:', cardPayload);
+        cardResponse = await updateCard(inquiry.cardId, cardPayload);
+      }
       
-      // Mark inquiry as cardGenerated
+      // Update inquiry: set cardId only on first creation; always refresh generatedCard cache
       try {
-        const updateResponse = await fetch(`/api/inquiries/${inquiryId}`, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-          },
-          body: JSON.stringify({ cardGenerated: true })
+        const inquiryUpdateBody = {
+          generatedCard: {
+            data: cardData,
+            hiddenFields: hiddenFields,
+            categoryId: selectedCategory,
+            templateId: template.templateId
+          }
+        };
+        if (isFirstCard && effectiveCardId) {
+          inquiryUpdateBody.cardId = effectiveCardId;
+          inquiryUpdateBody.cardGenerated = true;
+        }
+
+        const updateResponse = await authenticatedFetch(`/inquiries/${inquiryId}`, {
+          method: 'PUT',
+          body: JSON.stringify(inquiryUpdateBody)
         });
         
-        if (!updateResponse.ok) {
+        if (!updateResponse || updateResponse.success === false) {
           console.warn('Failed to update inquiry status');
+        } else {
+          console.log('Inquiry updated with card reference/cache', updateResponse);
+          // Update local inquiry state to reflect new cardId on first creation
+          if (isFirstCard && effectiveCardId) {
+            setInquiry(prev => prev ? { ...prev, cardId: effectiveCardId } : prev);
+          }
         }
       } catch (updateErr) {
         console.warn('Error updating inquiry status:', updateErr);
       }
       
       if (onCardGenerated) {
-        onCardGenerated(newCard);
+        onCardGenerated(cardResponse);
       }
       
-      showSuccess('Card generated successfully!');
+      showSuccess(isFirstCard ? 'Card generated successfully!' : 'Card updated successfully!');
       
     } catch (err) {
-      console.error('Error creating card:', err);
-      const errorMessage = err.message || 'Failed to create card';
+      console.error('Error creating/updating card:', err);
+      const errorMessage = err.message || 'Failed to save card';
       setError(errorMessage);
       showError(errorMessage);
     } finally {
@@ -324,38 +392,30 @@ const CardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
 
         {/* Preview Section */}
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Preview</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Live Preview</h3>
           
-          {template ? (
+          {template && currentCategory ? (
             <div className="space-y-4">
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <h4 className="font-semibold text-gray-900">{cardData.name || 'Name'}</h4>
-                <p className="text-sm text-gray-600">{cardData.title || 'Title'}</p>
-                <p className="text-sm text-gray-600">{cardData.company || 'Company'}</p>
-                
-                {!hiddenFields.includes('email') && (
-                  <p className="text-sm text-gray-600">{cardData.email || 'Email'}</p>
-                )}
-                {!hiddenFields.includes('phone') && (
-                  <p className="text-sm text-gray-600">{cardData.phone || 'Phone'}</p>
-                )}
-                {!hiddenFields.includes('website') && (
-                  <p className="text-sm text-gray-600">{cardData.website || 'Website'}</p>
-                )}
-                
-                {cardData.about && !hiddenFields.includes('about') && (
-                  <p className="text-sm text-gray-600 mt-2">{cardData.about}</p>
-                )}
+              {/* Card Preview */}
+              <div className="flex justify-center">
+                <CardRenderer
+                  cardData={cardData}
+                  category={currentCategory}
+                  template={template}
+                  hiddenFields={hiddenFields}
+                />
               </div>
               
-              <div className="text-sm text-gray-500">
-                <p>Hidden fields: {hiddenFields.length > 0 ? hiddenFields.join(', ') : 'None'}</p>
-                <p>Category: {currentCategory?.categoryName}</p>
+              {/* Preview Info */}
+              <div className="text-sm text-gray-500 bg-gray-50 p-3 rounded-lg">
+                <p><strong>Category:</strong> {currentCategory.categoryName}</p>
+                <p><strong>Template:</strong> {template.name}</p>
+                <p><strong>Hidden fields:</strong> {hiddenFields.length > 0 ? hiddenFields.join(', ') : 'None'}</p>
               </div>
             </div>
           ) : (
             <div className="text-gray-500 text-center py-8">
-              Select a category to see preview
+              Select a category to see live preview
             </div>
           )}
         </div>

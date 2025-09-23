@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import LoginForm from './components/LoginForm';
 import Dashboard from './components/Dashboard';
 import BusinessDirectory from './components/BusinessDirectory';
-import InquiriesPage from './components/InquiriesPage';
 import CardGenerator from './components/CardGenerator';
 import Sidebar from './components/Sidebar';
 import { getAuthData, clearAuthData } from './api/auth';
@@ -65,8 +64,6 @@ const AdminApp = () => {
         return <Dashboard onNavigate={setCurrentPage} />;
       case 'directory':
         return <BusinessDirectory onEditCard={handleGenerateCard} />;
-      case 'inquiries':
-        return <InquiriesPage />;
       case 'generator':
         return (
           <CardGenerator 

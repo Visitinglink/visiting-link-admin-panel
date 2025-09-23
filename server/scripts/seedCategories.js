@@ -4,91 +4,147 @@ import Category from '../models/Category.js';
 // Updated categories data structure to match provided JSON format
 const categoriesData = [
   {
-    categoryId: 'business',
-    categoryName: 'Business',
-    description: 'Professional business cards for corporate executives and professionals',
-    icon: '🏢',
-    order: 1,
-    isActive: true,
-    templates: [
+    "categoryId": "business",
+    "categoryName": "Business",
+    "description": "Professional business cards for corporate executives and professionals",
+    "icon": "🏢",
+    "order": 1,
+    "isActive": true,
+    "templates": [
       {
-        templateId: 'business-classic',
-        type: 'static',
-        name: 'Classic Business Card',
-        description: 'Clean and professional design for corporate executives',
-        icon: '💼',
-        preview: 'Professional layout with contact details and company info',
-        fields: [
-          { name: 'name', type: 'text', label: 'Full Name', placeholder: 'John Doe' },
-          { name: 'title', type: 'text', label: 'Job Title', placeholder: 'CEO / Manager' },
-          { name: 'company', type: 'text', label: 'Company Name', placeholder: 'Company XYZ' },
-          { name: 'email', type: 'email', label: 'Email', placeholder: 'john@xyz.com' },
-          { name: 'phone', type: 'tel', label: 'Phone Number', placeholder: '+91 98765 43210' },
-          { name: 'website', type: 'url', label: 'Website', placeholder: 'https://company.com' },
-          { name: 'about', type: 'textarea', label: 'About', placeholder: 'Short description...' }
+        "templateId": "business-classic",
+        "type": "static",
+        "name": "Classic Business Card",
+        "description": "Clean and professional design for corporate executives",
+        "icon": "💼",
+        "preview": "Professional layout with contact details and company info",
+        "fields": [
+          { "name": "name", "type": "text", "label": "Full Name", "placeholder": "John Doe" },
+          { "name": "title", "type": "text", "label": "Job Title", "placeholder": "CEO / Manager" },
+          { "name": "company", "type": "text", "label": "Company Name", "placeholder": "Stellar Events" },
+          { "name": "email", "type": "email", "label": "Email", "placeholder": "contact@stellarevents.com" },
+          { "name": "phone", "type": "tel", "label": "Phone Number", "placeholder": "+1 (555) 123-4567" },
+          { "name": "website", "type": "url", "label": "Website", "placeholder": "https://stellarevents.com" },
+          { "name": "facebook", "type": "url", "label": "Facebook", "placeholder": "https://facebook.com/stellarevents" },
+          { "name": "instagram", "type": "url", "label": "Instagram", "placeholder": "https://instagram.com/stellarevents" },
+          { "name": "linkedin", "type": "url", "label": "LinkedIn", "placeholder": "https://linkedin.com/company/stellarevents" },
+          { "name": "whatsapp", "type": "tel", "label": "WhatsApp", "placeholder": "+1 (555) 987-6543" },
+          { "name": "about", "type": "textarea", "label": "About", "placeholder": "Stellar Events is a full-service event planning company dedicated to creating memorable experiences..." },
+          { "name": "services", "type": "textarea", "label": "Services", "placeholder": "Wedding Planning\nCorporate Events\nBirthday Parties\nFestival Planning" },
+          { "name": "portfolio", "type": "textarea", "label": "Portfolio", "placeholder": "Elegant wedding reception with custom lighting\nCorporate product launch with interactive displays\nBirthday celebration with custom theme decor\nOutdoor festival setup with stage and vendor booths" },
+          { "name": "testimonials", "type": "textarea", "label": "Client Testimonials", "placeholder": "\"Stellar Events made our wedding day absolutely perfect. Their attention to detail...\" - Sarah & Michael\n\"Our annual conference was flawlessly executed...\" - TechCorp Inc." },
+          { "name": "eventsCompleted", "type": "text", "label": "Events Completed", "placeholder": "500+" },
+          { "name": "established", "type": "text", "label": "Established", "placeholder": "2015" },
+          { "name": "officeHours", "type": "textarea", "label": "Office Hours", "placeholder": "Monday - Friday: 09:00 - 17:00\nSaturday: By Appointment\nSunday: Closed" },
+          { "name": "consultation", "type": "url", "label": "Schedule Consultation", "placeholder": "https://stellarevents.com/schedule" },
+          { "name": "appStore", "type": "url", "label": "Download App (App Store)", "placeholder": "https://appstore.com/stellarevents" },
+          { "name": "playStore", "type": "url", "label": "Download App (Play Store)", "placeholder": "https://playstore.com/stellarevents" },
+          { "name": "location", "type": "url", "label": "Get Directions", "placeholder": "https://maps.google.com/?q=Stellar+Events+Location" },
+          { "name": "contactMessage", "type": "textarea", "label": "Contact Message", "placeholder": "Thank you for contacting Stellar Events. We appreciate your interest..." }
         ],
-        sampleData: {
-          name: 'John Doe',
-          title: 'Chief Executive Officer',
-          company: 'Tech Innovations Inc.',
-          email: 'john.doe@techinnovations.com',
-          phone: '+91 98765 43210',
-          website: 'https://techinnovations.com',
-          about: 'Experienced technology leader with 15+ years in software development and business strategy.'
+        "sampleData": {
+          "name": "Stellar Events",
+          "title": "Event Planning Services",
+          "company": "Stellar Events",
+          "email": "contact@stellarevents.com",
+          "phone": "+1 (555) 123-4567",
+          "website": "https://stellarevents.com",
+          "about": "Stellar Events is a full-service event planning company dedicated to creating memorable experiences. With meticulous attention to detail and creative vision, we transform your ideas into flawlessly executed events that exceed expectations.",
+          "services": "Wedding Planning\nCorporate Events\nBirthday Parties\nFestival Planning",
+          "portfolio": "Elegant wedding reception with custom lighting\nCorporate product launch with interactive displays\nBirthday celebration with custom theme decor\nOutdoor festival setup with stage and vendor booths",
+          "testimonials": "\"Stellar Events made our wedding day absolutely perfect. Their attention to detail...\" - Sarah & Michael\n\"Our annual conference was flawlessly executed...\" - TechCorp Inc.",
+          "eventsCompleted": "500+",
+          "established": "2015",
+          "officeHours": "Monday - Friday: 09:00 - 17:00\nSaturday: By Appointment\nSunday: Closed",
+          "consultation": "https://stellarevents.com/schedule",
+          "appStore": "https://appstore.com/stellarevents",
+          "playStore": "https://playstore.com/stellarevents",
+          "location": "https://maps.google.com/?q=Stellar+Events+Location",
+          "contactMessage": "Thank you for contacting Stellar Events. We appreciate your interest and will get back to you within 24-48 hours to discuss your event needs."
         },
-        layout: { card: 'classic' },
-        theme: {
-          colors: { primary: '#1f2937', background: '#ffffff', accent: '#3b82f6' },
-          fonts: { primary: 'Inter', secondary: 'Roboto' }
+        "layout": { "card": "classic" },
+        "theme": {
+          "colors": { "primary": "#4A90E2", "background": "#ffffff", "accent": "#F5A623" },
+          "fonts": { "primary": "Inter", "secondary": "Roboto" }
         },
-        isActive: true,
-        isDefault: true
+        "isActive": true,
+        "isDefault": true
       }
     ]
-  },
+  },  
   {
-    categoryId: 'doctor',
-    categoryName: 'Doctor',
-    description: 'Medical and healthcare professional cards for doctors and medical staff',
-    icon: '👨‍⚕️',
-    order: 2,
-    isActive: true,
-    templates: [
+    "categoryId": "doctor",
+    "categoryName": "Doctor",
+    "description": "Medical and healthcare professional cards for doctors and medical staff",
+    "icon": "👨‍⚕️",
+    "order": 2,
+    "isActive": true,
+    "templates": [
       {
-        templateId: 'doctor-classic',
-        type: 'static',
-        name: 'Doctor Card',
-        description: 'Professional medical practitioner card',
-        icon: '👨‍⚕️',
-        preview: 'Clean medical professional layout with credentials',
-        fields: [
-          { name: 'name', type: 'text', label: 'Doctor Name', placeholder: 'Dr. John Smith' },
-          { name: 'specialization', type: 'text', label: 'Specialization', placeholder: 'Cardiologist' },
-          { name: 'clinic', type: 'text', label: 'Clinic/Hospital Name', placeholder: 'ABC Hospital' },
-          { name: 'phone', type: 'tel', label: 'Phone', placeholder: '+91 98765 43210' },
-          { name: 'email', type: 'email', label: 'Email', placeholder: 'doctor@clinic.com' },
-          { name: 'address', type: 'textarea', label: 'Address', placeholder: 'Clinic Address' },
-          { name: 'timings', type: 'text', label: 'Available Timings', placeholder: 'Mon-Fri 10AM-6PM' }
+        "templateId": "doctor-classic",
+        "type": "static",
+        "name": "Doctor Card",
+        "description": "Professional medical practitioner card",
+        "icon": "👨‍⚕️",
+        "preview": "Clean medical professional layout with credentials",
+        "fields": [
+          { "name": "name", "type": "text", "label": "Doctor Name", "placeholder": "Dr. Sarah Johnson" },
+          { "name": "specialization", "type": "text", "label": "Specialization", "placeholder": "Cardiologist" },
+          { "name": "clinic", "type": "text", "label": "Clinic/Hospital Name", "placeholder": "Health Clinic" },
+          { "name": "phone", "type": "tel", "label": "Phone", "placeholder": "+1 (555) 123-4567" },
+          { "name": "emergencyPhone", "type": "tel", "label": "Emergency Phone", "placeholder": "+1 (555) 911-0000" },
+          { "name": "email", "type": "email", "label": "Email", "placeholder": "dr.johnson@healthclinic.com" },
+          { "name": "website", "type": "url", "label": "Website", "placeholder": "drjohnsonmd.com" },
+          { "name": "address", "type": "textarea", "label": "Address", "placeholder": "456 Medical Center Drive, Suite 200, Health City, NY 10002" },
+          { "name": "clinicHours", "type": "textarea", "label": "Clinic Hours", "placeholder": "Mon-Fri: 08:00 - 17:00\nSat: 09:00 - 13:00 (By Appt)\nSun: Closed" },
+          { "name": "about", "type": "textarea", "label": "About", "placeholder": "Dr. Sarah Johnson is a board-certified internal medicine physician with specialized training in cardiology. She is dedicated to providing comprehensive, patient-centered care with a focus on preventive medicine." },
+          { "name": "qualifications", "type": "textarea", "label": "Qualifications", "placeholder": "MD from Harvard Medical School, Residency in Internal Medicine at Johns Hopkins, Fellowship in Cardiology at Mayo Clinic" },
+          { "name": "experience", "type": "text", "label": "Experience", "placeholder": "15 years" },
+          { "name": "specialties", "type": "textarea", "label": "Medical Specialties", "placeholder": "Preventive Cardiology\nHypertension Management\nDiabetes Care" },
+          { "name": "services", "type": "textarea", "label": "Medical Services", "placeholder": "Annual Physical Exam (60 min)\nCardiac Consultation (45 min)\nPreventive Care (30 min)" },
+          { "name": "bookAppointment", "type": "url", "label": "Book Appointment", "placeholder": "https://drjohnsonmd.com/book" },
+          { "name": "patientReviews", "type": "textarea", "label": "Patient Reviews", "placeholder": "\"Dr. Johnson is thorough and caring. She takes time to explain everything clearly.\" - Michael Chen\n\"Excellent bedside manner and very knowledgeable. Highly recommend!\" - Lisa Williams" },
+          { "name": "linkedin", "type": "url", "label": "LinkedIn", "placeholder": "https://linkedin.com/in/drjohnson" },
+          { "name": "facebook", "type": "url", "label": "Facebook", "placeholder": "https://facebook.com/drjohnson" },
+          { "name": "healthgrades", "type": "url", "label": "Healthgrades", "placeholder": "https://www.healthgrades.com/doctor/sarah-johnson" },
+          { "name": "medicalApp", "type": "url", "label": "Medical App", "placeholder": "App Store / Play Store link" },
+          { "name": "getDirections", "type": "url", "label": "Get Directions", "placeholder": "https://maps.google.com/?q=456+Medical+Center+Drive,+Suite+200,+Health+City,+NY+10002" },
+          { "name": "contactDoctor", "type": "textarea", "label": "Contact Doctor", "placeholder": "Thank you for choosing Dr. Johnson for your healthcare needs. Your health is our priority." }
         ],
-        sampleData: {
-          name: 'Dr. John Smith',
-          title: 'Cardiologist',
-          clinic: 'ABC Hospital',
-          email: 'dr.john@abchospital.com',
-          phone: '+91 98765 43210',
-          address: '123 Medical Center, Health City, Mumbai 400001',
-          timings: 'Mon-Fri 10AM-6PM'
+        "sampleData": {
+          "name": "Dr. Sarah Johnson",
+          "specialization": "Cardiologist",
+          "clinic": "Health Clinic",
+          "phone": "+1 (555) 123-4567",
+          "emergencyPhone": "+1 (555) 911-0000",
+          "email": "dr.johnson@healthclinic.com",
+          "website": "drjohnsonmd.com",
+          "address": "456 Medical Center Drive, Suite 200, Health City, NY 10002",
+          "clinicHours": "Mon-Fri: 08:00 - 17:00\nSat: 09:00 - 13:00 (By Appt)\nSun: Closed",
+          "about": "Dr. Sarah Johnson is a board-certified internal medicine physician with specialized training in cardiology. She is dedicated to providing comprehensive, patient-centered care with a focus on preventive medicine.",
+          "qualifications": "MD from Harvard Medical School, Residency in Internal Medicine at Johns Hopkins, Fellowship in Cardiology at Mayo Clinic",
+          "experience": "15 years",
+          "specialties": "Preventive Cardiology\nHypertension Management\nDiabetes Care",
+          "services": "Annual Physical Exam (60 min)\nCardiac Consultation (45 min)\nPreventive Care (30 min)",
+          "bookAppointment": "https://drjohnsonmd.com/book",
+          "patientReviews": "\"Dr. Johnson is thorough and caring. She takes time to explain everything clearly.\" - Michael Chen\n\"Excellent bedside manner and very knowledgeable. Highly recommend!\" - Lisa Williams",
+          "linkedin": "https://linkedin.com/in/drjohnson",
+          "facebook": "https://facebook.com/drjohnson",
+          "healthgrades": "https://www.healthgrades.com/doctor/sarah-johnson",
+          "medicalApp": "App Store / Play Store link",
+          "getDirections": "https://maps.google.com/?q=456+Medical+Center+Drive,+Suite+200,+Health+City,+NY+10002",
+          "contactDoctor": "Thank you for choosing Dr. Johnson for your healthcare needs. Your health is our priority."
         },
-        layout: { card: 'medical' },
-        theme: {
-          colors: { primary: '#059669', background: '#ffffff', accent: '#3b82f6' },
-          fonts: { primary: 'Inter', secondary: 'Roboto' }
+        "layout": { "card": "medical" },
+        "theme": {
+          "colors": { "primary": "#059669", "background": "#ffffff", "accent": "#3b82f6" },
+          "fonts": { "primary": "Inter", "secondary": "Roboto" }
         },
-        isActive: true,
-        isDefault: true
+        "isActive": true,
+        "isDefault": true
       }
     ]
-  },
+  },  
   {
     categoryId: 'lawyer',
     categoryName: 'Lawyer',
@@ -110,7 +166,13 @@ const categoriesData = [
           { name: 'chamber', type: 'text', label: 'Chamber Name', placeholder: 'XYZ Chambers' },
           { name: 'email', type: 'email', label: 'Email', placeholder: 'lawyer@xyz.com' },
           { name: 'phone', type: 'tel', label: 'Phone', placeholder: '+91 98765 43210' },
-          { name: 'experience', type: 'text', label: 'Experience', placeholder: '10+ years' }
+          { name: 'experience', type: 'text', label: 'Experience', placeholder: '10+ years' },
+          { name: 'website', type: 'url', label: 'Website', placeholder: 'https://lawfirm.com' },
+          { name: 'facebook', type: 'url', label: 'Facebook', placeholder: 'https://facebook.com/username' },
+          { name: 'instagram', type: 'url', label: 'Instagram', placeholder: 'https://instagram.com/username' },
+          { name: 'linkedin', type: 'url', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/username' },
+          { name: 'whatsapp', type: 'tel', label: 'WhatsApp', placeholder: '+91 98765 43210' },
+          { name: 'about', type: 'textarea', label: 'About', placeholder: 'Brief description...' }
         ],
         sampleData: {
           name: 'Adv. John Doe',
@@ -148,8 +210,13 @@ const categoriesData = [
         fields: [
           { name: 'name', type: 'text', label: 'Artist Name', placeholder: 'John Doe' },
           { name: 'artform', type: 'text', label: 'Art Form', placeholder: 'Painter / Singer / Dancer' },
-          { name: 'instagram', type: 'url', label: 'Instagram', placeholder: 'https://instagram.com/artist' },
+          { name: 'email', type: 'email', label: 'Email', placeholder: 'artist@email.com' },
+          { name: 'phone', type: 'tel', label: 'Phone', placeholder: '+91 98765 43210' },
           { name: 'website', type: 'url', label: 'Portfolio Website', placeholder: 'https://portfolio.com' },
+          { name: 'facebook', type: 'url', label: 'Facebook', placeholder: 'https://facebook.com/username' },
+          { name: 'instagram', type: 'url', label: 'Instagram', placeholder: 'https://instagram.com/artist' },
+          { name: 'linkedin', type: 'url', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/username' },
+          { name: 'whatsapp', type: 'tel', label: 'WhatsApp', placeholder: '+91 98765 43210' },
           { name: 'about', type: 'textarea', label: 'About', placeholder: 'Brief intro about art journey' }
         ],
         sampleData: {
@@ -170,53 +237,99 @@ const categoriesData = [
     ]
   },
   {
-    categoryId: 'freelancer',
-    categoryName: 'Freelancer',
-    description: 'Freelance professional cards for independent contractors and service providers',
-    icon: '💼',
-    order: 5,
-    isActive: true,
-    templates: [
+    "categoryId": "makeup-artist",
+    "categoryName": "Makeup Artist",
+    "description": "Digital visiting card for makeup artists with about, services, work gallery, and contact details.",
+    "icon": "💄",
+    "templates": [
       {
-        templateId: 'freelancer-classic',
-        type: 'static',
-        name: 'Freelancer Card',
-        description: 'Professional card for freelancers and independent contractors',
-        icon: '💼',
-        preview: 'Modern layout showcasing skills and services',
-        fields: [
-          { name: 'name', type: 'text', label: 'Full Name', placeholder: 'John Doe' },
-          { name: 'skills', type: 'text', label: 'Skills', placeholder: 'Web Development, UI/UX' },
-          { name: 'email', type: 'email', label: 'Email', placeholder: 'freelancer@email.com' },
-          { name: 'phone', type: 'tel', label: 'Phone', placeholder: '+91 98765 43210' },
-          { name: 'linkedin', type: 'url', label: 'LinkedIn', placeholder: 'https://linkedin.com/in/user' },
-          { name: 'about', type: 'textarea', label: 'About', placeholder: 'Describe your services' }
+        "templateId": "makeup-artist-default",
+        "type": "static",
+        "name": "Makeup Artist Default Template",
+        "description": "Showcases makeup artist profile, portfolio, services, clients, and contact info.",
+        "preview": "/templates/makeup-artist-preview.png",
+        "fields": [
+          { "name": "companyName", "type": "text", "label": "Company Name", "required": true },
+          { "name": "tagline", "type": "text", "label": "Tagline" },
+          { "name": "about", "type": "textarea", "label": "About Us" },
+          { "name": "certifications", "type": "text", "label": "Certifications / Training" },
+          { "name": "workGallery", "type": "image", "label": "Our Work", "multiple": true },
+          { "name": "services", "type": "textarea", "label": "Services (comma separated)", "placeholder": "Bridal Makeup, Party Makeup, Hairstyling" },
+          { "name": "servicePrices", "type": "number", "label": "Service Prices (match order of services)", "multiple": true },
+          { "name": "socialLinks", "type": "url", "label": "Social Links", "multiple": true, "placeholder": "https://instagram.com/yourprofile" },
+          { "name": "clients", "type": "image", "label": "Client Logos", "multiple": true },
+          { "name": "contactEmail", "type": "email", "label": "Email" },
+          { "name": "contactPhone", "type": "tel", "label": "Phone Number" },
+          { "name": "website", "type": "url", "label": "Website" },
+          { "name": "address", "type": "text", "label": "Studio Address" },
+          { "name": "locationMap", "type": "url", "label": "Google Maps Location" },
+          { "name": "founderName", "type": "text", "label": "Founder Name" },
+          { "name": "founderMessage", "type": "textarea", "label": "Founder Message" },
+          { "name": "teamMembers", "type": "text", "label": "Team Members", "multiple": true },
+          { "name": "testimonials", "type": "textarea", "label": "Testimonials", "multiple": true },
+          { "name": "ctaHeading", "type": "text", "label": "CTA Heading", "placeholder": "Ready to Transform?" },
+          { "name": "ctaButtonText", "type": "text", "label": "CTA Button Text", "placeholder": "Book Appointment" }
         ],
-        sampleData: {
-          name: 'John Doe',
-          skills: 'Web Development, UI/UX Design',
-          email: 'john.doe@freelancer.com',
-          phone: '+91 98765 43210',
-          linkedin: 'https://linkedin.com/in/johndoe',
-          about: 'Experienced freelancer specializing in web development and UI/UX design with 5+ years of experience.'
+        "layout": {
+          "card": "custom-makeup-artist-layout",
+          "profile": "top-centered",
+          "sections": "about, work, services, clients, contact, founder, team, testimonials, cta",
+          "spacing": "comfortable"
         },
-        layout: { card: 'freelancer' },
-        theme: {
-          colors: { primary: '#06b6d4', background: '#ffffff', accent: '#10b981' },
-          fonts: { primary: 'Inter', secondary: 'Roboto' }
+        "theme": {
+          "colors": {
+            "primary": "#FF6F91",
+            "secondary": "#FFC2D1",
+            "background": "#1A1A1D",
+            "text": "#FFFFFF",
+            "accent": "#FFD700"
+          },
+          "fonts": {
+            "primary": "Inter, sans-serif",
+            "secondary": "Playfair Display, serif"
+          },
+          "effects": {
+            "gradient": "linear-gradient(90deg, #FF6F91, #FFC2D1)",
+            "shadow": "0px 4px 20px rgba(0,0,0,0.3)"
+          }
         },
-        isActive: true,
-        isDefault: true
+        "sampleData": {
+          "companyName": "Glam by Aisha",
+          "tagline": "Transforming Faces, Elevating Confidence",
+          "about": "We specialize in bridal, party, and editorial makeup with over 7 years of experience.",
+          "certifications": "Certified by XYZ Academy",
+          "services": ["Bridal Makeup", "Party Makeup", "HD Makeup"],
+          "servicePrices": [15000, 5000, 10000],
+          "socialLinks": ["https://instagram.com/glambyaisha"],
+          "clients": ["/clients/client1.png", "/clients/client2.png"],
+          "contactEmail": "hello@glambyaisha.com",
+          "contactPhone": "+91 9876543210",
+          "website": "https://glambyaisha.com",
+          "address": "123 Glam Street, Mumbai",
+          "locationMap": "https://goo.gl/maps/example",
+          "founderName": "Aisha Khan",
+          "founderMessage": "Makeup is not just about beauty, it's about confidence.",
+          "teamMembers": ["Riya", "Sonal", "Kavya"],
+          "testimonials": ["Aisha made my wedding day so special!", "Best MUA in town!"],
+          "ctaHeading": "Ready to Transform?",
+          "ctaButtonText": "Book Your Appointment"
+        },
+        "isActive": true,
+        "isDefault": true,
+        "order": 1
       }
-    ]
+    ],
+    "isActive": true,
+    "order": 1
   }
+  
 ];
 
 // Function to seed categories and templates
 async function seedCategories() {
   try {
     // Connect to MongoDB
-    const mongoURI = process.env.MONGO_URI || 'mongodb+srv://harshlhagency:PeI4UI7rhKVn5GZC@lh-admin-panel.mujv4.mongodb.net/cardgen?retryWrites=true&w=majority&appName=LH-admin-panel';
+    const mongoURI = 'mongodb+srv://harshlhagency:PeI4UI7rhKVn5GZC@lh-admin-panel.mujv4.mongodb.net/cardgen?retryWrites=true&w=majority&appName=LH-admin-panel';
     console.log('🔌 Connecting to MongoDB:', mongoURI);
     await mongoose.connect(mongoURI);
     console.log('✅ Connected to MongoDB successfully');
@@ -255,16 +368,9 @@ async function seedCategories() {
 }
 
 // Run seeding if this file is executed directly
-if (import.meta.url === `file://${process.argv[1]}`) {
-  seedCategories()
-    .then(() => {
-      console.log('✅ Seeding script completed');
-      process.exit(0);
-    })
-    .catch((error) => {
-      console.error('❌ Seeding script failed:', error);
-      process.exit(1);
-    });
-}
+seedCategories()
+  .then(() => console.log("✅ Done"))
+  .catch((err) => console.error("❌ Failed:", err));
+
 
 export { seedCategories, categoriesData };

@@ -16,8 +16,7 @@ export const protect = async (req, res, next) => {
           username: decoded.username,
           role: 'admin'
         };
-        next();
-        return;
+        return next();
       }
 
       // Handle regular user tokens
@@ -25,14 +24,13 @@ export const protect = async (req, res, next) => {
       if (!req.user) {
         return res.status(401).json({ error: "User not found" });
       }
-      next();
+      return next();
     } catch (err) {
       console.error('JWT verification error:', err);
-      res.status(401).json({ error: "Not authorized, token failed" });
+      return res.status(401).json({ error: "Not authorized, token failed" });
     }
   }
 
-  if (!token) {
-    res.status(401).json({ error: "Not authorized, no token" });
-  }
+  // No token provided
+  return res.status(401).json({ error: "Not authorized, no token" });
 };

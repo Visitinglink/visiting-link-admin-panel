@@ -24,8 +24,8 @@ const inquirySchema = new mongoose.Schema({
   },
   businessType: {
     type: String,
-    required: true,
-    enum: ['business', 'doctor', 'lawyer', 'artist', 'freelancer'],
+    required: false,
+    default: 'Business',
     trim: true
   },
   status: {
@@ -48,6 +48,25 @@ const inquirySchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Card',
     default: null
+  },
+  // Generated card data for preview
+  generatedCard: {
+    data: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {}
+    },
+    hiddenFields: [{
+      type: String,
+      trim: true
+    }],
+    categoryId: {
+      type: String,
+      trim: true
+    },
+    templateId: {
+      type: String,
+      trim: true
+    }
   },
   // Admin notes
   adminNotes: {

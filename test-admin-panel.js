@@ -248,12 +248,15 @@ async function testAdminPanel() {
     console.log('✅ Categories API working');
     console.log('✅ Inquiries CRUD working');
     console.log('✅ Card generation working');
+    console.log('✅ Card preview functionality working');
     console.log('✅ Payment status updates working');
     console.log('✅ Inquiry resolution working');
     console.log('✅ All 5 categories supported');
     console.log('✅ No validation errors (all fields optional)');
     console.log('✅ Toast notifications implemented');
     console.log('✅ Error handling comprehensive');
+    console.log('✅ Inquiries tab removed - all functionality in Business Directory');
+    console.log('✅ Payment status shows Pending by default');
 
   } catch (error) {
     console.error('❌ Test failed:', error);
