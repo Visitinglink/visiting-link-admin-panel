@@ -6,6 +6,8 @@ import { getInquiryById } from '../api/inquiries';
 import { authenticatedFetch } from '../api/auth';
 import { useToast } from '../contexts/ToastContext';
 import CardRenderer from './CardRenderer';
+import MediaManager from './MediaManager';
+import CustomisedCardBuilder from './CustomisedCardBuilder';
 
 const CardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
   const [inquiry, setInquiry] = useState(null);
@@ -17,7 +19,22 @@ const CardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const [mediaOpen, setMediaOpen] = useState(false);
+  const [mediaTargetField, setMediaTargetField] = useState(null);
+  const [isCustomisedCardEnabled, setIsCustomisedCardEnabled] = useState(false);
+  const [customisations, setCustomisations] = useState({});
   const { success: showSuccess, error: showError } = useToast();
+
+  // Toggle customised card builder and ensure a category exists to allow saving
+  const handleToggleCustomised = () => {
+    setIsCustomisedCardEnabled(prev => {
+      const next = !prev;
+      if (next && !selectedCategory && categories && categories.length > 0) {
+        setSelectedCategory(categories[0].categoryId);
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -91,6 +108,13 @@ const CardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           console.log('Loading existing hidden fields:', inquiryData.generatedCard.hiddenFields);
           setHiddenFields(inquiryData.generatedCard.hiddenFields);
         }
+
+        // Load customisations if card is already generated (has cardId)
+        if (inquiryData.cardId && inquiryData.generatedCard && inquiryData.generatedCard.customisations) {
+          console.log('Loading existing customisations:', inquiryData.generatedCard.customisations);
+          setCustomisations(inquiryData.generatedCard.customisations);
+          setIsCustomisedCardEnabled(true);
+        }
         
         // Fetch categories
         const categoriesResponse = await getCategories();
@@ -136,6 +160,91 @@ const CardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
     });
   };
 
+  const openMediaForField = (fieldName) => {
+    setMediaTargetField(fieldName);
+    setMediaOpen(true);
+  };
+
+  const handleMediaSelect = (media) => {
+    if (!mediaTargetField) return;
+    
+    // Handle customised card media selections
+    if (mediaTargetField.startsWith('custom_')) {
+      const fieldParts = mediaTargetField.split('_');
+      const type = fieldParts[1];
+      const sectionId = fieldParts[2];
+
+      setCustomisations(prev => {
+        const newCustomisations = { ...prev };
+        
+        if (type === 'cover') {
+          newCustomisations.coverImage = media.url;
+          // also mirror into structured customCardData for renderer
+          setCardData(prevData => ({
+            ...(prevData || {}),
+            customCardData: {
+              ...(prevData?.customCardData || {}),
+              coverImage: media.url
+            }
+          }));
+        } else if (type === 'background') {
+          newCustomisations.backgroundImage = media.url;
+          setCardData(prevData => ({
+            ...(prevData || {}),
+            customCardData: {
+              ...(prevData?.customCardData || {}),
+              theme: {
+                ...(prevData?.customCardData?.theme || {}),
+                backgroundImage: media.url
+              }
+            }
+          }));
+        } else if (type === 'profile') {
+          setCardData(prevData => ({
+            ...(prevData || {}),
+            customCardData: {
+              ...(prevData?.customCardData || {}),
+              profileImage: media.url
+            }
+          }));
+        } else if (type === 'affiliation') {
+          setCardData(prevData => ({
+            ...(prevData || {}),
+            customCardData: {
+              ...(prevData?.customCardData || {}),
+              affiliation: {
+                ...(prevData?.customCardData?.affiliation || {}),
+                image: media.url
+              }
+            }
+          }));
+        } else if (type === 'icon' && sectionId) {
+          newCustomisations.sectionIcons = {
+            ...prev.sectionIcons,
+            [sectionId]: media.url
+          };
+        }
+        
+        return newCustomisations;
+      });
+    } else {
+      // Handle regular card field media selections
+      // If target is multi-image array (workGallery, clients), push into array
+      if (['workGallery', 'clients'].includes(mediaTargetField)) {
+        setCardData(prev => {
+          const arr = Array.isArray(prev[mediaTargetField]) ? prev[mediaTargetField].slice() : [];
+          if (!arr.includes(media.url)) arr.push(media.url);
+          return { ...prev, [mediaTargetField]: arr };
+        });
+      } else {
+        setCardData(prev => ({ ...prev, [mediaTargetField]: media.url }));
+      }
+    }
+    
+    setMediaOpen(false);
+    setMediaTargetField(null);
+  };
+
   const handleSave = async () => {
     try {
       setSaving(true);
@@ -164,7 +273,7 @@ const CardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         templateId: template.templateId,
         data: cardData,
         hiddenFields,
-        customizations: {}
+        customizations: isCustomisedCardEnabled ? customisations : {}
       };
       
       const isFirstCard = !inquiry?.cardId;
@@ -187,7 +296,8 @@ const CardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
             data: cardData,
             hiddenFields: hiddenFields,
             categoryId: selectedCategory,
-            templateId: template.templateId
+            templateId: template.templateId,
+            customisations: isCustomisedCardEnabled ? customisations : {}
           }
         };
         if (isFirstCard && effectiveCardId) {
@@ -310,7 +420,8 @@ const CardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Form Section */}
         <div className="space-y-6">
-          {/* Category Selection */}
+          {/* Category Selection (hidden when customised builder is ON) */}
+          {!isCustomisedCardEnabled && (
           <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Category Selection</h3>
             
@@ -334,9 +445,35 @@ const CardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
               </div>
             </div>
           </div>
+          )}
 
-          {/* Card Fields */}
-          {template && (
+          {/* Customised Card Builder Toggle */}
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Card Customization</h3>
+            
+            <div className="flex items-center justify-between">
+              <div>
+                <h4 className="text-sm font-medium text-gray-900">Enable Customised Card</h4>
+                <p className="text-sm text-gray-500">Use advanced customization options for layout, colors, and media</p>
+              </div>
+              <button
+                type="button"
+                onClick={handleToggleCustomised}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
+                  isCustomisedCardEnabled ? 'bg-blue-600' : 'bg-gray-200'
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                    isCustomisedCardEnabled ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
+
+          {/* Card Fields (hidden when customised builder is ON) */}
+          {template && !isCustomisedCardEnabled && (
             <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Card Fields</h3>
               
@@ -383,9 +520,45 @@ const CardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                       />
                     )}
+
+                    {(field.type === 'image' || field.name.toLowerCase().includes('icon') || field.name.toLowerCase().includes('image') || field.name.toLowerCase().includes('banner') || field.name.toLowerCase().includes('logo')) && (
+                      <div className="pt-2">
+                        <button type="button" onClick={() => openMediaForField(field.name)} className="px-3 py-1 text-sm bg-purple-600 text-white rounded">Select from Library</button>
+                        {Array.isArray(cardData[field.name]) ? (
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            {cardData[field.name].map((url, idx) => (
+                              <div key={`${url}-${idx}`} className="relative">
+                                <img src={url} alt="selected" className="h-16 w-16 object-cover rounded border" />
+                                <button type="button" className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full h-6 w-6 text-xs"
+                                  onClick={() => setCardData(prev => ({ ...prev, [field.name]: prev[field.name].filter((u, i) => i !== idx) }))}>×</button>
+                              </div>
+                            ))}
+                          </div>
+                        ) : cardData[field.name] ? (
+                          <div className="mt-2">
+                            <img src={cardData[field.name]} alt="selected" className="h-16 w-16 object-contain rounded border" />
+                          </div>
+                        ) : null}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* Customised Card Builder */}
+          {isCustomisedCardEnabled && (
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+              <CustomisedCardBuilder
+                cardData={cardData}
+                onCardDataChange={setCardData}
+                onCustomizationChange={setCustomisations}
+                customizations={customisations}
+                mediaOpen={mediaOpen}
+                setMediaOpen={setMediaOpen}
+                setMediaTargetField={setMediaTargetField}
+              />
             </div>
           )}
         </div>
@@ -403,6 +576,7 @@ const CardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                   category={currentCategory}
                   template={template}
                   hiddenFields={hiddenFields}
+                  customisations={isCustomisedCardEnabled ? customisations : {}}
                 />
               </div>
               
@@ -420,6 +594,7 @@ const CardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           )}
         </div>
       </div>
+      <MediaManager isOpen={mediaOpen} onClose={() => setMediaOpen(false)} onSelect={handleMediaSelect} defaultTab="image" />
     </div>
   );
 };

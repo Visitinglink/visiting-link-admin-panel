@@ -106,6 +106,7 @@ const cardSchema = new mongoose.Schema(
 
     // Customization options (for custom templates)
     customizations: {
+      // Legacy customizations (for backward compatibility)
       background: {
         type: String,
         default: '#ffffff'
@@ -127,6 +128,26 @@ const cardSchema = new mongoose.Schema(
         fontFamily: { type: String, default: 'Inter, sans-serif' },
         fontSize: { type: String, default: '14px' },
         fontWeight: { type: String, default: 'normal' }
+      },
+      
+      // New customised card builder fields
+      coverImage: { type: String },
+      backgroundImage: { type: String },
+      sectionIcons: {
+        type: mongoose.Schema.Types.Mixed,
+        default: {}
+      },
+      textColors: {
+        heading: { type: String, default: '#111827' },
+        paragraph: { type: String, default: '#374151' }
+      },
+      sectionOrder: {
+        type: [String],
+        default: ['about', 'services', 'portfolio', 'achievements', 'clients', 'team', 'contact', 'social']
+      },
+      sectionVisibility: {
+        type: mongoose.Schema.Types.Mixed,
+        default: {}
       }
     },
 

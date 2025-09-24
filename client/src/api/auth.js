@@ -57,14 +57,20 @@ export function getAuthToken() {
 export async function authenticatedFetch(endpoint, options = {}) {
   const token = getAuthToken();
   const url = `${API_BASE}${endpoint}`;
-  
+
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
+
+  const headers = {
+    ...(token && { 'Authorization': `Bearer ${token}` }),
+    ...options.headers
+  };
+  if (!isFormData && !headers['Content-Type']) {
+    headers['Content-Type'] = 'application/json';
+  }
+
   const config = {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token && { 'Authorization': `Bearer ${token}` }),
-      ...options.headers
-    },
-    ...options
+    ...options,
+    headers
   };
 
   console.log(`Authenticated API call to: ${url}`);

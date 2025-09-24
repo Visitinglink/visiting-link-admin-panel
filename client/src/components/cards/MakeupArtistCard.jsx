@@ -101,6 +101,23 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
         </div>
       )}
 
+      {/* Our Work Gallery */}
+      {!isFieldHidden('workGallery') && Array.isArray(cardData.workGallery) && cardData.workGallery.length > 0 && (
+        <div className="mb-6 pt-4 border-t border-pink-200">
+          <h4 className="text-sm font-semibold text-pink-700 mb-3 flex items-center">
+            <Camera className="h-4 w-4 mr-1" />
+            Our Work
+          </h4>
+          <div className="grid grid-cols-3 gap-2">
+            {cardData.workGallery.map((url, idx) => (
+              <div key={`${url}-${idx}`} className="w-full aspect-square overflow-hidden rounded-lg border border-pink-200 bg-white">
+                <img src={url} alt={`work-${idx}`} className="w-full h-full object-cover" />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Team Members */}
       {!isFieldHidden('teamMembers') && (
         <div className="mb-6 pt-4 border-t border-pink-200">
@@ -189,6 +206,23 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
           </a>
         )}
       </div>
+
+      {/* Our Clients */}
+      {!isFieldHidden('clients') && Array.isArray(cardData.clients) && cardData.clients.length > 0 && (
+        <div className="mb-6 pt-4 border-t border-pink-200">
+          <h4 className="text-sm font-semibold text-pink-700 mb-3 flex items-center">
+            <Users className="h-4 w-4 mr-1" />
+            Our Clients
+          </h4>
+          <div className="grid grid-cols-4 gap-2 items-center">
+            {cardData.clients.map((url, idx) => (
+              <div key={`${url}-${idx}`} className="h-12 flex items-center justify-center bg-white rounded border border-pink-200 p-2">
+                <img src={url} alt={`client-${idx}`} className="max-h-full max-w-full object-contain" />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Founder Section */}
       {!isFieldHidden('founderName') && (

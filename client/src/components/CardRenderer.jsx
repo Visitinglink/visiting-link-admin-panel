@@ -4,8 +4,9 @@ import HealthcareCard from './cards/HealthcareCard';
 import LawyerCard from './cards/LawyerCard';
 import ArtistCard from './cards/ArtistCard';
 import MakeupArtistCard from './cards/MakeupArtistCard';
+import CustomisedCardRenderer from './CustomisedCardRenderer';
 
-const CardRenderer = ({ cardData, category, template, hiddenFields = [] }) => {
+const CardRenderer = ({ cardData, category, template, hiddenFields = [], customisations = {} }) => {
   // Debug logging
   // console.log('CardRenderer props:', {
   //   cardData,
@@ -29,20 +30,37 @@ const CardRenderer = ({ cardData, category, template, hiddenFields = [] }) => {
   const safeCardData = cardData || {};
   const safeCategory = category || { categoryId: 'unknown', categoryName: 'Unknown' };
   const safeHiddenFields = hiddenFields || [];
+  const safeCustomisations = customisations || {};
+
+  // Check if customised card should be used
+  const hasCustomisations = safeCustomisations && (
+    safeCustomisations.coverImage || 
+    safeCustomisations.backgroundImage || 
+    safeCustomisations.sectionIcons || 
+    safeCustomisations.textColors || 
+    safeCustomisations.sectionOrder || 
+    safeCustomisations.sectionVisibility
+  );
 
   // Render the appropriate card component based on category
   const renderCardByCategory = () => {
+    // Use customised card renderer if customisations are present
+    if (hasCustomisations) {
+      return <CustomisedCardRenderer cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
+    }
+
+    // Otherwise use the standard card components
     switch (safeCategory.categoryId) {
       case 'business':
-        return <BusinessCard cardData={safeCardData} hiddenFields={safeHiddenFields} />;
+        return <BusinessCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
       case 'doctor':
-        return <HealthcareCard cardData={safeCardData} hiddenFields={safeHiddenFields} />;
+        return <HealthcareCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
       case 'lawyer':
-        return <LawyerCard cardData={safeCardData} hiddenFields={safeHiddenFields} />;
+        return <LawyerCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
       case 'artist':
-        return <ArtistCard cardData={safeCardData} hiddenFields={safeHiddenFields} />;
+        return <ArtistCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
       case 'makeup-artist':
-        return <MakeupArtistCard cardData={safeCardData} hiddenFields={safeHiddenFields} />;
+        return <MakeupArtistCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
       default:
         // Fallback to a generic card
         return (

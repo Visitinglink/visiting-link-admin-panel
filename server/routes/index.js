@@ -1,6 +1,7 @@
 import express from "express";
 import submissionRoutes from "./submissionRoutes.js";
 import cardRoutes from "./cardRoutes.js";
+import mediaRoutes from "./mediaRoutes.js";
 import authRoutes from "./authRoutes.js";
 import categoryRoutes from "./categoryRoutes.js";
 import inquiryRoutes from "./inquiryRoutes.js";
@@ -9,6 +10,7 @@ const router = express.Router();
 
 router.use("/submissions", submissionRoutes);
 router.use("/cards", cardRoutes);
+router.use("/media", mediaRoutes);
 router.use("/auth", authRoutes);
 router.use("/categories", categoryRoutes);
 router.use("/inquiries", inquiryRoutes);
