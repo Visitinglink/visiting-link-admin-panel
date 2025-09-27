@@ -1,0 +1,901 @@
+import React, { useState, useEffect } from 'react';
+import { ArrowLeft, Save, Eye, EyeOff, Plus, Trash2, AlertCircle, CheckCircle } from 'lucide-react';
+import { getCategories } from '../api/categories';
+import { createCard, updateCard, getCardById } from '../api/cards';
+import { getInquiryById } from '../api/inquiries';
+import { useToast } from '../contexts/ToastContext';
+import CardRenderer from './CardRenderer';
+import MediaManager from './MediaManager';
+import { cardSchemas, getDefaultCardData } from '../schemas/cardSchemas';
+
+const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
+  const [inquiry, setInquiry] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [cardData, setCardData] = useState({});
+  const [hiddenFields, setHiddenFields] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null);
+  const [mediaOpen, setMediaOpen] = useState(false);
+  const [mediaTargetField, setMediaTargetField] = useState(null);
+  const { success: showSuccess, error: showError } = useToast();
+
+  // Helper function to parse stringified arrays in card data
+  const parseCardDataArrays = (data) => {
+    const parsed = { ...data };
+    const arrayFields = ['workImages', 'clientLogos', 'testimonials', 'teamMembers', 'destinations', 'galleryImages', 'categories', 'products', 'specialOffers', 'buttons', 'certifications', 'services'];
+    
+    arrayFields.forEach(field => {
+      if (typeof parsed[field] === 'string') {
+        try {
+          parsed[field] = JSON.parse(parsed[field]);
+        } catch (e) {
+          console.error(`Failed to parse ${field}:`, e);
+          parsed[field] = [];
+        }
+      }
+    });
+    
+    return parsed;
+  };
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const [categoriesData, inquiryData] = await Promise.all([
+          getCategories(),
+          getInquiryById(inquiryId)
+        ]);
+        
+        // Debug: Log the structure of categoriesData
+        console.log('Categories API response:', categoriesData);
+        
+        // Handle different possible response formats
+        const categories = Array.isArray(categoriesData) 
+          ? categoriesData 
+          : Array.isArray(categoriesData?.data) 
+            ? categoriesData.data 
+            : Array.isArray(categoriesData?.categories)
+              ? categoriesData.categories
+              : [];
+        
+        setCategories(Array.isArray(categories) ? categories : []);
+        console.log('Loaded categories:', categories);
+        console.log('Loaded inquiry data:', inquiryData);
+        console.log('Inquiry has cardId:', !!inquiryData?.cardId);
+        setInquiry(inquiryData);
+        
+        if (inquiryData?.cardId) {
+          // If there's an existing card, fetch the card data
+          try {
+            console.log('Loading existing card data for cardId:', inquiryData.cardId);
+            const cardResponse = await getCardById(inquiryData.cardId);
+            const card = cardResponse.card || cardResponse;
+            console.log('Loaded card data:', card);
+            
+            if (card && card.data) {
+              // Parse any stringified arrays in the loaded data
+              const parsedCardData = parseCardDataArrays(card.data);
+              console.log('Setting card data:', parsedCardData);
+              setCardData(parsedCardData);
+              
+              // Set the category without resetting the data
+              const categoryId = card.categoryId || '';
+              console.log('Setting category to:', categoryId);
+              handleCategoryChange(categoryId, false);
+              console.log('Set card data and category:', parsedCardData, categoryId);
+              console.log('Available categories:', categories.map(cat => cat.categoryId));
+            } else {
+              throw new Error('No card data found');
+            }
+          } catch (cardError) {
+            console.error('Error loading card data:', cardError);
+            // Fallback to default data
+            const firstCategory = categories[0];
+            if (firstCategory) {
+              handleCategoryChange(firstCategory.categoryId, true);
+            }
+          }
+        } else if (inquiryData?.cardData) {
+          // Parse any stringified arrays in the loaded data
+          const parsedCardData = parseCardDataArrays(inquiryData.cardData);
+          setCardData(parsedCardData);
+          handleCategoryChange(parsedCardData.categoryId || '', false);
+        } else {
+          // Initialize with default data for the first category
+          const firstCategory = categories[0];
+          if (firstCategory) {
+            handleCategoryChange(firstCategory.categoryId, true);
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching data:', err);
+        setError('Failed to load data');
+      } finally {
+        setLoading(false);
+        console.log('Data loading complete. Final state:');
+        console.log('- selectedCategory:', selectedCategory);
+        console.log('- cardData keys:', Object.keys(cardData));
+        console.log('- cardData sample:', Object.fromEntries(Object.entries(cardData).slice(0, 3)));
+      }
+    };
+
+    fetchData();
+  }, [inquiryId]);
+
+  const handleCategoryChange = (categoryId, resetData = true) => {
+    console.log('handleCategoryChange called with:', categoryId, 'resetData:', resetData);
+    setSelectedCategory(categoryId);
+    if (resetData) {
+      console.log('Resetting card data to default for category:', categoryId);
+      setCardData(getDefaultCardData(categoryId));
+      setHiddenFields([]);
+    } else {
+      console.log('Not resetting card data, keeping existing data');
+    }
+  };
+
+  const handleFieldChange = (fieldName, value) => {
+    setCardData(prev => ({
+      ...prev,
+      [fieldName]: value
+    }));
+  };
+
+  const handleArrayItemChange = (fieldName, index, subField, value) => {
+    setCardData(prev => {
+      const newData = { ...prev };
+      if (!Array.isArray(newData[fieldName])) {
+        newData[fieldName] = [];
+      }
+      const newArray = [...newData[fieldName]];
+      if (!newArray[index]) {
+        newArray[index] = {};
+      }
+      newArray[index] = {
+        ...newArray[index],
+        [subField]: value
+      };
+      newData[fieldName] = newArray;
+      return newData;
+    });
+  };
+
+  const handleObjectFieldChange = (fieldName, subField, value) => {
+    setCardData(prev => ({
+      ...prev,
+      [fieldName]: {
+        ...prev[fieldName],
+        [subField]: value
+      }
+    }));
+  };
+
+  const addArrayItem = (fieldName, defaultItem) => {
+    setCardData(prev => ({
+      ...prev,
+      [fieldName]: [
+        ...(prev[fieldName] || []),
+        defaultItem
+      ]
+    }));
+  };
+
+  const removeArrayItem = (fieldName, index) => {
+    setCardData(prev => ({
+      ...prev,
+      [fieldName]: prev[fieldName].filter((_, i) => i !== index)
+    }));
+  };
+
+  const toggleFieldVisibility = (fieldName) => {
+    setHiddenFields(prev => 
+      prev.includes(fieldName) 
+        ? prev.filter(f => f !== fieldName)
+        : [...prev, fieldName]
+    );
+  };
+
+  const openMediaForField = (fieldName) => {
+    setMediaTargetField(fieldName);
+    setMediaOpen(true);
+  };
+
+  const handleMediaSelect = (media) => {
+    if (mediaTargetField) {
+      // Check if this is a nested field (contains brackets)
+      if (mediaTargetField.includes('[') && mediaTargetField.includes(']')) {
+        // Parse the nested field path like "services[0].serviceImage"
+        const match = mediaTargetField.match(/^(.+)\[(\d+)\]\.(.+)$/);
+        if (match) {
+          const [, fieldName, index, subField] = match;
+          handleArrayItemChange(fieldName, parseInt(index), subField, media.url);
+        }
+      } else {
+        // Check if this is an array field (like clientLogos, workImages)
+        const currentValue = cardData[mediaTargetField];
+        if (Array.isArray(currentValue)) {
+          // Add to existing array
+          handleFieldChange(mediaTargetField, [...currentValue, media.url]);
+        } else {
+          // Initialize as array and add the image
+          handleFieldChange(mediaTargetField, [media.url]);
+        }
+      }
+    }
+    setMediaOpen(false);
+    setMediaTargetField(null);
+  };
+
+  const handleSave = async () => {
+    try {
+      setSaving(true);
+      setError(null);
+      
+      // Debug: Log the cardData structure
+      console.log('Original cardData:', cardData);
+      console.log('Services field type:', typeof cardData.services);
+      console.log('Services field value:', cardData.services);
+      
+      // Fix any stringified arrays in the data
+      const fixedCardData = parseCardDataArrays(cardData);
+      console.log('Fixed cardData:', fixedCardData);
+      
+      // Get the default template for the selected category
+      const selectedCategoryData = categories.find(cat => cat.categoryId === selectedCategory);
+      const defaultTemplate = selectedCategoryData?.templates?.find(template => template.isDefault) || selectedCategoryData?.templates?.[0];
+      
+      if (!defaultTemplate) {
+        throw new Error('No template found for selected category');
+      }
+
+      // Structure the payload according to server expectations
+      const cardPayload = {
+        clientId: inquiryId, // Use inquiryId as clientId
+        categoryId: selectedCategory,
+        templateId: defaultTemplate.templateId,
+        data: fixedCardData,
+        hiddenFields: hiddenFields || [],
+        customizations: {}
+      };
+
+      console.log('Final cardPayload:', cardPayload);
+      console.log('Selected category data:', selectedCategoryData);
+      console.log('Default template:', defaultTemplate);
+
+      let response;
+      if (inquiry?.cardId) {
+        console.log('Updating existing card with ID:', inquiry.cardId);
+        response = await updateCard(inquiry.cardId, cardPayload);
+      } else {
+        console.log('Creating new card');
+        response = await createCard(cardPayload);
+      }
+
+      if (response.success) {
+        showSuccess(inquiry?.cardId ? 'Card updated successfully!' : 'Card generated successfully!');
+        
+        // Update local inquiry state if this was a new card creation
+        if (!inquiry?.cardId && response.card) {
+          console.log('Updating inquiry with card ID:', response.card._id);
+          setInquiry(prev => {
+            const updated = {
+              ...prev,
+              cardId: response.card._id,
+              cardGenerated: true
+            };
+            console.log('Updated inquiry state:', updated);
+            return updated;
+          });
+          
+          // Also refresh the inquiry data from the server to ensure consistency
+          try {
+            const refreshedInquiry = await getInquiryById(inquiryId);
+            console.log('Refreshed inquiry from server:', refreshedInquiry);
+            setInquiry(refreshedInquiry);
+          } catch (refreshErr) {
+            console.warn('Failed to refresh inquiry data:', refreshErr);
+          }
+        }
+        
+        if (onCardGenerated) {
+          onCardGenerated(response);
+        }
+      } else {
+        throw new Error(response.message || 'Failed to save card');
+      }
+    } catch (err) {
+      console.error('Error saving card:', err);
+      setError(err.message || 'Failed to save card');
+      showError(err.message || 'Failed to save card');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const getCurrentSchema = () => {
+    return cardSchemas[selectedCategory];
+  };
+
+  const renderField = (fieldName, fieldConfig) => {
+    if (hiddenFields.includes(fieldName)) return null;
+
+    const value = cardData[fieldName];
+
+    switch (fieldConfig.type) {
+      case 'text':
+      case 'email':
+      case 'tel':
+      case 'url':
+        return (
+          <div key={fieldName} className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="block text-sm font-medium text-gray-700">
+                {fieldConfig.label}
+                {fieldConfig.required && <span className="text-red-500 ml-1">*</span>}
+              </label>
+              <button
+                type="button"
+                onClick={() => toggleFieldVisibility(fieldName)}
+                className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+              >
+                {hiddenFields.includes(fieldName) ? (
+                  <>
+                    <EyeOff className="h-4 w-4" />
+                    <span>Hidden</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-4 w-4" />
+                    <span>Visible</span>
+                  </>
+                )}
+              </button>
+            </div>
+            <input
+              type={fieldConfig.type}
+              value={value || ''}
+              onChange={(e) => handleFieldChange(fieldName, e.target.value)}
+              placeholder={fieldConfig.label}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+        );
+
+      case 'textarea':
+        return (
+          <div key={fieldName} className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="block text-sm font-medium text-gray-700">
+                {fieldConfig.label}
+                {fieldConfig.required && <span className="text-red-500 ml-1">*</span>}
+              </label>
+              <button
+                type="button"
+                onClick={() => toggleFieldVisibility(fieldName)}
+                className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+              >
+                {hiddenFields.includes(fieldName) ? (
+                  <>
+                    <EyeOff className="h-4 w-4" />
+                    <span>Hidden</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-4 w-4" />
+                    <span>Visible</span>
+                  </>
+                )}
+              </button>
+            </div>
+            <textarea
+              value={value || ''}
+              onChange={(e) => handleFieldChange(fieldName, e.target.value)}
+              placeholder={fieldConfig.label}
+              rows={3}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+        );
+
+      case 'image':
+        return (
+          <div key={fieldName} className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="block text-sm font-medium text-gray-700">
+                {fieldConfig.label}
+                {fieldConfig.required && <span className="text-red-500 ml-1">*</span>}
+              </label>
+              <button
+                type="button"
+                onClick={() => toggleFieldVisibility(fieldName)}
+                className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+              >
+                {hiddenFields.includes(fieldName) ? (
+                  <>
+                    <EyeOff className="h-4 w-4" />
+                    <span>Hidden</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-4 w-4" />
+                    <span>Visible</span>
+                  </>
+                )}
+              </button>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => openMediaForField(fieldName)}
+                className="px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+              >
+                Select Image
+              </button>
+              {value && (
+                <div className="flex items-center gap-2">
+                  <img src={value} alt={fieldConfig.label} className="h-12 w-12 object-cover rounded border" />
+                  <button
+                    type="button"
+                    onClick={() => handleFieldChange(fieldName, '')}
+                    className="text-red-600 hover:text-red-800"
+                  >
+                    Remove
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+
+      case 'select':
+        return (
+          <div key={fieldName} className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="block text-sm font-medium text-gray-700">
+                {fieldConfig.label}
+                {fieldConfig.required && <span className="text-red-500 ml-1">*</span>}
+              </label>
+              <button
+                type="button"
+                onClick={() => toggleFieldVisibility(fieldName)}
+                className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+              >
+                {hiddenFields.includes(fieldName) ? (
+                  <>
+                    <EyeOff className="h-4 w-4" />
+                    <span>Hidden</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-4 w-4" />
+                    <span>Visible</span>
+                  </>
+                )}
+              </button>
+            </div>
+            <select
+              value={value || ''}
+              onChange={(e) => handleFieldChange(fieldName, e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="">Select {fieldConfig.label}</option>
+              {fieldConfig.options?.map(option => (
+                <option key={option} value={option}>{option} Star{option !== '1' ? 's' : ''}</option>
+              ))}
+            </select>
+          </div>
+        );
+
+      case 'array':
+        if (fieldConfig.itemType === 'text') {
+          return (
+            <div key={fieldName} className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="block text-sm font-medium text-gray-700">
+                  {fieldConfig.label}
+                  {fieldConfig.required && <span className="text-red-500 ml-1">*</span>}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => toggleFieldVisibility(fieldName)}
+                  className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+                >
+                  {hiddenFields.includes(fieldName) ? (
+                    <>
+                      <EyeOff className="h-4 w-4" />
+                      <span>Hidden</span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="h-4 w-4" />
+                      <span>Visible</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              <div className="space-y-2">
+                {Array.isArray(value) && value.map((item, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={item}
+                      onChange={(e) => {
+                        const newArray = Array.isArray(value) ? [...value] : [];
+                        newArray[idx] = e.target.value;
+                        handleFieldChange(fieldName, newArray);
+                      }}
+                      placeholder={`${fieldConfig.label} ${idx + 1}`}
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeArrayItem(fieldName, idx)}
+                      className="text-red-600 hover:text-red-800"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => addArrayItem(fieldName, '')}
+                  className="flex items-center gap-2 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add {fieldConfig.label}
+                </button>
+              </div>
+            </div>
+          );
+        }
+
+        if (fieldConfig.itemType === 'image') {
+          return (
+            <div key={fieldName} className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="block text-sm font-medium text-gray-700">
+                  {fieldConfig.label}
+                  {fieldConfig.required && <span className="text-red-500 ml-1">*</span>}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => toggleFieldVisibility(fieldName)}
+                  className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+                >
+                  {hiddenFields.includes(fieldName) ? (
+                    <>
+                      <EyeOff className="h-4 w-4" />
+                      <span>Hidden</span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="h-4 w-4" />
+                      <span>Visible</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              <div className="space-y-2">
+                <div className="grid grid-cols-4 gap-2">
+                  {Array.isArray(value) && value.map((imageUrl, idx) => (
+                    <div key={idx} className="relative">
+                      <img src={imageUrl} alt={`${fieldConfig.label} ${idx + 1}`} className="w-full h-20 object-cover rounded border" />
+                      <button
+                        type="button"
+                        onClick={() => removeArrayItem(fieldName, idx)}
+                        className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full p-1 hover:bg-red-700"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openMediaForField(fieldName)}
+                  className="flex items-center gap-2 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add {fieldConfig.label}
+                </button>
+              </div>
+            </div>
+          );
+        }
+
+        // Complex array with itemSchema
+        if (fieldConfig.itemSchema) {
+          return (
+            <div key={fieldName} className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="block text-sm font-medium text-gray-700">
+                  {fieldConfig.label}
+                  {fieldConfig.required && <span className="text-red-500 ml-1">*</span>}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => toggleFieldVisibility(fieldName)}
+                  className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+                >
+                  {hiddenFields.includes(fieldName) ? (
+                    <>
+                      <EyeOff className="h-4 w-4" />
+                      <span>Hidden</span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="h-4 w-4" />
+                      <span>Visible</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              <div className="space-y-3">
+                {Array.isArray(value) && value.map((item, idx) => (
+                  <div key={idx} className="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <div className="flex justify-between items-center mb-3">
+                      <h4 className="text-sm font-medium text-gray-700">{fieldConfig.label} {idx + 1}</h4>
+                      <button
+                        type="button"
+                        onClick={() => removeArrayItem(fieldName, idx)}
+                        className="text-red-600 hover:text-red-800"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3">
+                      {Object.entries(fieldConfig.itemSchema).map(([subField, subConfig]) => (
+                        <div key={subField}>
+                          <label className="block text-xs font-medium text-gray-600 mb-1">
+                            {subConfig.label}
+                            {subConfig.required && <span className="text-red-500 ml-1">*</span>}
+                          </label>
+                          {subConfig.type === 'textarea' ? (
+                            <textarea
+                              value={item[subField] || ''}
+                              onChange={(e) => handleArrayItemChange(fieldName, idx, subField, e.target.value)}
+                              placeholder={subConfig.label}
+                              rows={2}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            />
+                          ) : subConfig.type === 'select' ? (
+                            <select
+                              value={item[subField] || ''}
+                              onChange={(e) => handleArrayItemChange(fieldName, idx, subField, e.target.value)}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            >
+                              <option value="">Select {subConfig.label}</option>
+                              {subConfig.options?.map(option => (
+                                <option key={option} value={option}>{option} Star{option !== '1' ? 's' : ''}</option>
+                              ))}
+                            </select>
+                          ) : subConfig.type === 'image' ? (
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setMediaTargetField(`${fieldName}[${idx}].${subField}`);
+                                  setMediaOpen(true);
+                                }}
+                                className="px-3 py-1 text-xs bg-purple-600 text-white rounded hover:bg-purple-700"
+                              >
+                                Select Image
+                              </button>
+                              {item[subField] && (
+                                <div className="flex items-center gap-2">
+                                  <img src={item[subField]} alt={subConfig.label} className="h-8 w-8 object-cover rounded border" />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleArrayItemChange(fieldName, idx, subField, '')}
+                                    className="text-red-600 text-xs"
+                                  >
+                                    Remove
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          ) : (
+                            <input
+                              type={subConfig.type}
+                              value={item[subField] || ''}
+                              onChange={(e) => handleArrayItemChange(fieldName, idx, subField, e.target.value)}
+                              placeholder={subConfig.label}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            />
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const defaultItem = {};
+                    Object.keys(fieldConfig.itemSchema).forEach(key => {
+                      defaultItem[key] = '';
+                    });
+                    addArrayItem(fieldName, defaultItem);
+                  }}
+                  className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add {fieldConfig.label}
+                </button>
+              </div>
+            </div>
+          );
+        }
+
+        return null;
+
+      case 'object':
+        return (
+          <div key={fieldName} className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="block text-sm font-medium text-gray-700">
+                {fieldConfig.label}
+                {fieldConfig.required && <span className="text-red-500 ml-1">*</span>}
+              </label>
+              <button
+                type="button"
+                onClick={() => toggleFieldVisibility(fieldName)}
+                className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+              >
+                {hiddenFields.includes(fieldName) ? (
+                  <>
+                    <EyeOff className="h-4 w-4" />
+                    <span>Hidden</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-4 w-4" />
+                    <span>Visible</span>
+                  </>
+                )}
+              </button>
+            </div>
+            <div className="space-y-3">
+              {Object.entries(fieldConfig.schema).map(([subField, subConfig]) => (
+                <div key={subField}>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                    {subConfig.label}
+                    {subConfig.required && <span className="text-red-500 ml-1">*</span>}
+                  </label>
+                  <input
+                    type={subConfig.type}
+                    value={(value && value[subField]) || ''}
+                    onChange={(e) => handleObjectFieldChange(fieldName, subField, e.target.value)}
+                    placeholder={subConfig.label}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="p-6">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-gray-500">Loading...</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error && !inquiry) {
+    return (
+      <div className="p-6">
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+          {error}
+        </div>
+      </div>
+    );
+  }
+
+  const schema = getCurrentSchema();
+
+  return (
+    <div className="p-6">
+      <div className="flex items-center justify-between mb-6">
+        <button
+          onClick={onBack}
+          className="flex items-center space-x-2 text-gray-600 hover:text-gray-800"
+        >
+          <ArrowLeft className="h-5 w-5" />
+          <span>Back</span>
+        </button>
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+        >
+          <Save className="h-4 w-4" />
+          <span>{saving ? 'Saving...' : 'Save Card'}</span>
+        </button>
+      </div>
+
+      {success && (
+        <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded flex items-center space-x-2 mb-4">
+          <CheckCircle className="h-5 w-5" />
+          <span>{success}</span>
+        </div>
+      )}
+
+      {error && (
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded flex items-center space-x-2 mb-4">
+          <AlertCircle className="h-5 w-5" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Form Section */}
+        <div className="space-y-6 overflow-y-auto">
+          {/* Category Selection */}
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Category Selection</h3>
+            <select
+              value={selectedCategory}
+              onChange={(e) => handleCategoryChange(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="">Select a category</option>
+              {Array.isArray(categories) && categories.map(category => (
+                <option key={category.categoryId} value={category.categoryId}>
+                  {category.categoryName}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Card Fields */}
+          {schema && (
+            <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Card Fields</h3>
+              <div className="space-y-4">
+                {Object.entries(schema.fields).map(([fieldName, fieldConfig]) => 
+                  renderField(fieldName, fieldConfig)
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Preview Section */}
+        <div className="bg-gray-50 p-6 rounded-xl">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Preview</h3>
+          <div className="flex justify-center">
+            <CardRenderer
+              cardData={cardData}
+              category={{ categoryId: selectedCategory, categoryName: schema?.name }}
+              hiddenFields={hiddenFields}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Media Manager */}
+      {mediaOpen && (
+        <MediaManager
+          isOpen={mediaOpen}
+          onClose={() => setMediaOpen(false)}
+          onSelect={handleMediaSelect}
+        />
+      )}
+    </div>
+  );
+};
+
+export default SimpleCardGenerator;

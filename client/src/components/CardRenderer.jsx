@@ -1,19 +1,28 @@
 import React from 'react';
-import BusinessCard from './cards/BusinessCard';
-import HealthcareCard from './cards/HealthcareCard';
-import LawyerCard from './cards/LawyerCard';
-import ArtistCard from './cards/ArtistCard';
 import MakeupArtistCard from './cards/MakeupArtistCard';
+import InteriorDesignerCard from './cards/InteriorDesignerCard';
+import TravelAgentCard from './cards/TravelAgentCard';
+import EcommerceCard from './cards/EcommerceCard';
 import CustomisedCardRenderer from './CustomisedCardRenderer';
 
 const CardRenderer = ({ cardData, category, template, hiddenFields = [], customisations = {} }) => {
   // Debug logging
-  // console.log('CardRenderer props:', {
-  //   cardData,
-  //   category,
-  //   template,
-  //   hiddenFields
-  // });
+  console.log('CardRenderer props:', {
+    cardData,
+    category,
+    template,
+    hiddenFields,
+    customisations
+  });
+  
+  // Check for problematic data types
+  if (cardData) {
+    Object.entries(cardData).forEach(([key, value]) => {
+      if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+        console.log(`Warning: Field '${key}' is an object:`, value);
+      }
+    });
+  }
 
   if (!cardData || !category) {
     console.log('CardRenderer: Missing cardData or category');
@@ -51,16 +60,15 @@ const CardRenderer = ({ cardData, category, template, hiddenFields = [], customi
 
     // Otherwise use the standard card components
     switch (safeCategory.categoryId) {
-      case 'business':
-        return <BusinessCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
-      case 'doctor':
-        return <HealthcareCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
-      case 'lawyer':
-        return <LawyerCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
-      case 'artist':
-        return <ArtistCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
       case 'makeup-artist':
         return <MakeupArtistCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
+      case 'interior-designer':
+        return <InteriorDesignerCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
+      case 'travel-agent':
+        return <TravelAgentCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
+      case 'ecommerce':
+      case 'local-shops':
+        return <EcommerceCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
       default:
         // Fallback to a generic card
         return (
@@ -78,7 +86,21 @@ const CardRenderer = ({ cardData, category, template, hiddenFields = [], customi
     }
   };
 
-  return renderCardByCategory();
+  try {
+    return renderCardByCategory();
+  } catch (error) {
+    console.error('Error rendering card:', error);
+    return (
+      <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+        <p className="font-semibold">Error rendering card</p>
+        <p className="text-sm mt-1">{error.message}</p>
+        <details className="mt-2">
+          <summary className="cursor-pointer text-sm">Show details</summary>
+          <pre className="text-xs mt-1 overflow-auto">{JSON.stringify(cardData, null, 2)}</pre>
+        </details>
+      </div>
+    );
+  }
 };
 
 export default CardRenderer;

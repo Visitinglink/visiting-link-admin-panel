@@ -134,20 +134,43 @@ export class DataValidator {
       const fieldName = field.name;
       const value = data[fieldName];
       
-      // Simply normalize the value without any validation
-      let normalizedValue = this.normalizeString(value);
-      
-      // If field is empty, set to null
-      if (!normalizedValue || normalizedValue === '') {
+      // Handle different field types appropriately
+      if (value === null || value === undefined) {
         processed[fieldName] = null;
         return;
       }
       
-      // For URL fields, try to add https:// if missing
-      if (field.type === 'url' && normalizedValue) {
-        processed[fieldName] = this.normalizeUrl(normalizedValue);
+      // For array fields, ensure they remain as arrays
+      if (field.type === 'array' || Array.isArray(value)) {
+        processed[fieldName] = Array.isArray(value) ? value : [];
+        return;
+      }
+      
+      // For object fields, ensure they remain as objects
+      if (field.type === 'object' || (typeof value === 'object' && value !== null)) {
+        processed[fieldName] = typeof value === 'object' ? value : {};
+        return;
+      }
+      
+      // For string fields, normalize the string
+      if (typeof value === 'string') {
+        let normalizedValue = this.normalizeString(value);
+        
+        // If field is empty, set to null
+        if (!normalizedValue || normalizedValue === '') {
+          processed[fieldName] = null;
+          return;
+        }
+        
+        // For URL fields, try to add https:// if missing
+        if (field.type === 'url' && normalizedValue) {
+          processed[fieldName] = this.normalizeUrl(normalizedValue);
+        } else {
+          processed[fieldName] = normalizedValue;
+        }
       } else {
-        processed[fieldName] = normalizedValue;
+        // For other types (numbers, booleans), keep as is
+        processed[fieldName] = value;
       }
     });
     

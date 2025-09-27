@@ -241,6 +241,8 @@ const categoriesData = [
     "categoryName": "Makeup Artist",
     "description": "Digital visiting card for makeup artists with about, services, work gallery, and contact details.",
     "icon": "💄",
+    "order": 5,
+    "isActive": true,
     "templates": [
       {
         "templateId": "makeup-artist-default",
@@ -249,26 +251,28 @@ const categoriesData = [
         "description": "Showcases makeup artist profile, portfolio, services, clients, and contact info.",
         "preview": "/templates/makeup-artist-preview.png",
         "fields": [
+          { "name": "profileImage", "type": "image", "label": "Profile Image" },
           { "name": "companyName", "type": "text", "label": "Company Name", "required": true },
           { "name": "tagline", "type": "text", "label": "Tagline" },
-          { "name": "about", "type": "textarea", "label": "About Us" },
-          { "name": "certifications", "type": "text", "label": "Certifications / Training" },
-          { "name": "workGallery", "type": "image", "label": "Our Work", "multiple": true },
-          { "name": "services", "type": "textarea", "label": "Services (comma separated)", "placeholder": "Bridal Makeup, Party Makeup, Hairstyling" },
-          { "name": "servicePrices", "type": "number", "label": "Service Prices (match order of services)", "multiple": true },
-          { "name": "socialLinks", "type": "url", "label": "Social Links", "multiple": true, "placeholder": "https://instagram.com/yourprofile" },
-          { "name": "clients", "type": "image", "label": "Client Logos", "multiple": true },
-          { "name": "contactEmail", "type": "email", "label": "Email" },
-          { "name": "contactPhone", "type": "tel", "label": "Phone Number" },
-          { "name": "website", "type": "url", "label": "Website" },
-          { "name": "address", "type": "text", "label": "Studio Address" },
-          { "name": "locationMap", "type": "url", "label": "Google Maps Location" },
+          { "name": "aboutUs", "type": "textarea", "label": "About Us" },
+          { "name": "certifications", "type": "text", "label": "Certifications", "multiple": true },
+          { "name": "certificationsText", "type": "text", "label": "Certification Description" },
+          { "name": "workImages", "type": "image", "label": "Work Images", "multiple": true },
+          { "name": "services", "type": "text", "label": "Services", "multiple": true, "itemSchema": { "serviceName": "", "serviceDescription": "", "serviceImage": "", "price": "" } },
+          { "name": "socialLinks", "type": "text", "label": "Social Links", "itemSchema": { "instagram": "", "linkedin": "", "facebook": "" } },
+          { "name": "clientLogos", "type": "image", "label": "Client Logos", "multiple": true },
+          { "name": "testimonials", "type": "text", "label": "Testimonials", "multiple": true, "itemSchema": { "name": "", "reviewText": "", "rating": "", "image": "" } },
+          { "name": "email", "type": "email", "label": "Email" },
+          { "name": "phoneNumber", "type": "tel", "label": "Phone Number" },
+          { "name": "address", "type": "textarea", "label": "Address" },
+          { "name": "mapEmbedLink", "type": "url", "label": "Map Embed Link" },
+          { "name": "founderImage", "type": "image", "label": "Founder Image" },
           { "name": "founderName", "type": "text", "label": "Founder Name" },
-          { "name": "founderMessage", "type": "textarea", "label": "Founder Message" },
-          { "name": "teamMembers", "type": "text", "label": "Team Members", "multiple": true },
-          { "name": "testimonials", "type": "textarea", "label": "Testimonials", "multiple": true },
-          { "name": "ctaHeading", "type": "text", "label": "CTA Heading", "placeholder": "Ready to Transform?" },
-          { "name": "ctaButtonText", "type": "text", "label": "CTA Button Text", "placeholder": "Book Appointment" }
+          { "name": "founderDescription", "type": "textarea", "label": "Founder Description" },
+          { "name": "teamMembers", "type": "text", "label": "Team Members", "multiple": true, "itemSchema": { "name": "", "post": "", "image": "" } },
+          { "name": "ctaTitle", "type": "text", "label": "CTA Title" },
+          { "name": "ctaSubtitle", "type": "text", "label": "CTA Subtitle" },
+          { "name": "buttons", "type": "text", "label": "Buttons", "multiple": true }
         ],
         "layout": {
           "card": "custom-makeup-artist-layout",
@@ -295,32 +299,326 @@ const categoriesData = [
         },
         "sampleData": {
           "companyName": "Glam by Aisha",
-          "tagline": "Transforming Faces, Elevating Confidence",
-          "about": "We specialize in bridal, party, and editorial makeup with over 7 years of experience.",
-          "certifications": "Certified by XYZ Academy",
-          "services": ["Bridal Makeup", "Party Makeup", "HD Makeup"],
-          "servicePrices": [15000, 5000, 10000],
-          "socialLinks": ["https://instagram.com/glambyaisha"],
-          "clients": ["/clients/client1.png", "/clients/client2.png"],
-          "contactEmail": "hello@glambyaisha.com",
-          "contactPhone": "+91 9876543210",
-          "website": "https://glambyaisha.com",
+          "aboutUs": "We specialize in bridal, party, and editorial makeup with over 7 years of experience.",
+          "certifications": ["Certified by XYZ Academy", "Professional Makeup Artist"],
+          "services": [
+            { "serviceName": "Bridal Makeup", "serviceImage": "", "price": "₹15,000" },
+            { "serviceName": "Party Makeup", "serviceImage": "", "price": "₹5,000" }
+          ],
+          "socialLinks": {
+            "instagram": "https://instagram.com/glambyaisha",
+            "facebook": "https://facebook.com/glambyaisha",
+            "linkedin": "https://linkedin.com/in/glambyaisha"
+          },
+          "email": "hello@glambyaisha.com",
+          "phoneNumber": "+91 9876543210",
           "address": "123 Glam Street, Mumbai",
-          "locationMap": "https://goo.gl/maps/example",
           "founderName": "Aisha Khan",
-          "founderMessage": "Makeup is not just about beauty, it's about confidence.",
-          "teamMembers": ["Riya", "Sonal", "Kavya"],
-          "testimonials": ["Aisha made my wedding day so special!", "Best MUA in town!"],
-          "ctaHeading": "Ready to Transform?",
-          "ctaButtonText": "Book Your Appointment"
+          "founderDescription": "Makeup is not just about beauty, it's about confidence.",
+          "ctaTitle": "Ready to Transform?",
+          "ctaSubtitle": "Book your appointment today!"
         },
         "isActive": true,
         "isDefault": true,
         "order": 1
       }
-    ],
+    ]
+  },
+  {
+    "categoryId": "interior-designer",
+    "categoryName": "Interior Designer",
+    "description": "Digital visiting card for interior designers with portfolio, design services, testimonials, and contact details.",
+    "icon": "🏠",
+    "order": 6,
     "isActive": true,
-    "order": 1
+    "templates": [
+      {
+        "templateId": "interior-designer-default",
+        "type": "static",
+        "name": "Interior Designer Default Template",
+        "description": "Showcases interior designer profile, portfolio, design services, testimonials, and contact info.",
+        "preview": "/templates/interior-designer-preview.png",
+        "fields": [
+          { "name": "profileImage", "type": "image", "label": "Profile Image" },
+          { "name": "companyName", "type": "text", "label": "Company Name", "required": true },
+          { "name": "tagline", "type": "text", "label": "Tagline" },
+          { "name": "aboutUs", "type": "textarea", "label": "About Us" },
+          { "name": "certifications", "type": "text", "label": "Certifications", "multiple": true },
+          { "name": "certificationsText", "type": "text", "label": "Certification Description" },
+          { "name": "workImages", "type": "image", "label": "Work Images", "multiple": true },
+          { "name": "services", "type": "text", "label": "Services", "multiple": true, "itemSchema": { "serviceName": "", "serviceDescription": "", "serviceImage": "", "price": "" } },
+          { "name": "designServices", "type": "text", "label": "Design Services", "multiple": true, "itemSchema": { "serviceName": "", "price": "" } },
+          { "name": "testimonials", "type": "text", "label": "Testimonials", "multiple": true, "itemSchema": { "name": "", "reviewText": "", "rating": "", "image": "" } },
+          { "name": "socialLinks", "type": "text", "label": "Social Links", "itemSchema": { "instagram": "", "linkedin": "", "facebook": "" } },
+          { "name": "clientLogos", "type": "image", "label": "Client Logos", "multiple": true },
+          { "name": "email", "type": "email", "label": "Email" },
+          { "name": "phoneNumber", "type": "tel", "label": "Phone Number" },
+          { "name": "address", "type": "textarea", "label": "Address" },
+          { "name": "mapEmbedLink", "type": "url", "label": "Map Embed Link" },
+          { "name": "founderImage", "type": "image", "label": "Founder Image" },
+          { "name": "founderName", "type": "text", "label": "Founder Name" },
+          { "name": "founderDescription", "type": "textarea", "label": "Founder Description" },
+          { "name": "teamMembers", "type": "text", "label": "Team Members", "multiple": true, "itemSchema": { "name": "", "post": "", "image": "" } },
+          { "name": "ctaTitle", "type": "text", "label": "CTA Title" },
+          { "name": "ctaSubtitle", "type": "text", "label": "CTA Subtitle" },
+          { "name": "buttons", "type": "text", "label": "Buttons", "multiple": true }
+        ],
+        "layout": {
+          "card": "custom-interior-designer-layout",
+          "profile": "top-centered",
+          "sections": "about, work, services, design-services, testimonials, clients, contact, founder, team, cta",
+          "spacing": "comfortable"
+        },
+        "theme": {
+          "colors": {
+            "primary": "#3B82F6",
+            "secondary": "#93C5FD",
+            "background": "#F8FAFC",
+            "text": "#1E293B",
+            "accent": "#F59E0B"
+          },
+          "fonts": {
+            "primary": "Inter, sans-serif",
+            "secondary": "Playfair Display, serif"
+          }
+        },
+        "sampleData": {
+          "companyName": "Design Studio Pro",
+          "aboutUs": "Creating beautiful and functional spaces that reflect your personality and lifestyle.",
+          "certifications": ["Certified Interior Designer", "LEED Accredited Professional"],
+          "designServices": [
+            { "serviceName": "Residential Design", "price": "₹50,000+" },
+            { "serviceName": "Commercial Design", "price": "₹1,00,000+" }
+          ],
+          "testimonials": [
+            {
+              "name": "Sarah Johnson",
+              "reviewText": "Amazing work! They transformed our home completely.",
+              "rating": 5,
+              "image": ""
+            }
+          ],
+          "socialLinks": {
+            "instagram": "https://instagram.com/designstudiopro",
+            "facebook": "https://facebook.com/designstudiopro",
+            "linkedin": "https://linkedin.com/company/designstudiopro"
+          },
+          "email": "hello@designstudiopro.com",
+          "phoneNumber": "+91 9876543210",
+          "address": "456 Design Avenue, Mumbai",
+          "founderName": "Rajesh Kumar",
+          "founderDescription": "Passionate about creating spaces that inspire and delight.",
+          "ctaTitle": "Ready to Transform Your Space?",
+          "ctaSubtitle": "Let's create something beautiful together!"
+        },
+        "isActive": true,
+        "isDefault": true,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "categoryId": "travel-agent",
+    "categoryName": "Travel Agent",
+    "description": "Digital visiting card for travel agents with destinations, services, gallery, and contact details.",
+    "icon": "✈️",
+    "order": 7,
+    "isActive": true,
+    "templates": [
+      {
+        "templateId": "travel-agent-default",
+        "type": "static",
+        "name": "Travel Agent Default Template",
+        "description": "Showcases travel agent profile, destinations, services, gallery, and contact info.",
+        "preview": "/templates/travel-agent-preview.png",
+        "fields": [
+          { "name": "profileImage", "type": "image", "label": "Profile Image" },
+          { "name": "companyName", "type": "text", "label": "Company Name", "required": true },
+          { "name": "tagline", "type": "text", "label": "Tagline" },
+          { "name": "aboutUs", "type": "textarea", "label": "About Us" },
+          { "name": "certifications", "type": "text", "label": "Certifications", "multiple": true },
+          { "name": "certificationsText", "type": "text", "label": "Certification Description" },
+          { "name": "destinations", "type": "text", "label": "Destinations", "multiple": true, "itemSchema": { "destinationImage": "", "destinationName": "", "price": "", "description": "" } },
+          { "name": "services", "type": "text", "label": "Services", "multiple": true, "itemSchema": { "serviceName": "", "serviceDescription": "", "serviceImage": "", "price": "" } },
+          { "name": "galleryImages", "type": "image", "label": "Gallery Images", "multiple": true },
+          { "name": "testimonials", "type": "text", "label": "Testimonials", "multiple": true, "itemSchema": { "name": "", "reviewText": "", "rating": "", "image": "" } },
+          { "name": "socialLinks", "type": "text", "label": "Social Links", "itemSchema": { "instagram": "", "linkedin": "", "facebook": "" } },
+          { "name": "clientLogos", "type": "image", "label": "Client Logos", "multiple": true },
+          { "name": "email", "type": "email", "label": "Email" },
+          { "name": "phoneNumber", "type": "tel", "label": "Phone Number" },
+          { "name": "address", "type": "textarea", "label": "Address" },
+          { "name": "mapEmbedLink", "type": "url", "label": "Map Embed Link" },
+          { "name": "founderImage", "type": "image", "label": "Founder Image" },
+          { "name": "founderName", "type": "text", "label": "Founder Name" },
+          { "name": "founderDescription", "type": "textarea", "label": "Founder Description" },
+          { "name": "teamMembers", "type": "text", "label": "Team Members", "multiple": true, "itemSchema": { "name": "", "post": "", "image": "" } },
+          { "name": "ctaTitle", "type": "text", "label": "CTA Title" },
+          { "name": "ctaSubtitle", "type": "text", "label": "CTA Subtitle" },
+          { "name": "buttons", "type": "text", "label": "Buttons", "multiple": true }
+        ],
+        "layout": {
+          "card": "custom-travel-agent-layout",
+          "profile": "top-centered",
+          "sections": "about, destinations, services, gallery, testimonials, clients, contact, founder, team, cta",
+          "spacing": "comfortable"
+        },
+        "theme": {
+          "colors": {
+            "primary": "#10B981",
+            "secondary": "#6EE7B7",
+            "background": "#F0FDF4",
+            "text": "#064E3B",
+            "accent": "#F59E0B"
+          },
+          "fonts": {
+            "primary": "Inter, sans-serif",
+            "secondary": "Playfair Display, serif"
+          }
+        },
+        "sampleData": {
+          "companyName": "Wanderlust Travels",
+          "aboutUs": "Creating unforgettable travel experiences with personalized service and attention to detail.",
+          "certifications": ["IATA Certified", "Travel Agent License"],
+          "destinations": [
+            {
+              "destinationImage": "",
+              "destinationName": "Bali, Indonesia",
+              "price": "₹25,000",
+              "description": "Tropical paradise with beautiful beaches"
+            }
+          ],
+          "services": [
+            { "serviceName": "Flight Booking", "serviceImage": "", "price": "Free" },
+            { "serviceName": "Hotel Reservations", "serviceImage": "", "price": "Free" }
+          ],
+          "testimonials": [
+            {
+              "name": "Priya Sharma",
+              "reviewText": "Amazing trip to Europe! Everything was perfectly planned.",
+              "rating": 5,
+              "image": ""
+            }
+          ],
+          "socialLinks": {
+            "instagram": "https://instagram.com/wanderlusttravels",
+            "facebook": "https://facebook.com/wanderlusttravels",
+            "linkedin": "https://linkedin.com/company/wanderlusttravels"
+          },
+          "email": "info@wanderlusttravels.com",
+          "phoneNumber": "+91 9876543210",
+          "address": "789 Travel Street, Mumbai",
+          "founderName": "Amit Patel",
+          "founderDescription": "Passionate about making travel dreams come true.",
+          "ctaTitle": "Ready for Your Next Adventure?",
+          "ctaSubtitle": "Let's plan your perfect getaway!"
+        },
+        "isActive": true,
+        "isDefault": true,
+        "order": 1
+      }
+    ]
+  },
+  {
+    "categoryId": "ecommerce",
+    "categoryName": "Local Shops / E-commerce",
+    "description": "Digital visiting card for local shops and e-commerce businesses with products, categories, offers, and contact details.",
+    "icon": "🛍️",
+    "order": 8,
+    "isActive": true,
+    "templates": [
+      {
+        "templateId": "ecommerce-default",
+        "type": "static",
+        "name": "E-commerce Default Template",
+        "description": "Showcases shop profile, products, categories, special offers, and contact info.",
+        "preview": "/templates/ecommerce-preview.png",
+        "fields": [
+          { "name": "logo", "type": "image", "label": "Logo" },
+          { "name": "storeName", "type": "text", "label": "Store Name", "required": true },
+          { "name": "tagline", "type": "text", "label": "Tagline" },
+          { "name": "aboutUs", "type": "textarea", "label": "About Us" },
+          { "name": "certifications", "type": "text", "label": "Certifications", "multiple": true },
+          { "name": "certificationsText", "type": "text", "label": "Certification Description" },
+          { "name": "categories", "type": "text", "label": "Categories", "multiple": true, "itemSchema": { "categoryImage": "", "categoryName": "" } },
+          { "name": "products", "type": "text", "label": "Products", "multiple": true, "itemSchema": { "productImage": "", "productName": "", "price": "" } },
+          { "name": "specialOffers", "type": "text", "label": "Special Offers", "multiple": true, "itemSchema": { "offerText": "", "ctaButton": { "label": "", "url": "" } } },
+          { "name": "testimonials", "type": "text", "label": "Testimonials", "multiple": true, "itemSchema": { "name": "", "reviewText": "", "rating": "", "image": "" } },
+          { "name": "socialLinks", "type": "text", "label": "Social Links", "itemSchema": { "instagram": "", "linkedin": "", "facebook": "" } },
+          { "name": "email", "type": "email", "label": "Email" },
+          { "name": "phoneNumber", "type": "tel", "label": "Phone Number" },
+          { "name": "address", "type": "textarea", "label": "Address" },
+          { "name": "mapEmbedLink", "type": "url", "label": "Map Embed Link" },
+          { "name": "founderImage", "type": "image", "label": "Founder Image" },
+          { "name": "founderName", "type": "text", "label": "Founder Name" },
+          { "name": "founderDescription", "type": "textarea", "label": "Founder Description" },
+          { "name": "teamMembers", "type": "text", "label": "Team Members", "multiple": true, "itemSchema": { "name": "", "post": "", "image": "" } },
+          { "name": "ctaTitle", "type": "text", "label": "CTA Title" },
+          { "name": "ctaSubtitle", "type": "text", "label": "CTA Subtitle" },
+          { "name": "buttons", "type": "text", "label": "Buttons", "multiple": true }
+        ],
+        "layout": {
+          "card": "custom-ecommerce-layout",
+          "profile": "top-centered",
+          "sections": "about, categories, products, offers, testimonials, contact, founder, team, cta",
+          "spacing": "comfortable"
+        },
+        "theme": {
+          "colors": {
+            "primary": "#8B5CF6",
+            "secondary": "#C4B5FD",
+            "background": "#FAF5FF",
+            "text": "#581C87",
+            "accent": "#F59E0B"
+          },
+          "fonts": {
+            "primary": "Inter, sans-serif",
+            "secondary": "Playfair Display, serif"
+          }
+        },
+        "sampleData": {
+          "storeName": "Fashion Hub",
+          "aboutUs": "Your one-stop destination for trendy fashion and lifestyle products.",
+          "certifications": ["GST Registered", "Quality Assured"],
+          "categories": [
+            { "categoryImage": "", "categoryName": "Women's Fashion" },
+            { "categoryImage": "", "categoryName": "Men's Fashion" }
+          ],
+          "products": [
+            { "productImage": "", "productName": "Designer Dress", "price": "₹2,999" },
+            { "productImage": "", "productName": "Casual Shirt", "price": "₹1,299" }
+          ],
+          "specialOffers": [
+            {
+              "offerText": "50% off on all summer collection",
+              "ctaButton": { "label": "Shop Now", "url": "https://fashionhub.com/sale" }
+            }
+          ],
+          "testimonials": [
+            {
+              "name": "Ravi Kumar",
+              "reviewText": "Great quality products and fast delivery!",
+              "rating": 5,
+              "image": ""
+            }
+          ],
+          "socialLinks": {
+            "instagram": "https://instagram.com/fashionhub",
+            "facebook": "https://facebook.com/fashionhub",
+            "linkedin": "https://linkedin.com/company/fashionhub"
+          },
+          "email": "info@fashionhub.com",
+          "phoneNumber": "+91 9876543210",
+          "address": "321 Shopping Mall, Mumbai",
+          "founderName": "Neha Singh",
+          "founderDescription": "Bringing you the latest fashion trends at affordable prices.",
+          "ctaTitle": "Shop With Us Today!",
+          "ctaSubtitle": "Discover amazing deals and new arrivals!"
+        },
+        "isActive": true,
+        "isDefault": true,
+        "order": 1
+      }
+    ]
   }
   
 ];

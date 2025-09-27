@@ -27,8 +27,23 @@ const CardPreviewModal = ({
       setLoading(true);
       try {
         console.log('Fetching card data for cardId:', cardId);
-        const card = await getCardById(cardId);
-        console.log('Fetched card data:', card);
+        const response = await getCardById(cardId);
+        console.log('Fetched card response:', response);
+        // The API returns { card: {...}, shareableLink: "...", qrCode: "...", publicUrl: "..." }
+        const card = response.card || response;
+        console.log('Extracted card data:', card);
+        console.log('Card data field:', card.data);
+        console.log('Card data type:', typeof card.data);
+        
+        // Check for problematic data in the card data
+        if (card.data && typeof card.data === 'object') {
+          Object.entries(card.data).forEach(([key, value]) => {
+            if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+              console.log(`Warning: Card data field '${key}' is an object:`, value);
+            }
+          });
+        }
+        
         setActualCardData(card);
       } catch (error) {
         console.error('Error fetching card data:', error);
@@ -52,6 +67,24 @@ const CardPreviewModal = ({
     cardId,
     actualCardData
   });
+  
+  // Check for problematic data types in cardData
+  if (cardData && typeof cardData === 'object') {
+    Object.entries(cardData).forEach(([key, value]) => {
+      if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+        console.log(`Warning: CardPreviewModal cardData field '${key}' is an object:`, value);
+      }
+    });
+  }
+  
+  // Check for problematic data types in actualCardData
+  if (actualCardData?.data && typeof actualCardData.data === 'object') {
+    Object.entries(actualCardData.data).forEach(([key, value]) => {
+      if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+        console.log(`Warning: CardPreviewModal actualCardData.data field '${key}' is an object:`, value);
+      }
+    });
+  }
 
   // Validate required props
   if (!inquiry) {
@@ -177,19 +210,42 @@ const CardPreviewModal = ({
                 <div className="bg-gray-50 rounded-lg p-4">
                   <h3 className="text-lg font-semibold text-gray-900 mb-3">Field Information</h3>
                   <div className="space-y-2">
-                    {template.fields.map(field => (
-                      <div key={field.name} className="flex items-center justify-between text-sm">
-                        <span className="font-medium text-gray-700">{field.label}:</span>
-                        <span className={`text-gray-600 ${
-                          (actualCardData?.hiddenFields || hiddenFields).includes(field.name) ? 'line-through text-gray-400' : ''
-                        }`}>
-                          {(actualCardData?.hiddenFields || hiddenFields).includes(field.name) 
-                            ? 'Hidden' 
-                            : ((actualCardData?.data || cardData)?.[field.name] || 'Not provided')
+                    {template.fields.map(field => {
+                      try {
+                        const value = (actualCardData?.data || cardData)?.[field.name];
+                        const isHidden = (actualCardData?.hiddenFields || hiddenFields).includes(field.name);
+                        
+                        let displayValue;
+                        if (isHidden) {
+                          displayValue = 'Hidden';
+                        } else if (typeof value === 'object' && value !== null) {
+                          if (Array.isArray(value)) {
+                            displayValue = `${value.length} item${value.length !== 1 ? 's' : ''}`;
+                          } else {
+                            displayValue = 'Object data';
                           }
-                        </span>
-                      </div>
-                    ))}
+                        } else {
+                          displayValue = value || 'Not provided';
+                        }
+                        
+                        return (
+                          <div key={field.name} className="flex items-center justify-between text-sm">
+                            <span className="font-medium text-gray-700">{field.label}:</span>
+                            <span className={`text-gray-600 ${isHidden ? 'line-through text-gray-400' : ''}`}>
+                              {displayValue}
+                            </span>
+                          </div>
+                        );
+                      } catch (error) {
+                        console.error(`Error rendering field ${field.name}:`, error);
+                        return (
+                          <div key={field.name} className="flex items-center justify-between text-sm">
+                            <span className="font-medium text-gray-700">{field.label}:</span>
+                            <span className="text-red-600">Error displaying field</span>
+                          </div>
+                        );
+                      }
+                    })}
                   </div>
                 </div>
               )}

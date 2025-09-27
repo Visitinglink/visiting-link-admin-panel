@@ -172,11 +172,15 @@ export const createCard = async (req, res) => {
     newCard.qrCode = qrCode;
     await newCard.save();
     
-    // Mark the inquiry as cardGenerated
+    // Mark the inquiry as cardGenerated and link it to the card
     try {
       const Inquiry = (await import('../models/Inquiry.js')).default;
-      await Inquiry.findByIdAndUpdate(clientId, { cardGenerated: true });
-      console.log('Inquiry marked as cardGenerated:', clientId);
+      const updatedInquiry = await Inquiry.findByIdAndUpdate(clientId, { 
+        cardGenerated: true,
+        cardId: newCard._id
+      }, { new: true });
+      console.log('Inquiry marked as cardGenerated and linked to card:', clientId, newCard._id);
+      console.log('Updated inquiry:', updatedInquiry);
     } catch (updateErr) {
       console.warn('Failed to update inquiry status:', updateErr);
       // Don't fail the card creation if inquiry update fails
@@ -198,18 +202,59 @@ export const updateCard = async (req, res) => {
   try {
     console.log('Updating card with ID:', req.params.id);
     console.log('Update data:', req.body);
-    console.log('SubmissionId in update:', req.body.submissionId);
+    
+    const { data, hiddenFields, customizations, ...otherFields } = req.body;
+    
+    // Get the existing card to access template information
+    const existingCard = await Card.findById(req.params.id);
+    if (!existingCard) {
+      return res.status(404).json({ error: "Card not found" });
+    }
+    
+    // If data is being updated, process it through validation
+    let processedData = data;
+    if (data) {
+      const Category = (await import('../models/Category.js')).default;
+      const category = await Category.findByCategoryId(existingCard.categoryId);
+      
+      if (category) {
+        const template = category.getTemplate(existingCard.templateId);
+        if (template) {
+          const validation = dataValidator.processCardData(data, template, hiddenFields);
+          if (validation.isValid) {
+            processedData = validation.data;
+          } else {
+            return res.status(400).json({ 
+              error: "Invalid card data", 
+              details: validation.errors 
+            });
+          }
+        }
+      }
+    }
+    
+    // Prepare update object
+    const updateData = {
+      ...otherFields,
+      ...(data && { data: processedData }),
+      ...(hiddenFields && { hiddenFields }),
+      ...(customizations && { customizations })
+    };
+    
+    console.log('Processed update data:', updateData);
     
     const updated = await Card.findByIdAndUpdate(
       req.params.id, 
-      req.body, 
+      updateData, 
       { new: true }
     );
     
-    if (!updated) return res.status(404).json({ error: "Card not found" });
-    
-    console.log('Card updated successfully. New submissionId:', updated.submissionId);
-    res.json(updated);
+    console.log('Card updated successfully');
+    res.json({
+      success: true,
+      message: 'Card updated successfully',
+      card: updated
+    });
   } catch (err) {
     console.error('Update card error:', err);
     res.status(400).json({ error: err.message });
