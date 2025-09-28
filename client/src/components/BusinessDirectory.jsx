@@ -41,7 +41,10 @@ const BusinessDirectory = () => {
     { value: 'doctor', label: 'Doctor' },
     { value: 'lawyer', label: 'Lawyer' },
     { value: 'artist', label: 'Artist' },
-    { value: 'makeup-artist', label: 'Makeup Artist' }
+    { value: 'makeup-artist', label: 'Makeup Artist' },
+    { value: 'interior-designer', label: 'Interior Designer' },
+    { value: 'travel-agent', label: 'Travel Agent' },
+    { value: 'ecommerce', label: 'E-commerce' }
   ];
 
   // Mapping between business type display names and category IDs
@@ -51,7 +54,13 @@ const BusinessDirectory = () => {
     'Lawyer': 'lawyer',
     'Artist': 'artist',
     'Makeup Artist': 'makeup-artist',
-    'makeup-artist': 'makeup-artist' // Handle both formats
+    'makeup-artist': 'makeup-artist', // Handle both formats
+    'Interior Designer': 'interior-designer',
+    'interior-designer': 'interior-designer', // Handle both formats
+    'Travel Agent': 'travel-agent',
+    'travel-agent': 'travel-agent', // Handle both formats
+    'E-commerce': 'ecommerce',
+    'ecommerce': 'ecommerce' // Handle both formats
   };
 
   useEffect(() => {
@@ -182,7 +191,10 @@ const BusinessDirectory = () => {
           'doctor': 'doctor',
           'lawyer': 'lawyer',
           'artist': 'artist',
-          'makeup-artist': 'makeup-artist'
+          'makeup-artist': 'makeup-artist',
+          'interior-designer': 'interior-designer',
+          'travel-agent': 'travel-agent',
+          'ecommerce': 'ecommerce'
         };
         categoryId = directMapping[inquiry.businessType];
       }
@@ -539,7 +551,10 @@ const BusinessDirectory = () => {
                 'doctor': 'doctor',
                 'lawyer': 'lawyer',
                 'artist': 'artist',
-                'makeup-artist': 'makeup-artist'
+                'makeup-artist': 'makeup-artist',
+                'interior-designer': 'interior-designer',
+                'travel-agent': 'travel-agent',
+                'ecommerce': 'ecommerce'
               };
               categoryId = directMapping[previewInquiry.businessType];
             }
@@ -553,7 +568,10 @@ const BusinessDirectory = () => {
                 'doctor': 'doctor',
                 'lawyer': 'lawyer',
                 'artist': 'artist',
-                'makeup-artist': 'makeup-artist'
+                'makeup-artist': 'makeup-artist',
+                'interior-designer': 'interior-designer',
+                'travel-agent': 'travel-agent',
+                'ecommerce': 'ecommerce'
               };
               categoryId = directMapping[previewInquiry.businessType];
             }

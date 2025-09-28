@@ -53,22 +53,22 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
   };
 
   return (
-    <div className="bg-[#1F1B24] border-2 border-pink-200 rounded-xl p-6 shadow-lg max-w-sm mx-auto">
+    <div className="bg-[#1F1B24] border-2 border-pink-200 rounded-xl p-6 shadow-lg w-[24rem] mx-auto">
       {/* Hero Section */}
-      <div className="text-center mb-6 flex items-center">
+      <div className="text-center mb-4 flex items-center gap-4">
         <div>
         {!isFieldHidden('profileImage') && cardData.profileImage && (
-          <div className="w-20 h-20 mx-auto mb-4 rounded-full overflow-hidden border-2 border-pink-300">
+          <div className="w-20 h-20 mx-auto rounded-full overflow-hidden border-2 border-pink-300">
             <img src={cardData.profileImage} alt="Profile" className="w-full h-full object-cover" />
           </div>
         )}
         </div>
         <div>
-          <h3 className="text-xl font-bold text-gray-100 mb-1">
+          <h3 className="text-2xl font-bold text-white mb-1">
             {getFieldValue('companyName', 'Company Name')}
           </h3>
           {!isFieldHidden('tagline') && (
-            <p className={`text-sm ${isFieldEmpty('tagline') ? 'text-gray-400 italic' : 'text-gray-600'}`}>
+            <p className={`text-sm ${isFieldEmpty('tagline') ? 'text-gray-400 italic' : 'text-white'}`}>
               {getFieldValue('tagline', 'Tagline')}
             </p>
           )}
@@ -77,12 +77,12 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
 
       {/* About Us Section */}
       {!isFieldHidden('aboutUs') && (
-        <div className="mb-6 pt-4 border-t border-pink-200">
-          <h4 className="text-sm font-semibold text-pink-200 mb-2 flex items-center">
-            <Camera className="h-4 w-4 mr-1" />
-            About Us
+        <div className="mb-4">
+          <h4 className="text-xl font-bold text-white mb-2 flex items-center">
+            <img height={16} width={16} src="/about-icon.svg" alt="About Us" className="mr-1 h-6 w-6" />
+            About US
           </h4>
-          <p className={`text-sm ${isFieldEmpty('aboutUs') ? 'text-gray-400 italic' : 'text-gray-600'}`}>
+          <p className={`text-sm ${isFieldEmpty('aboutUs') ? 'text-gray-400 italic' : 'text-white'}`}>
             {getFieldValue('aboutUs', 'Not provided')}
           </p>
         </div>
@@ -90,15 +90,15 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
 
       {/* Certifications */}
       {!isFieldHidden('certifications') && (
-        <div className="mb-6 pt-4 border-t border-pink-200">
-          <div className="flex items-center mb-2">
-            <h4 className="text-sm font-semibold text-pink-200 flex items-center border-r-2 border-pink-200 pr-2">
-              <Award className="h-4 w-4 mr-1" />
+        <div className="mb-6">
+          <div className="flex items-center mb-4">
+            <h4 className="text-xl font-bold text-white flex items-center border-r-2 border-pink-200 pr-2">
+              <img height={16} width={16} src="/certified-icon.svg" alt="Certified" className="mr-1 h-6 w-6" />
               Certified
             </h4>
             {!isFieldHidden('certificationsText') && cardData.certificationsText && (
               <div className="ml-2">
-                <p className="text-sm text-gray-200 py-1 px-2">
+                <p className="text-sm text-white px-2">
                   {cardData.certificationsText}
                 </p>
               </div>
@@ -108,7 +108,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
           {Array.isArray(cardData.certifications) && cardData.certifications.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {cardData.certifications.map((cert, idx) => (
-                <div key={idx} className="text-sm text-gray-600 bg-white rounded-full py-1 px-2 border border-pink-200">
+                <div key={idx} className="text-sm text-gray-800 bg-white rounded-full pb-[2px] px-2 border border-pink-200">
                   {cert}
                 </div>
               ))}
@@ -122,13 +122,17 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
       {/* Our Work Section */}
       {!isFieldHidden('workImages') && Array.isArray(cardData.workImages) && cardData.workImages.length > 0 && (
         <div className="mb-6 pt-4 border-t border-pink-200">
-          <h4 className="text-sm font-semibold text-pink-200 mb-3 flex items-center">
-            <ImageIcon className="h-4 w-4 mr-1" />
+          <div className='flex justify-between items-center mb-3'>
+          <h4 className="text-xl font-bold text-white flex items-center">
+          <img height={16} width={16} src="/our-work-icon.svg" alt="About Us" className="mr-1 h-6 w-6" />
             Our Work
           </h4>
-          <div className="grid grid-cols-3 gap-2">
+
+          <a href="#" className="text-xs text-white hover:text-pink-300 duration-300 hover:underline">View All</a>     {/* Client's Website link will be added*/}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
             {cardData.workImages.map((url, idx) => (
-              <div key={`${url}-${idx}`} className="w-full aspect-square overflow-hidden rounded-lg border border-pink-200 bg-white">
+              <div key={`${url}-${idx}`} className="w-full aspect-square overflow-hidden rounded-xl border border-pink-200 bg-white">
                 <img src={url} alt={`work-${idx}`} className="w-full h-full object-cover" />
               </div>
             ))}
@@ -139,33 +143,38 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
       {/* Services Section */}
       {!isFieldHidden('services') && (
         <div className="mb-6 pt-4 border-t border-pink-200">
-          <h4 className="text-sm font-semibold text-pink-200 mb-3 flex items-center">
-            <Star className="h-4 w-4 mr-1" />
-            Services
-          </h4>
+          <div className='flex justify-between items-center mb-3'>
+            <h4 className="text-xl font-bold text-white flex items-center">
+            <img height={16} width={16} src="/services-icon.svg" alt="Services" className="mr-1 h-6 w-6" />
+              Services
+            </h4>
+            <a href="#" className="text-xs text-white hover:text-pink-300 duration-300 hover:underline">View All</a>     {/* Client's Website link will be added*/}
+          </div>
           {Array.isArray(cardData.services) && cardData.services.length > 0 ? (
             <div className="space-y-2">
               {cardData.services.map((service, idx) => (
-                <div key={idx} className="rounded-lg p-3 border border-pink-200">
-                  {service.serviceImage && (
-                    <div className="w-full h-16 mb-2 rounded overflow-hidden">
-                      <img src={service.serviceImage} alt={service.serviceName} className="w-full h-full object-cover" />
-                    </div>
-                  )}
-                  <div className="space-y-1">
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm font-medium text-gray-100">{service.serviceName || 'Service Name'}</span>
-                      {service.price && (
-                        <span className="text-sm text-pink-100 font-semibold flex items-center">
-                          <DollarSign className="h-3 w-3 mr-1" />
-                          {service.price}
-                        </span>
+                <div key={idx} className="rounded-lg p-3 flex items-center gap-4 justify-between hover:bg-[#0093FF] duration-300">
+                  <div className='flex items-center gap-4'>
+                    {service.serviceImage && (
+                      <div className="w-12 h-12 rounded-full overflow-hidden">
+                        <img src={service.serviceImage} alt={service.serviceName} className="w-full h-full object-cover" />
+                      </div>
+                    )}
+                    <div className="space-y-1">
+                      <div className="flex justify-between items-center gap-12">
+                        <span className="text-base font-medium text-white">{service.serviceName || 'Service Name'}</span>
+                      </div>
+                      {service.serviceDescription && (
+                        <p className="text-xs text-gray-300">{service.serviceDescription}</p>
                       )}
                     </div>
-                    {service.serviceDescription && (
-                      <p className="text-xs text-gray-400">{service.serviceDescription}</p>
-                    )}
                   </div>
+                  {service.price && (
+                        <span className="text-lg text-pink-100 font-semibold flex items-center">
+                          <img height={16} width={16} src="/ruppee.svg" alt="Price" className="h-4 w-4" />
+                          {service.price}
+                        </span>
+                  )}
                 </div>
               ))}
             </div>
@@ -175,69 +184,37 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
         </div>
       )}
 
-      {/* Testimonials Section */}
-      {!isFieldHidden('testimonials') && (
-        <div className="mb-6 pt-4 border-t border-pink-200">
-          <h4 className="text-sm font-semibold text-pink-200 mb-3 flex items-center">
-            <Quote className="h-4 w-4 mr-1" />
-            Testimonials
-          </h4>
-          {Array.isArray(cardData.testimonials) && cardData.testimonials.length > 0 ? (
-            <div className="space-y-3">
-              {cardData.testimonials.map((testimonial, idx) => (
-                <div key={idx} className="bg-white rounded-lg p-3 border border-pink-200">
-                  <div className="flex items-center space-x-2 mb-2">
-                    {testimonial.image && (
-                      <div className="w-8 h-8 rounded-full overflow-hidden">
-                        <img src={testimonial.image} alt={testimonial.name} className="w-full h-full object-cover" />
-                      </div>
-                    )}
-                    <div>
-                      <p className="text-sm font-medium text-gray-100">{testimonial.name || 'Customer'}</p>
-                      {testimonial.rating && (
-                        <div className="flex items-center">
-                          {[...Array(5)].map((_, i) => (
-                            <Star
-                              key={i}
-                              className={`h-3 w-3 ${i < testimonial.rating ? 'text-yellow-400 fill-current' : 'text-gray-300'}`}
-                            />
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <p className="text-sm text-gray-600 italic">"{testimonial.reviewText || 'Great service!'}"</p>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-gray-400 italic">No testimonials added yet</p>
-          )}
-        </div>
-      )}
-
       {/* Follow Us Section */}
       {!isFieldHidden('socialLinks') && (
         <div className="mb-6 pt-4 border-t border-pink-200">
-          <h4 className="text-sm font-semibold text-pink-200 mb-3 flex items-center">
-            <Users className="h-4 w-4 mr-1" />
+          <h4 className="text-xl font-bold text-white mb-4 flex items-center">
+          <img height={16} width={16} src="/follow-us-icon.svg" alt="Follow Us" className="mr-1 h-6 w-6" />
             Follow Us
           </h4>
           {cardData.socialLinks && (cardData.socialLinks.instagram || cardData.socialLinks.linkedin || cardData.socialLinks.facebook) ? (
-            <div className="flex justify-center space-x-3">
+            <div className="grid grid-cols-2 justify-center gap-3">
               {cardData.socialLinks.instagram && (
-                <a href={cardData.socialLinks.instagram} target="_blank" rel="noopener noreferrer" className="text-pink-100 hover:text-pink-800">
+                <a href={cardData.socialLinks.instagram} target="_blank" rel="noopener noreferrer" className="text-white font-bold bg-pink-600 rounded-full px-4 py-1">
+                  <span className="flex items-center justify-center gap-2">
                   <Instagram className="h-5 w-5" />
+                  Instagram
+                  </span>
                 </a>
               )}
               {cardData.socialLinks.linkedin && (
-                <a href={cardData.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="text-blue-700 hover:text-blue-900">
+                <a href={cardData.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="text-white font-bold bg-blue-700 rounded-full px-4 py-1">
+                  <span className="flex items-center justify-center gap-2">
                   <Linkedin className="h-5 w-5" />
+                  Linkedin
+                  </span>
                 </a>
               )}
               {cardData.socialLinks.facebook && (
-                <a href={cardData.socialLinks.facebook} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800">
+                <a href={cardData.socialLinks.facebook} target="_blank" rel="noopener noreferrer" className="text-white font-bold bg-blue-600 rounded-full px-4 py-1">
+                  <span className="flex items-center justify-center gap-2">
                   <Facebook className="h-5 w-5" />
+                  Facebook
+                  </span>
                 </a>
               )}
             </div>
@@ -250,14 +227,14 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
       {/* Our Clients Section */}
       {!isFieldHidden('clientLogos') && (
         <div className="mb-6 pt-4 border-t border-pink-200">
-          <h4 className="text-sm font-semibold text-pink-200 mb-3 flex items-center">
-            <Users className="h-4 w-4 mr-1" />
+          <h4 className="text-xl font-bold text-white mb-3 flex items-center">
+          {/* <img height={16} width={16} src="/our-clients-icon.svg" alt="Our Clients" className="mr-1 h-6 w-6" /> */}
             Our Clients
           </h4>
           {Array.isArray(cardData.clientLogos) && cardData.clientLogos.length > 0 ? (
-            <div className="grid grid-cols-4 gap-2 items-center">
+            <div className="flex gap-2 items-center overflow-x-auto scrollbar-hide">
               {cardData.clientLogos.map((url, idx) => (
-                <div key={`${url}-${idx}`} className="h-12 flex items-center justify-center bg-white rounded border border-pink-200 p-2">
+                <div key={`${url}-${idx}`} className="h-16 min-w-[90px] flex items-center justify-center bg-white rounded border border-pink-200">
                   <img src={url} alt={`client-${idx}`} className="max-h-full max-w-full object-contain" />
                 </div>
               ))}
@@ -267,42 +244,52 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
           )}
         </div>
       )}
-
+      
       {/* Contact Us Section */}
       <div className="mb-6 pt-4 border-t border-pink-200">
-        <h4 className="text-sm font-semibold text-pink-200 mb-3 flex items-center">
-          <Phone className="h-4 w-4 mr-1" />
+        <h4 className="text-xl font-bold text-white mb-3 flex items-center">
+          <img height={16} width={16} src="/contact-icon.svg" alt="Contact Us" className="mr-1 h-6 w-6" />
           Contact Us
         </h4>
-        <div className="space-y-2">
+        <div className="grid grid-cols-2 gap-2 mb-4 border-b border-pink-200 pb-4">
           {!isFieldHidden('email') && (
-            <div className="flex items-center space-x-2 text-sm">
+            <div className="flex items-center space-x-2 text-base border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
               <Mail className="h-4 w-4 text-pink-100" />
-              <span className={`${isFieldEmpty('email') ? 'text-gray-400 italic' : 'text-gray-700'}`}>
-                {getFieldValue('email', 'Not provided')}
+              <span className={`${isFieldEmpty('email') ? 'text-gray-400 italic' : 'text-white'}`}>
+                <a href={`mailto:${getFieldValue('email', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">{getFieldValue('email', 'Not provided')}</a>
               </span>
             </div>
           )}
           
           {!isFieldHidden('phoneNumber') && (
-            <div className="flex items-center space-x-2 text-sm">
+            <div className="flex items-center space-x-2 text-base  border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
               <Phone className="h-4 w-4 text-pink-100" />
-              <span className={`${isFieldEmpty('phoneNumber') ? 'text-gray-400 italic' : 'text-gray-700'}`}>
-                {getFieldValue('phoneNumber', 'Not provided')}
+              <span className={`${isFieldEmpty('phoneNumber') ? 'text-gray-400 italic' : 'text-white'}`}>
+                <a href={`tel:${getFieldValue('phoneNumber', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">{getFieldValue('phoneNumber', 'Not provided')}</a>
               </span>
             </div>
           )}
 
+          {/* {!isFieldHidden('website') && ( */}
+            <div className="flex items-center space-x-2 text-base  border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
+              <Globe className="h-4 w-4 text-pink-100" />
+              <span className={`${isFieldEmpty('phoneNumber') ? 'text-gray-400 italic' : 'text-white'}`}>
+                {/* <a href={`${getFieldValue('website', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">{getFieldValue('website', 'Not provided')}</a> */}
+                <a href="#" className="hover:text-gray-300 duration-300 hover:underline">Website</a>
+              </span>
+            </div>
+          {/* )} */}
+
           {!isFieldHidden('address') && (
-            <div className="flex items-center space-x-2 text-sm">
+            <div className="flex items-center space-x-2 text-base  border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
               <MapPin className="h-4 w-4 text-pink-100" />
-              <span className={`${isFieldEmpty('address') ? 'text-gray-400 italic' : 'text-gray-700'}`}>
+              <span className={`${isFieldEmpty('address') ? 'text-gray-400 italic' : 'text-white'}`}>
                 {getFieldValue('address', 'Not provided')}
               </span>
             </div>
           )}
 
-          {!isFieldHidden('mapEmbedLink') && cardData.mapEmbedLink && (
+          {/* {!isFieldHidden('mapEmbedLink') && cardData.mapEmbedLink && (
             <div className="mt-2">
               <ContactButton
                 icon={Map}
@@ -311,28 +298,50 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
                 isExternal={true}
               />
             </div>
-          )}
+          )} */}
         </div>
+
+        {/* Map Section */}
+        {!isFieldHidden('mapEmbedLink') && cardData.mapEmbedLink && (
+          <div className="mt-2 flex gap-4">
+            <img height={16} width={16} src="/map-img.png" alt="Map" className="w-[7.5rem]" />
+            <div className="">
+              <p className="text-white font-bold text-lg">Your Landmark</p>
+              <p className="text-white text-xs">{getFieldValue('address', 'Not provided')}</p>
+              <a href={cardData.mapEmbedLink} target="_blank" rel="noopener noreferrer" className="text-white text-sm font-medium bg-[#0157AD] rounded-full px-4 py-1 flex items-center gap-1 mt-3">
+                <img height={16} width={16} src="/map-pin.svg" alt="Location" className="h-4 w-4 mt-[1px]" />
+                Get Direction</a>
+            </div>
+          </div>
+        )}
       </div>
+
+
+
 
       {/* Founder Section */}
       {!isFieldHidden('founderName') && (
-        <div className="mb-6 pt-4 border-t border-pink-200">
-          <h4 className="text-sm font-semibold text-pink-200 mb-3 flex items-center">
+        <div className="mb-4 pt-4 border-t border-pink-200">
+          {/* <h4 className="text-base font-semibold text-white mb-3 flex items-center">
             <User className="h-4 w-4 mr-1" />
             Founder
-          </h4>
-          <div className="bg-white rounded-lg p-3 border border-pink-200">
-            {cardData.founderImage && (
-              <div className="w-16 h-16 mx-auto mb-2 rounded-full overflow-hidden">
-                <img src={cardData.founderImage} alt="Founder" className="w-full h-full object-cover" />
-              </div>
-            )}
-            <p className={`text-sm font-medium text-center ${isFieldEmpty('founderName') ? 'text-gray-400 italic' : 'text-gray-100'}`}>
-              {getFieldValue('founderName', 'Not provided')}
+          </h4> */}
+          <div className="bg-transparent rounded-lg">
+            <div className="flex items-center gap-2">
+              {cardData.founderImage && (
+                <div className="w-20 h-20 mb-2 rounded-full overflow-hidden">
+                  <img src={cardData.founderImage} alt="Founder" className="w-full h-full object-cover" />
+                </div>
+              )}
+              <p className={`text-lg font-medium text-center ${isFieldEmpty('founderName') ? 'text-gray-400 italic' : 'text-white'}`}>
+                {getFieldValue('founderName', 'Not provided')}
+              </p>
+            </div>
+            <p className="text-base font-medium text-white">
+              Founder Message
             </p>
             {!isFieldHidden('founderDescription') && (
-              <p className={`text-xs mt-1 text-center ${isFieldEmpty('founderDescription') ? 'text-gray-400 italic' : 'text-gray-600'}`}>
+              <p className={`text-sm mt-1 ${isFieldEmpty('founderDescription') ? 'text-gray-400 italic' : 'text-white'}`}>
                 {getFieldValue('founderDescription', 'Not provided')}
               </p>
             )}
@@ -342,23 +351,23 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
 
       {/* Team Section */}
       {!isFieldHidden('teamMembers') && (
-        <div className="mb-6 pt-4 border-t border-pink-200">
-          <h4 className="text-sm font-semibold text-pink-200 mb-3 flex items-center">
-            <Users className="h-4 w-4 mr-1" />
-            Team
+        <div className="mb-6">
+          <h4 className="text-lg font-semibold text-white mb-3 flex items-center">
+            {/* <Users className="h-4 w-4 mr-1" /> */}
+            Our Team
           </h4>
           {Array.isArray(cardData.teamMembers) && cardData.teamMembers.length > 0 ? (
-            <div className="space-y-2">
+            <div className="flex gap-2">
               {cardData.teamMembers.map((member, idx) => (
-                <div key={idx} className="bg-white rounded-lg p-2 border border-pink-200 flex items-center space-x-2">
+                <div key={idx} className="rounded-lg p-2 space-y-2 flex flex-col items-center">
                   {member.image && (
-                    <div className="w-8 h-8 rounded-full overflow-hidden">
+                    <div className="w-16 h-16 rounded-full overflow-hidden">
                       <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
                     </div>
                   )}
-                  <div>
-                    <p className="text-sm font-medium text-gray-100">{member.name || 'Team Member'}</p>
-                    <p className="text-xs text-gray-600">{member.post || 'Position'}</p>
+                  <div className='space-y-0.5'>
+                    <p className="text-sm font-medium text-white text-center">{member.name || 'Team Member'}</p>
+                    <p className="text-xs text-gray-300 text-center">{member.post || 'Position'}</p>
                   </div>
                 </div>
               ))}
@@ -369,19 +378,62 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
         </div>
       )}
 
+      {/* Testimonials Section */}
+      {!isFieldHidden('testimonials') && (
+        <div className="mb-6 pt-4 border-t border-pink-200">
+          <img height={16} width={16} src="/testimonials.png" alt="Testimonials" className="w-24 mx-auto" />
+          {Array.isArray(cardData.testimonials) && cardData.testimonials.length > 0 ? (
+            <div className="space-y-3 mt-2">
+              {cardData.testimonials.map((testimonial, idx) => (
+                <div key={idx} className="bg-transparent">
+                  <img src="/t-upper.svg" alt="Testimonial" className="w-full" />
+                  <div className="flex items-center space-x-2 mb-2">
+                    {testimonial.image && (
+                      <div className="w-12 h-12 rounded-full overflow-hidden">
+                        <img src={testimonial.image} alt={testimonial.name} className="w-full h-full object-cover" />
+                      </div>
+                    )}
+                    <div>
+                      <p className="text-lg font-medium text-white">{testimonial.name || 'Customer'}</p>
+                      {testimonial.rating && (
+                        <div className="flex items-center">
+                          {[...Array(5)].map((_, i) => (
+                            <Star
+                              key={i}
+                              className={`h-3 w-3 ${i < testimonial.rating ? 'text-yellow-400 fill-current' : 'text-gray-300'}`}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <p className="text-base text-white italic">"{testimonial.reviewText || 'Great service!'}"</p>
+                  <img src="/t-bottom.svg" alt="Testimonial" className="w-full" />
+
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-gray-400 italic">No testimonials added yet</p>
+          )}
+        </div>
+      )}
+
+
+
       {/* Call to Action Section */}
       {!isFieldHidden('ctaTitle') && (
-        <div className="mb-6 pt-4 border-t border-pink-200 text-center">
-          <h4 className="text-lg font-semibold text-pink-200 mb-1">
+        <div className="mb-6 pt-6 text-center">
+          <p className="text-lg font-medium text-white mb-1">
             {getFieldValue('ctaTitle', 'Ready to Transform?')}
-          </h4>
+          </p>
           {!isFieldHidden('ctaSubtitle') && (
-            <p className={`text-sm mb-3 ${isFieldEmpty('ctaSubtitle') ? 'text-gray-400 italic' : 'text-gray-600'}`}>
-              {getFieldValue('ctaSubtitle', 'Not provided')}
-            </p>
+          <p className={`text-2xl font-bold mb-3 ${isFieldEmpty('ctaSubtitle') ? 'text-gray-400 italic' : 'text-white'}`}>
+            {getFieldValue('ctaSubtitle', 'Not provided')}
+          </p>
           )}
           {Array.isArray(cardData.buttons) && cardData.buttons.length > 0 && (
-            <div className="space-y-2">
+            <div className="space-y-2 mt-4">
               {cardData.buttons.map((button, idx) => (
                 <ContactButton
                   key={idx}
@@ -397,7 +449,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
       )}
 
       {/* Contact Buttons */}
-      <div className="flex flex-col space-y-2">
+      {/* <div className="flex flex-col space-y-2">
         <ContactButton
           icon={Phone}
           label="Call"
@@ -408,9 +460,43 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
           label="Email"
           href={`mailto:${cardData.email}`}
         />
+      </div> */}
+
+
+      {/* Book Appointment Section */}
+      <div className='mt-4 rounded-xl overflow-hidden'>
+        <div className='space-y-2 bg-white py-4 px-6'>
+          <p className='text-[#1D40B0] text-lg font-medium italic'>Ready to Grow Your Business?</p>
+          <p className='text-sm text-black leading-[1.25]'>Get a free digital marketing consultation and discover how we can help accelerate your growth.</p>
+          <a href="#" className="text-white font-semibold bg-black text-center rounded-full px-4 py-1 inline-block w-full mb-2">Book Appointment</a>
+          <p className='text-xs text-black/80 text-center leading-[1.25] border-t border-black/40 pt-2'>Thank you for your interest! We'll contact you within 24 hours to discuss your digital marketing goals.</p>
+        </div>
+        <div className='px-6 py-4' style={{background: 'linear-gradient(to bottom, #1F42B1, #397EF1)'}}>
+        <a href={`tel:${cardData.phoneNumber || cardData.phone}`} className='text-blue-600 font-semibold bg-white text-center rounded-lg px-4 py-2 inline-block w-full mb-2'>
+          Start Your Growth Journey
+        </a>
+        <a href={`mailto:${cardData.email}`} className='text-white font-semibold bg-[#ffffff38] border-2 border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
+          Free Strategy Call
+        </a>
+        <a href="#" className='text-white font-semibold bg-[#ffffff38] border border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
+          Save Contact
+        </a>
+        </div>
       </div>
     </div>
   );
 };
 
 export default MakeupArtistCard;
+
+
+
+// hidden pr feilds hide horhi hai woh dekhna hai
+// custom card ka toggle htgya woh lagana hai
+// text and bg sbmein change krne desakte hai kya
+// interior designer ka card save hua pr preview pr error toast aagya
+
+
+// isko calender chaiye jisme dateiwse submission or card creation dekhe along with the name or the person last edited it
+// calender super admin ko dekha sakte hai or admins create krne desakte hai or unko cards assign krne desakte hai bssss
+// inquiry mein assignedTo add krdenge jisme admin ka reference store krdenge or yeh assign super admin krega and hrr admin ko apni apni inquiry dekhegi bssss
