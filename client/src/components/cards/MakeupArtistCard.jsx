@@ -128,7 +128,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
             Our Work
           </h4>
 
-          <a href="#" className="text-xs text-white hover:text-pink-300 duration-300 hover:underline">View All</a>     {/* Client's Website link will be added*/}
+          <a href={getFieldValue('website', 'Not provided')} className="text-xs text-white hover:text-pink-300 duration-300 hover:underline">View All</a>     {/* Client's Website link will be added*/}
           </div>
           <div className="grid grid-cols-2 gap-2">
             {cardData.workImages.map((url, idx) => (
@@ -148,7 +148,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
             <img height={16} width={16} src="/services-icon.svg" alt="Services" className="mr-1 h-6 w-6" />
               Services
             </h4>
-            <a href="#" className="text-xs text-white hover:text-pink-300 duration-300 hover:underline">View All</a>     {/* Client's Website link will be added*/}
+            <a href={getFieldValue('website', 'Not provided')} className="text-xs text-white hover:text-pink-300 duration-300 hover:underline">View All</a>     {/* Client's Website link will be added*/}
           </div>
           {Array.isArray(cardData.services) && cardData.services.length > 0 ? (
             <div className="space-y-2">
@@ -270,15 +270,14 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
             </div>
           )}
 
-          {/* {!isFieldHidden('website') && ( */}
+          {!isFieldHidden('website') && (
             <div className="flex items-center space-x-2 text-base  border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
               <Globe className="h-4 w-4 text-pink-100" />
-              <span className={`${isFieldEmpty('phoneNumber') ? 'text-gray-400 italic' : 'text-white'}`}>
-                {/* <a href={`${getFieldValue('website', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">{getFieldValue('website', 'Not provided')}</a> */}
-                <a href="#" className="hover:text-gray-300 duration-300 hover:underline">Website</a>
+              <span className={`${isFieldEmpty('website') ? 'text-gray-400 italic' : 'text-white'}`}>
+                <a href={`${getFieldValue('website', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">{getFieldValue('website', 'Not provided')}</a>
               </span>
             </div>
-          {/* )} */}
+          )}
 
           {!isFieldHidden('address') && (
             <div className="flex items-center space-x-2 text-base  border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
@@ -428,7 +427,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
             {getFieldValue('ctaTitle', 'Ready to Transform?')}
           </p>
           {!isFieldHidden('ctaSubtitle') && (
-          <p className={`text-2xl font-bold mb-3 ${isFieldEmpty('ctaSubtitle') ? 'text-gray-400 italic' : 'text-white'}`}>
+          <p className={`text-5xl font-bold mb-3 ${isFieldEmpty('ctaSubtitle') ? 'text-gray-400 italic' : 'text-white'}`}>
             {getFieldValue('ctaSubtitle', 'Not provided')}
           </p>
           )}
@@ -488,15 +487,3 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
 };
 
 export default MakeupArtistCard;
-
-
-
-// hidden pr feilds hide horhi hai woh dekhna hai
-// custom card ka toggle htgya woh lagana hai
-// text and bg sbmein change krne desakte hai kya
-// interior designer ka card save hua pr preview pr error toast aagya
-
-
-// isko calender chaiye jisme dateiwse submission or card creation dekhe along with the name or the person last edited it
-// calender super admin ko dekha sakte hai or admins create krne desakte hai or unko cards assign krne desakte hai bssss
-// inquiry mein assignedTo add krdenge jisme admin ka reference store krdenge or yeh assign super admin krega and hrr admin ko apni apni inquiry dekhegi bssss

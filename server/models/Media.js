@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 
 const MediaSchema = new mongoose.Schema({
-  type: { type: String, enum: ['icon', 'image'], required: true },
+  type: { type: String, enum: ['icon', 'image', 'background'], required: true },
   name: { type: String, required: true, trim: true },
   publicId: { type: String, required: true, unique: true },
   url: { type: String, required: true },

@@ -305,6 +305,15 @@ const EcommerceCard = ({ cardData, hiddenFields = [] }) => {
             </div>
           )}
 
+          {!isFieldHidden('website') && (
+            <div className="flex items-center space-x-2 text-sm">
+              <Globe className="h-4 w-4 text-purple-600" />
+              <span className={`${isFieldEmpty('website') ? 'text-gray-400 italic' : 'text-gray-700'}`}>
+                <a href={`${getFieldValue('website', 'Not provided')}`} className="hover:text-purple-600 duration-300 hover:underline">{getFieldValue('website', 'Not provided')}</a>
+              </span>
+            </div>
+          )}
+
           {!isFieldHidden('address') && (
             <div className="flex items-center space-x-2 text-sm">
               <MapPin className="h-4 w-4 text-purple-600" />

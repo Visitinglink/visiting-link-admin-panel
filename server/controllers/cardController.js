@@ -233,19 +233,53 @@ export const updateCard = async (req, res) => {
       }
     }
     
-    // Prepare update object
-    const updateData = {
+    // Build $set and optional $unset to allow clearing custom data when toggled off
+    const setData = {
       ...otherFields,
       ...(data && { data: processedData }),
       ...(hiddenFields && { hiddenFields }),
-      ...(customizations && { customizations })
     };
-    
-    console.log('Processed update data:', updateData);
-    
+
+    // If customizations field is provided, set it (even if empty object)
+    if (typeof customizations !== 'undefined') {
+      setData.customizations = customizations;
+    }
+
+    // If we are setting data and customizations is an empty object, strip customCardData here
+    if (
+      data &&
+      processedData &&
+      typeof customizations !== 'undefined' &&
+      customizations &&
+      typeof customizations === 'object' &&
+      Object.keys(customizations).length === 0
+    ) {
+      try {
+        if (processedData && processedData.customCardData !== undefined) {
+          delete processedData.customCardData;
+          setData.data = processedData;
+        }
+      } catch {}
+    }
+
+    const updateQuery = { $set: setData };
+
+    // Only use $unset if we are NOT setting the whole data object in this request
+    if (
+      !data &&
+      typeof customizations !== 'undefined' &&
+      customizations &&
+      typeof customizations === 'object' &&
+      Object.keys(customizations).length === 0
+    ) {
+      updateQuery.$unset = { 'data.customCardData': '' };
+    }
+
+    console.log('Processed update query:', JSON.stringify(updateQuery));
+
     const updated = await Card.findByIdAndUpdate(
-      req.params.id, 
-      updateData, 
+      req.params.id,
+      updateQuery,
       { new: true }
     );
     

@@ -56,6 +56,7 @@ export const cardSchemas = {
       // Contact Info
       email: { type: 'email', label: 'Email', required: false },
       phoneNumber: { type: 'tel', label: 'Phone Number', required: false },
+      website: { type: 'url', label: 'Website', required: false },
       address: { type: 'textarea', label: 'Address', required: false },
       mapEmbedLink: { type: 'url', label: 'Map Embed Link', required: false },
       
@@ -115,15 +116,6 @@ export const cardSchemas = {
         },
         required: false 
       },
-      designServices: {
-        type: 'array',
-        label: 'Design Services',
-        itemSchema: {
-          serviceName: { type: 'text', label: 'Service Name', required: true },
-          price: { type: 'text', label: 'Price', required: false }
-        },
-        required: false
-      },
       
       // Testimonials
       testimonials: {
@@ -154,6 +146,7 @@ export const cardSchemas = {
       // Contact Info
       email: { type: 'email', label: 'Email', required: false },
       phoneNumber: { type: 'tel', label: 'Phone Number', required: false },
+      website: { type: 'url', label: 'Website', required: false },
       address: { type: 'textarea', label: 'Address', required: false },
       mapEmbedLink: { type: 'url', label: 'Map Embed Link', required: false },
       
@@ -254,6 +247,7 @@ export const cardSchemas = {
       // Contact Info
       email: { type: 'email', label: 'Email', required: false },
       phoneNumber: { type: 'tel', label: 'Phone Number', required: false },
+      website: { type: 'url', label: 'Website', required: false },
       address: { type: 'textarea', label: 'Address', required: false },
       mapEmbedLink: { type: 'url', label: 'Map Embed Link', required: false },
       
@@ -366,6 +360,7 @@ export const cardSchemas = {
       // Contact Info
       email: { type: 'email', label: 'Email', required: false },
       phoneNumber: { type: 'tel', label: 'Phone Number', required: false },
+      website: { type: 'url', label: 'Website', required: false },
       address: { type: 'textarea', label: 'Address', required: false },
       mapEmbedLink: { type: 'url', label: 'Map Embed Link', required: false },
       

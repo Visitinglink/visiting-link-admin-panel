@@ -42,35 +42,40 @@ export const uploadMedia = async (req, res) => {
       }
     }
 
-    const uploaded = await cloudinary.uploader.upload_stream(
-      { folder, public_id: publicId, resource_type: 'image' },
-      async (error, result) => {
-        if (error) {
-          return res.status(500).json({ error: 'Cloudinary upload failed', details: error.message });
+    // Use upload_stream with proper promise handling
+    const result = await new Promise((resolve, reject) => {
+      const uploadStream = cloudinary.uploader.upload_stream(
+        { folder, public_id: publicId, resource_type: 'image' },
+        (error, result) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve(result);
+          }
         }
-        try {
-          const media = await Media.create({
-            type,
-            name: baseName,
-            publicId: result.public_id,
-            url: result.secure_url,
-            folder,
-            bytes: result.bytes,
-            width: result.width,
-            height: result.height,
-            format: result.format,
-            hash
-          });
-          return res.json({ success: true, media });
-        } catch (dbErr) {
-          return res.status(500).json({ error: 'Failed to save media', details: dbErr.message });
-        }
-      }
-    );
+      );
+      
+      // Write the file buffer into the upload stream
+      uploadStream.end(req.file.buffer);
+    });
 
-    // Write the file buffer into the upload stream
-    uploaded.end(req.file.buffer);
+    // Save to database
+    const media = await Media.create({
+      type,
+      name: baseName,
+      publicId: result.public_id,
+      url: result.secure_url,
+      folder,
+      bytes: result.bytes,
+      width: result.width,
+      height: result.height,
+      format: result.format,
+      hash
+    });
+
+    return res.json({ success: true, media });
   } catch (err) {
+    console.error('Upload error:', err);
     return res.status(500).json({ error: 'Upload error', details: err.message });
   }
 };

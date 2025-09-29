@@ -264,6 +264,7 @@ const categoriesData = [
           { "name": "testimonials", "type": "text", "label": "Testimonials", "multiple": true, "itemSchema": { "name": "", "reviewText": "", "rating": "", "image": "" } },
           { "name": "email", "type": "email", "label": "Email" },
           { "name": "phoneNumber", "type": "tel", "label": "Phone Number" },
+          { "name": "website", "type": "url", "label": "Website" },
           { "name": "address", "type": "textarea", "label": "Address" },
           { "name": "mapEmbedLink", "type": "url", "label": "Map Embed Link" },
           { "name": "founderImage", "type": "image", "label": "Founder Image" },
@@ -347,12 +348,12 @@ const categoriesData = [
           { "name": "certificationsText", "type": "text", "label": "Certification Description" },
           { "name": "workImages", "type": "image", "label": "Work Images", "multiple": true },
           { "name": "services", "type": "text", "label": "Services", "multiple": true, "itemSchema": { "serviceName": "", "serviceDescription": "", "serviceImage": "", "price": "" } },
-          { "name": "designServices", "type": "text", "label": "Design Services", "multiple": true, "itemSchema": { "serviceName": "", "price": "" } },
           { "name": "testimonials", "type": "text", "label": "Testimonials", "multiple": true, "itemSchema": { "name": "", "reviewText": "", "rating": "", "image": "" } },
           { "name": "socialLinks", "type": "text", "label": "Social Links", "itemSchema": { "instagram": "", "linkedin": "", "facebook": "" } },
           { "name": "clientLogos", "type": "image", "label": "Client Logos", "multiple": true },
           { "name": "email", "type": "email", "label": "Email" },
           { "name": "phoneNumber", "type": "tel", "label": "Phone Number" },
+          { "name": "website", "type": "url", "label": "Website" },
           { "name": "address", "type": "textarea", "label": "Address" },
           { "name": "mapEmbedLink", "type": "url", "label": "Map Embed Link" },
           { "name": "founderImage", "type": "image", "label": "Founder Image" },
@@ -366,7 +367,7 @@ const categoriesData = [
         "layout": {
           "card": "custom-interior-designer-layout",
           "profile": "top-centered",
-          "sections": "about, work, services, design-services, testimonials, clients, contact, founder, team, cta",
+          "sections": "about, work, services, testimonials, clients, contact, founder, team, cta",
           "spacing": "comfortable"
         },
         "theme": {
@@ -386,10 +387,6 @@ const categoriesData = [
           "companyName": "Design Studio Pro",
           "aboutUs": "Creating beautiful and functional spaces that reflect your personality and lifestyle.",
           "certifications": ["Certified Interior Designer", "LEED Accredited Professional"],
-          "designServices": [
-            { "serviceName": "Residential Design", "price": "₹50,000+" },
-            { "serviceName": "Commercial Design", "price": "₹1,00,000+" }
-          ],
           "testimonials": [
             {
               "name": "Sarah Johnson",
@@ -446,6 +443,7 @@ const categoriesData = [
           { "name": "clientLogos", "type": "image", "label": "Client Logos", "multiple": true },
           { "name": "email", "type": "email", "label": "Email" },
           { "name": "phoneNumber", "type": "tel", "label": "Phone Number" },
+          { "name": "website", "type": "url", "label": "Website" },
           { "name": "address", "type": "textarea", "label": "Address" },
           { "name": "mapEmbedLink", "type": "url", "label": "Map Embed Link" },
           { "name": "founderImage", "type": "image", "label": "Founder Image" },
@@ -546,6 +544,7 @@ const categoriesData = [
           { "name": "socialLinks", "type": "text", "label": "Social Links", "itemSchema": { "instagram": "", "linkedin": "", "facebook": "" } },
           { "name": "email", "type": "email", "label": "Email" },
           { "name": "phoneNumber", "type": "tel", "label": "Phone Number" },
+          { "name": "website", "type": "url", "label": "Website" },
           { "name": "address", "type": "textarea", "label": "Address" },
           { "name": "mapEmbedLink", "type": "url", "label": "Map Embed Link" },
           { "name": "founderImage", "type": "image", "label": "Founder Image" },
