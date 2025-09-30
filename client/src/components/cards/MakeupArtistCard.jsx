@@ -55,7 +55,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
   return (
     <div className="bg-[#1F1B24] border-2 border-pink-200 rounded-xl p-6 shadow-lg w-[24rem] mx-auto">
       {/* Hero Section */}
-      <div className="text-center mb-4 flex items-center gap-4">
+      <div className="mb-4 flex items-center gap-4">
         <div>
         {!isFieldHidden('profileImage') && cardData.profileImage && (
           <div className="w-20 h-20 mx-auto rounded-full overflow-hidden border-2 border-pink-300">
@@ -181,6 +181,32 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [] }) => {
           ) : (
             <p className="text-sm text-gray-400 italic">No services added yet</p>
           )}
+        </div>
+      )}
+
+      {/* Features */}
+      {!isFieldHidden('features') && Array.isArray(cardData.features) && cardData.features.length > 0 && (
+        <div className="mb-6 pt-4 border-t border-pink-200">
+          <div className='flex items-center justify-between mb-3'>
+            <h4 className="text-xl font-bold text-white flex items-center">Key Features</h4>
+          </div>
+          <div className="grid grid-cols-3 gap-4">
+            {cardData.features.map((feature, idx) => (
+              <div key={idx} className="flex flex-col items-center gap-2">
+                {feature.image && (
+                  <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
+                    <img src={feature.image} alt={feature.title} className="w-full h-full object-cover" />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-white text-center">{feature.title || 'Feature'}</p>
+                  {feature.description && (
+                    <p className="text-xs text-gray-300 whitespace-pre-wrap break-words text-center leading-[1.15] mt-1">{feature.description}</p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

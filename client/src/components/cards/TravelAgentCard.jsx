@@ -57,7 +57,7 @@ const TravelAgentCard = ({ cardData, hiddenFields = [] }) => {
   return (
     <div className="bg-[#1F1B24] border-2 border-pink-200 rounded-xl p-6 shadow-lg w-[24rem] mx-auto">
       {/* Hero Section */}
-      <div className="text-center mb-4 flex items-center gap-4">
+      <div className="mb-4 flex items-center gap-4">
         <div>
         {!isFieldHidden('profileImage') && cardData.profileImage && (
           <div className="w-20 h-20 mx-auto rounded-full overflow-hidden border-2 border-pink-300">
@@ -81,7 +81,7 @@ const TravelAgentCard = ({ cardData, hiddenFields = [] }) => {
       {!isFieldHidden('aboutUs') && (
         <div className="mb-4">
           <h4 className="text-xl font-bold text-white mb-2 flex items-center">
-            <img height={16} width={16} src="/interior-designer/about-us.svg" alt="About Us" className="mr-1 h-5 w-5" />
+            <img height={16} width={16} src="/travel-agent/about-us.svg" alt="About Us" className="mr-1 h-5 w-5" />
             About US
           </h4>
           <p className={`text-sm ${isFieldEmpty('aboutUs') ? 'text-gray-400 italic' : 'text-white'}`}>
@@ -91,16 +91,16 @@ const TravelAgentCard = ({ cardData, hiddenFields = [] }) => {
       )}
 
       {/* Certifications */}
-      {!isFieldHidden('certifications') && (
+      {!isFieldHidden('certifications') && cardData.certificationsText && (
         <div className="mb-6">
           <div className="flex items-center mb-4">
-            <h4 className="text-xl font-bold text-white flex items-center border-r-2 border-pink-200 pr-2">
-              <img height={16} width={16} src="/certified-icon.svg" alt="Certified" className="mr-1 h-6 w-6" />
+            <h4 className="text-xl font-bold text-white flex items-center pr-1">
+              <img height={16} width={16} src="/travel-agent/certified.svg" alt="Certified" className="mr-1 h-6 w-6" />
               Certified
             </h4>
             {!isFieldHidden('certificationsText') && cardData.certificationsText && (
               <div className="ml-2">
-                <p className="text-sm text-white px-2">
+                <p className="text-sm text-white py-1 px-2 border-l-2 border-gray-500">
                   {cardData.certificationsText}
                 </p>
               </div>
@@ -116,7 +116,40 @@ const TravelAgentCard = ({ cardData, hiddenFields = [] }) => {
               ))}
             </div>
           ) : (
-            <p className="text-sm text-gray-400 italic">No certifications added yet</p>
+            ""
+          )}
+        </div>
+      )}
+
+      {/* Features */}
+      {!isFieldHidden('features') && Array.isArray(cardData.features) && cardData.features.length > 0 && (
+        <div className="mb-6">
+          <div className='flex items-center justify-between'>
+            {/* <h4 className="text-xl font-bold text-black flex items-center justify-start gap-2">
+              <img height={16} width={16} src="/services-icon.svg" alt="Features" className="h-8 w-8" />
+              Features
+            </h4> */}
+          </div>
+          {Array.isArray(cardData.features) && cardData.features.length > 0 ? (
+            <div className="grid grid-cols-3 gap-4">
+              {cardData.features.map((feature, idx) => (
+                <div key={idx} className="flex flex-col items-center gap-2">
+                  {feature.image && (
+                    <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
+                      <img src={feature.image} alt={feature.title} className="w-full h-full object-cover" />
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-white text-center">{feature.title || 'Feature'}</p>
+                    {feature.description && (
+                      <p className="text-xs text-white whitespace-pre-wrap break-words text-center leading-[1.15] mt-1">{feature.description}</p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-gray-400 italic">No features added yet</p>
           )}
         </div>
       )}
@@ -124,31 +157,36 @@ const TravelAgentCard = ({ cardData, hiddenFields = [] }) => {
       {/* Popular Destinations */}
       {!isFieldHidden('destinations') && Array.isArray(cardData.destinations) && cardData.destinations.length > 0 && (
         <div className="mb-6 pt-4 border-t border-green-200">
-          <h4 className="text-sm font-semibold text-green-700 mb-3 flex items-center">
-            <LocationIcon className="h-4 w-4 mr-1" />
+          <div className="flex justify-between items-center mb-4">
+          <h4 className="text-xl font-semibold text-white flex items-center">
+            <img height={16} width={16} src="/travel-agent/popular-destinations.svg" alt="Popular Destinations" className="mr-1 h-5 w-6" />
             Popular Destinations
           </h4>
+          <a href={getFieldValue('website', 'Not provided')} className="text-xs text-white hover:text-pink-300 duration-300 hover:underline">View All</a>     {/* Client's Website link will be added*/}
+          </div>
           <div className="space-y-3">
             {cardData.destinations.map((destination, idx) => (
-              <div key={idx} className="bg-white rounded-lg p-3 border border-green-200">
+              <div key={idx} className="">
                 {destination.destinationImage && (
-                  <div className="w-full h-20 mb-2 rounded overflow-hidden">
+                  <div className="w-full h-38 mb-2 rounded-xl overflow-hidden">
                     <img src={destination.destinationImage} alt={destination.destinationName} className="w-full h-full object-cover" />
                   </div>
                 )}
                 <div className="flex justify-between items-start">
-                  <div>
-                    <p className="text-sm font-medium text-gray-900">{destination.destinationName}</p>
+                  <div className="w-full">
+                    <div className="flex justify-between items-start pb-1">
+                      <p className="text-lg font-medium text-white">{destination.destinationName}</p>
+                      {destination.price && (
+                      <span className="text-sm text-white font-semibold flex flex-col items-end">
+                        From Rs. {destination.price}
+                        <span className="text-[11px] text-[#FFDE00] leading-[1]">7 Days</span>
+                      </span>
+                      )}
+                    </div>
                     {destination.description && (
-                      <p className="text-xs text-gray-600 mt-1">{destination.description}</p>
+                      <p className="text-sm text-gray-100 mt-1">{destination.description}</p>
                     )}
                   </div>
-                  {destination.price && (
-                    <span className="text-sm text-green-600 font-semibold flex items-center">
-                      <DollarSign className="h-3 w-3 mr-1" />
-                      {destination.price}
-                    </span>
-                  )}
                 </div>
               </div>
             ))}
@@ -161,8 +199,8 @@ const TravelAgentCard = ({ cardData, hiddenFields = [] }) => {
         <div className="mb-6 pt-4 border-t border-pink-200">
           <div className='flex justify-between items-center mb-3'>
             <h4 className="text-xl font-bold text-white flex items-center">
-            <img height={16} width={16} src="/interior-designer/design-services.svg" alt="Services" className="mr-1 h-5 w-5" />
-              Services
+            {/* <img height={16} width={16} src="/interior-designer/design-services.svg" alt="Services" className="mr-1 h-5 w-5" /> */}
+             Our Services
             </h4>
             <a href={getFieldValue('website', 'Not provided')} className="text-xs text-white hover:text-pink-300 duration-300 hover:underline">View All</a>     {/* Client's Website link will be added*/}
           </div>
@@ -181,8 +219,7 @@ const TravelAgentCard = ({ cardData, hiddenFields = [] }) => {
                         <span className="text-base font-medium text-white">{service.serviceName || 'Service Name'}</span>
                         {service.price && (
                         <span className="text-base text-pink-100 font-semibold flex items-center">
-                          <img height={16} width={16} src="/ruppee.svg" alt="Price" className="h-4 w-4" />
-                          {service.price}
+                          Rs. {service.price}
                         </span>
                     )}
                       </div>
@@ -264,7 +301,7 @@ const TravelAgentCard = ({ cardData, hiddenFields = [] }) => {
       {/* Contact Us Section */}
       <div className="mb-6 pt-4 border-t border-pink-200">
         <h4 className="text-xl font-bold text-white mb-3 flex items-center">
-          <img height={16} width={16} src="/contact-icon.svg" alt="Contact Us" className="mr-1 h-6 w-6" />
+          <img height={16} width={16} src="/travel-agent/contact-us.svg" alt="Contact Us" className="mr-1 h-6 w-6" />
           Contact Us
         </h4>
         <div className="grid grid-cols-2 gap-2 mb-4 border-b border-pink-200 pb-4">
@@ -509,8 +546,8 @@ const TravelAgentCard = ({ cardData, hiddenFields = [] }) => {
           <p className='text-xs text-black/80 text-center leading-[1.25] border-t border-black/40 pt-2'>Thank you for your interest! We'll contact you within 24 hours to discuss your digital marketing goals.</p>
         </div>
         <div className='px-6 py-4' style={{background: 'linear-gradient(to bottom, #1F42B1, #397EF1)'}}>
-        <a href={`tel:${cardData.phoneNumber || cardData.phone}`} className='text-blue-600 font-semibold bg-white text-center rounded-lg px-4 py-2 inline-block w-full mb-2'>
-          Start Your Growth Journey
+        <a href={`${cardData.website}`} className='text-blue-600 font-semibold bg-white text-center rounded-lg px-4 py-2 inline-block w-full mb-2'>
+          Visit Website
         </a>
         <a href={`mailto:${cardData.email}`} className='text-white font-semibold bg-[#ffffff38] border-2 border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
           Free Strategy Call

@@ -257,6 +257,7 @@ const categoriesData = [
           { "name": "aboutUs", "type": "textarea", "label": "About Us" },
           { "name": "certifications", "type": "text", "label": "Certifications", "multiple": true },
           { "name": "certificationsText", "type": "text", "label": "Certification Description" },
+          { "name": "features", "type": "text", "label": "Features", "multiple": true, "itemSchema": { "title": "", "description": "", "image": "" } },
           { "name": "workImages", "type": "image", "label": "Work Images", "multiple": true },
           { "name": "services", "type": "text", "label": "Services", "multiple": true, "itemSchema": { "serviceName": "", "serviceDescription": "", "serviceImage": "", "price": "" } },
           { "name": "socialLinks", "type": "text", "label": "Social Links", "itemSchema": { "instagram": "", "linkedin": "", "facebook": "" } },
@@ -278,7 +279,7 @@ const categoriesData = [
         "layout": {
           "card": "custom-makeup-artist-layout",
           "profile": "top-centered",
-          "sections": "about, work, services, clients, contact, founder, team, testimonials, cta",
+          "sections": "about, features, work, services, clients, contact, founder, team, testimonials, cta",
           "spacing": "comfortable"
         },
         "theme": {
@@ -302,6 +303,10 @@ const categoriesData = [
           "companyName": "Glam by Aisha",
           "aboutUs": "We specialize in bridal, party, and editorial makeup with over 7 years of experience.",
           "certifications": ["Certified by XYZ Academy", "Professional Makeup Artist"],
+          "features": [
+            { "title": "24/7 Booking", "description": "Appointments anytime", "image": "" },
+            { "title": "On-site Service", "description": "We travel to you", "image": "" }
+          ],
           "services": [
             { "serviceName": "Bridal Makeup", "serviceImage": "", "price": "₹15,000" },
             { "serviceName": "Party Makeup", "serviceImage": "", "price": "₹5,000" }
@@ -346,6 +351,7 @@ const categoriesData = [
           { "name": "aboutUs", "type": "textarea", "label": "About Us" },
           { "name": "certifications", "type": "text", "label": "Certifications", "multiple": true },
           { "name": "certificationsText", "type": "text", "label": "Certification Description" },
+          { "name": "features", "type": "text", "label": "Features", "multiple": true, "itemSchema": { "title": "", "description": "", "image": "" } },
           { "name": "workImages", "type": "image", "label": "Work Images", "multiple": true },
           { "name": "services", "type": "text", "label": "Services", "multiple": true, "itemSchema": { "serviceName": "", "serviceDescription": "", "serviceImage": "", "price": "" } },
           { "name": "testimonials", "type": "text", "label": "Testimonials", "multiple": true, "itemSchema": { "name": "", "reviewText": "", "rating": "", "image": "" } },
@@ -367,7 +373,7 @@ const categoriesData = [
         "layout": {
           "card": "custom-interior-designer-layout",
           "profile": "top-centered",
-          "sections": "about, work, services, testimonials, clients, contact, founder, team, cta",
+          "sections": "about, features, work, services, testimonials, clients, contact, founder, team, cta",
           "spacing": "comfortable"
         },
         "theme": {
@@ -387,6 +393,10 @@ const categoriesData = [
           "companyName": "Design Studio Pro",
           "aboutUs": "Creating beautiful and functional spaces that reflect your personality and lifestyle.",
           "certifications": ["Certified Interior Designer", "LEED Accredited Professional"],
+          "features": [
+            { "title": "3D Visualizations", "description": "See before we build", "image": "" },
+            { "title": "Project Management", "description": "End-to-end delivery", "image": "" }
+          ],
           "testimonials": [
             {
               "name": "Sarah Johnson",
@@ -435,6 +445,7 @@ const categoriesData = [
           { "name": "aboutUs", "type": "textarea", "label": "About Us" },
           { "name": "certifications", "type": "text", "label": "Certifications", "multiple": true },
           { "name": "certificationsText", "type": "text", "label": "Certification Description" },
+          { "name": "features", "type": "text", "label": "Features", "multiple": true, "itemSchema": { "title": "", "description": "", "image": "" } },
           { "name": "destinations", "type": "text", "label": "Destinations", "multiple": true, "itemSchema": { "destinationImage": "", "destinationName": "", "price": "", "description": "" } },
           { "name": "services", "type": "text", "label": "Services", "multiple": true, "itemSchema": { "serviceName": "", "serviceDescription": "", "serviceImage": "", "price": "" } },
           { "name": "galleryImages", "type": "image", "label": "Gallery Images", "multiple": true },
@@ -457,7 +468,7 @@ const categoriesData = [
         "layout": {
           "card": "custom-travel-agent-layout",
           "profile": "top-centered",
-          "sections": "about, destinations, services, gallery, testimonials, clients, contact, founder, team, cta",
+          "sections": "about, features, destinations, services, gallery, testimonials, clients, contact, founder, team, cta",
           "spacing": "comfortable"
         },
         "theme": {
@@ -477,6 +488,10 @@ const categoriesData = [
           "companyName": "Wanderlust Travels",
           "aboutUs": "Creating unforgettable travel experiences with personalized service and attention to detail.",
           "certifications": ["IATA Certified", "Travel Agent License"],
+          "features": [
+            { "title": "24/7 Support", "description": "We’re here anytime", "image": "" },
+            { "title": "Best Price", "description": "Guaranteed deals", "image": "" }
+          ],
           "destinations": [
             {
               "destinationImage": "",
@@ -537,6 +552,7 @@ const categoriesData = [
           { "name": "aboutUs", "type": "textarea", "label": "About Us" },
           { "name": "certifications", "type": "text", "label": "Certifications", "multiple": true },
           { "name": "certificationsText", "type": "text", "label": "Certification Description" },
+          { "name": "features", "type": "text", "label": "Features", "multiple": true, "itemSchema": { "title": "", "description": "", "image": "" } },
           { "name": "categories", "type": "text", "label": "Categories", "multiple": true, "itemSchema": { "categoryImage": "", "categoryName": "" } },
           { "name": "products", "type": "text", "label": "Products", "multiple": true, "itemSchema": { "productImage": "", "productName": "", "price": "" } },
           { "name": "specialOffers", "type": "text", "label": "Special Offers", "multiple": true, "itemSchema": { "offerText": "", "ctaButton": { "label": "", "url": "" } } },
@@ -558,7 +574,7 @@ const categoriesData = [
         "layout": {
           "card": "custom-ecommerce-layout",
           "profile": "top-centered",
-          "sections": "about, categories, products, offers, testimonials, contact, founder, team, cta",
+          "sections": "about, features, categories, products, offers, testimonials, contact, founder, team, cta",
           "spacing": "comfortable"
         },
         "theme": {
@@ -578,6 +594,10 @@ const categoriesData = [
           "storeName": "Fashion Hub",
           "aboutUs": "Your one-stop destination for trendy fashion and lifestyle products.",
           "certifications": ["GST Registered", "Quality Assured"],
+          "features": [
+            { "title": "24/7 Delivery", "description": "We deliver any time", "image": "" },
+            { "title": "Free Shipping", "description": "On orders over ₹999", "image": "" }
+          ],
           "categories": [
             { "categoryImage": "", "categoryName": "Women's Fashion" },
             { "categoryImage": "", "categoryName": "Men's Fashion" }

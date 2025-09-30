@@ -77,7 +77,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
   // Helper function to parse stringified arrays in card data
   const parseCardDataArrays = (data) => {
     const parsed = { ...data };
-    const arrayFields = ['workImages', 'clientLogos', 'testimonials', 'teamMembers', 'destinations', 'galleryImages', 'categories', 'products', 'specialOffers', 'buttons', 'certifications', 'services'];
+    const arrayFields = ['workImages', 'clientLogos', 'testimonials', 'teamMembers', 'destinations', 'galleryImages', 'categories', 'products', 'specialOffers', 'buttons', 'certifications', 'services', 'features'];
     
     arrayFields.forEach(field => {
       if (typeof parsed[field] === 'string') {
@@ -981,7 +981,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Form Section */}
-        <div className="space-y-6 overflow-y-auto">
+        <div className="space-y-6 overflow-y-auto h-[90vh]">
           {/* Card Type Toggle */}
           <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Card Type</h3>
@@ -1064,8 +1064,9 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         </div>
 
         {/* Preview Section */}
-        <div className="bg-gray-50 p-6 rounded-xl">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Preview</h3>
+        <div className="flex flex-col gap-4">
+          <h3 className="text-lg font-semibold text-gray-900">Preview</h3>
+        <div className="bg-gray-50 p-6 rounded-xl overflow-y-auto h-[85vh]">
           <div className="flex justify-center">
             {isCustom ? (
               <CustomisedCardRenderer
@@ -1090,6 +1091,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
             <div>customizations keys: {Object.keys(customizations || {}).join(', ')}</div>
             <div>cardData.customCardData: {cardData?.customCardData ? 'exists' : 'missing'}</div>
           </div>
+        </div>
         </div>
       </div>
 

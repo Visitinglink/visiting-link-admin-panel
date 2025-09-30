@@ -13,6 +13,18 @@ export const cardSchemas = {
       certifications: { type: 'array', label: 'Certifications', itemType: 'text', required: false },
       certificationsText: { type: 'text', label: 'Certification Description', required: false },
       
+      // Features
+      features: {
+        type: 'array',
+        label: 'Features',
+        itemSchema: {
+          title: { type: 'text', label: 'Feature Title', required: true },
+          description: { type: 'text', label: 'Feature Description', required: false },
+          image: { type: 'image', label: 'Feature Image', required: false }
+        },
+        required: false
+      },
+      
       // Work & Services
       workImages: { type: 'array', label: 'Work Images', itemType: 'image', required: false },
       services: { 
@@ -103,6 +115,18 @@ export const cardSchemas = {
       certifications: { type: 'array', label: 'Certifications', itemType: 'text', required: false },
       certificationsText: { type: 'text', label: 'Certification Description', required: false },
       
+      // Features
+      features: {
+        type: 'array',
+        label: 'Features',
+        itemSchema: {
+          title: { type: 'text', label: 'Feature Title', required: true },
+          description: { type: 'text', label: 'Feature Description', required: false },
+          image: { type: 'image', label: 'Feature Image', required: false }
+        },
+        required: false
+      },
+      
       // Work & Services
       workImages: { type: 'array', label: 'Work Images', itemType: 'image', required: false },
       services: { 
@@ -192,6 +216,18 @@ export const cardSchemas = {
       // Certifications
       certifications: { type: 'array', label: 'Certifications', itemType: 'text', required: false },
       certificationsText: { type: 'text', label: 'Certification Description', required: false },
+      
+      // Features
+      features: {
+        type: 'array',
+        label: 'Features',
+        itemSchema: {
+          title: { type: 'text', label: 'Feature Title', required: true },
+          description: { type: 'text', label: 'Feature Description', required: false },
+          image: { type: 'image', label: 'Feature Image', required: false }
+        },
+        required: false
+      },
       
       // Destinations & Services
       destinations: {
@@ -293,6 +329,18 @@ export const cardSchemas = {
       // Certifications
       certifications: { type: 'array', label: 'Certifications', itemType: 'text', required: false },
       certificationsText: { type: 'text', label: 'Certification Description', required: false },
+      
+      // Features
+      features: {
+        type: 'array',
+        label: 'Features',
+        itemSchema: {
+          title: { type: 'text', label: 'Feature Title', required: true },
+          description: { type: 'text', label: 'Feature Description', required: false },
+          image: { type: 'image', label: 'Feature Image', required: false }
+        },
+        required: false
+      },
       
       // Products & Categories
       categories: {

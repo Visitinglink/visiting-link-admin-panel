@@ -57,7 +57,7 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [] }) => {
   return (
     <div className="bg-[#1F1B24] border-2 border-pink-200 rounded-xl p-6 shadow-lg w-[24rem] mx-auto">
       {/* Hero Section */}
-      <div className="text-center mb-4 flex items-center gap-4">
+      <div className="mb-4 flex items-center gap-4">
         <div>
         {!isFieldHidden('profileImage') && cardData.profileImage && (
           <div className="w-20 h-20 mx-auto rounded-full overflow-hidden border-2 border-pink-300">
@@ -118,6 +118,32 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [] }) => {
           ) : (
             <p className="text-sm text-gray-400 italic">No certifications added yet</p>
           )}
+        </div>
+      )}
+
+      {/* Features */}
+      {!isFieldHidden('features') && Array.isArray(cardData.features) && cardData.features.length > 0 && (
+        <div className="mb-6 pt-4 border-t border-pink-200">
+          <div className='flex items-center justify-between mb-3'>
+            <h4 className="text-xl font-bold text-white flex items-center">Key Features</h4>
+          </div>
+          <div className="grid grid-cols-3 gap-4">
+            {cardData.features.map((feature, idx) => (
+              <div key={idx} className="flex flex-col items-center gap-2">
+                {feature.image && (
+                  <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
+                    <img src={feature.image} alt={feature.title} className="w-full h-full object-cover" />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-white text-center">{feature.title || 'Feature'}</p>
+                  {feature.description && (
+                    <p className="text-xs text-gray-300 whitespace-pre-wrap break-words text-center leading-[1.15] mt-1">{feature.description}</p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
@@ -453,19 +479,6 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [] }) => {
         </div>
       )}
 
-      {/* Contact Buttons */}
-      {/* <div className="flex flex-col space-y-2">
-        <ContactButton
-          icon={Phone}
-          label="Call"
-          href={`tel:${cardData.phoneNumber || cardData.phone}`}
-        />
-        <ContactButton
-          icon={Mail}
-          label="Email"
-          href={`mailto:${cardData.email}`}
-        />
-      </div> */}
 
 
       {/* Book Appointment Section */}
@@ -477,8 +490,8 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [] }) => {
           <p className='text-xs text-black/80 text-center leading-[1.25] border-t border-black/40 pt-2'>Thank you for your interest! We'll contact you within 24 hours to discuss your digital marketing goals.</p>
         </div>
         <div className='px-6 py-4' style={{background: 'linear-gradient(to bottom, #1F42B1, #397EF1)'}}>
-        <a href={`tel:${cardData.phoneNumber || cardData.phone}`} className='text-blue-600 font-semibold bg-white text-center rounded-lg px-4 py-2 inline-block w-full mb-2'>
-          Start Your Growth Journey
+        <a href={`${cardData.website}`} className='text-blue-600 font-semibold bg-white text-center rounded-lg px-4 py-2 inline-block w-full mb-2'>
+          Visit Website
         </a>
         <a href={`mailto:${cardData.email}`} className='text-white font-semibold bg-[#ffffff38] border-2 border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
           Free Strategy Call
