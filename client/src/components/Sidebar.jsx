@@ -12,7 +12,6 @@ const Sidebar = ({ currentPage, setCurrentPage, onLogout }) => {
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'directory', label: 'Business Directory', icon: Users },
-    { id: 'generator', label: 'Card Generator', icon: CreditCard },
   ];
 
   return (

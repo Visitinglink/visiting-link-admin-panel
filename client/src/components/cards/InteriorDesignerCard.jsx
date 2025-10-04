@@ -94,12 +94,12 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [] }) => {
       {!isFieldHidden('certifications') && (
         <div className="mb-6">
           <div className="flex items-center mb-4">
-            <h4 className="text-xl font-bold text-white flex items-center border-r-2 border-pink-200 pr-2">
+            <h4 className="text-xl font-bold text-white flex items-center pr-2">
               <img height={16} width={16} src="/certified-icon.svg" alt="Certified" className="mr-1 h-6 w-6" />
               Certified
             </h4>
             {!isFieldHidden('certificationsText') && cardData.certificationsText && (
-              <div className="ml-2">
+              <div className="border-l-2 border-pink-200">
                 <p className="text-sm text-white px-2">
                   {cardData.certificationsText}
                 </p>
@@ -110,13 +110,13 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [] }) => {
           {Array.isArray(cardData.certifications) && cardData.certifications.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {cardData.certifications.map((cert, idx) => (
-                <div key={idx} className="text-sm text-[#E74C3C] bg-white rounded-full pb-[2px] px-2 border border-[#E74C3C]">
+                <div key={idx} className="text-xs text-[#E74C3C] bg-white rounded-full py-[2px] px-2 border border-[#E74C3C]">
                   {cert}
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-gray-400 italic">No certifications added yet</p>
+            <p className="text-sm text-gray-400 italic"></p>
           )}
         </div>
       )}

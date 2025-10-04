@@ -8,22 +8,49 @@ const generateToken = (id) => {
 // Signup
 export const registerUser = async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password, phone, businessType } = req.body;
+
+    // Validate required fields
+    if (!name || !email || !password) {
+      return res.status(400).json({ 
+        success: false,
+        error: "Name, email, and password are required" 
+      });
+    }
 
     const userExists = await User.findOne({ email });
-    if (userExists) return res.status(400).json({ error: "User already exists" });
+    if (userExists) {
+      return res.status(400).json({ 
+        success: false,
+        error: "User already exists with this email" 
+      });
+    }
 
-    const user = await User.create({ name, email, password, role });
+    const user = await User.create({ 
+      name, 
+      email, 
+      password,
+      phone: phone || undefined,
+      businessType: businessType || undefined
+    });
 
     res.status(201).json({
-      _id: user._id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      token: generateToken(user._id),
+      success: true,
+      message: "Account created successfully",
+      data: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        businessType: user.businessType,
+        token: generateToken(user._id)
+      }
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ 
+      success: false,
+      error: err.message 
+    });
   }
 };
 
@@ -32,30 +59,113 @@ export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    if (!email || !password) {
+      return res.status(400).json({ 
+        success: false,
+        error: "Email and password are required" 
+      });
+    }
+
     const user = await User.findOne({ email });
-    if (user && (await user.matchPassword(password))) {
+    if (user && user.password && (await user.matchPassword(password))) {
       res.json({
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        token: generateToken(user._id),
+        success: true,
+        message: "Login successful",
+        data: {
+          _id: user._id,
+          name: user.name,
+          email: user.email,
+          token: generateToken(user._id)
+        }
       });
     } else {
-      res.status(401).json({ error: "Invalid email or password" });
+      res.status(401).json({ 
+        success: false,
+        error: "Invalid email or password" 
+      });
     }
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ 
+      success: false,
+      error: err.message 
+    });
   }
 };
 
 // Get user profile
 export const getProfile = async (req, res) => {
   try {
-    const user = await User.findById(req.user.id).select("-password");
-    res.json(user);
+    const user = await User.findById(req.user.id)
+      .select("-password")
+      .populate('inquiries', 'name email phone message status createdAt businessType resolved cardGenerated cardId adminNotes')
+      .populate('savedCards', 'title categoryId templateId createdAt')
+      .populate('appointments', 'name email phone message status createdAt');
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: "User not found"
+      });
+    }
+
+    res.json({
+      success: true,
+      data: user
+    });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ 
+      success: false,
+      error: err.message 
+    });
+  }
+};
+
+// Set password for existing user (for users who registered without password)
+export const setPassword = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        error: "Email and password are required"
+      });
+    }
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: "User not found"
+      });
+    }
+
+    if (user.password) {
+      return res.status(400).json({
+        success: false,
+        error: "User already has a password set"
+      });
+    }
+
+    // Set the password (will be hashed by the pre-save middleware)
+    user.password = password;
+    await user.save();
+
+    res.json({
+      success: true,
+      message: "Password set successfully",
+      data: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        token: generateToken(user._id)
+      }
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      error: err.message
+    });
   }
 };
 

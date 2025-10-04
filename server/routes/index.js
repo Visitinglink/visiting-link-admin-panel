@@ -5,6 +5,8 @@ import mediaRoutes from "./mediaRoutes.js";
 import authRoutes from "./authRoutes.js";
 import categoryRoutes from "./categoryRoutes.js";
 import inquiryRoutes from "./inquiryRoutes.js";
+import userRoutes from "./userRoutes.js";
+import appointmentRoutes from "./appointmentRoutes.js";
 
 const router = express.Router();
 
@@ -14,5 +16,7 @@ router.use("/media", mediaRoutes);
 router.use("/auth", authRoutes);
 router.use("/categories", categoryRoutes);
 router.use("/inquiries", inquiryRoutes);
+router.use("/users", userRoutes);
+router.use("/appointments", appointmentRoutes);
 
 export default router;

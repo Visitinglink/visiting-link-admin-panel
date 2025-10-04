@@ -1,4 +1,5 @@
 import express from 'express';
+import { body } from 'express-validator';
 import {
   getInquiries,
   getInquiryById,
@@ -11,10 +12,32 @@ import { protect } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
-// Public routes (for website form)
-router.post('/', createInquiry);
+// Validation rules for authenticated users
+const createInquiryValidation = [
+  body('phone')
+    .isMobilePhone()
+    .withMessage('Please provide a valid phone number'),
+  body('message')
+    .trim()
+    .notEmpty()
+    .withMessage('Message is required')
+    .isLength({ min: 10, max: 500 })
+    .withMessage('Message must be between 10 and 500 characters'),
+  body('businessType')
+    .isIn([
+      'E-commerce',
+      'Interior Designer', 
+      'Makeup Artist',
+      'Travel Agent',
+      'Other'
+    ])
+    .withMessage('Please select a valid business type')
+];
 
-// Protected routes (admin only)
+// Inquiry creation route (requires authentication)
+router.post('/', protect, createInquiryValidation, createInquiry);
+
+// Protected routes
 router.get('/', protect, getInquiries);
 router.get('/stats', protect, getInquiryStats);
 router.get('/:id', protect, getInquiryById);

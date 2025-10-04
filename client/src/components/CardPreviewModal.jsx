@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Eye, RefreshCw } from 'lucide-react';
+import { X, Eye, RefreshCw, Copy } from 'lucide-react';
 import CardRenderer from './CardRenderer';
 import { useToast } from '../contexts/ToastContext';
 import { getCardById } from '../api/cards';
@@ -15,7 +15,7 @@ const CardPreviewModal = ({
   cardId,
   onRefresh
 }) => {
-  const { error: showError } = useToast();
+  const { error: showError, success: showSuccess } = useToast();
   const [actualCardData, setActualCardData] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -106,6 +106,11 @@ const CardPreviewModal = ({
       // Fallback: reload the page
       window.location.reload();
     }
+  };
+
+  const CopyToClipboard = () => {
+    navigator.clipboard.writeText(actualCardData?.shareableLink);
+    showSuccess('Copied');
   };
 
   return (
@@ -202,11 +207,32 @@ const CardPreviewModal = ({
                       {inquiry?.cardId ? 'Generated' : 'Not Generated'}
                     </span>
                   </div>
+                  <div>
+                    <span className="font-medium text-gray-700">Shareable Link:</span>
+                    <a href={actualCardData?.shareableLink} className="ml-2 text-blue-600 hover:text-blue-800">
+                      Link
+                    </a>
+                    <Copy onClick={CopyToClipboard} className="ml-2 text-gray-600 hover:text-gray-800 w-4 h-4 inline-block" />
+                  </div>
+                  <div>
+                    <span className="font-medium text-gray-700">QR Code:</span>
+                    <div className="ml-2">
+                      {actualCardData?.qrCode ? (
+                        <img 
+                          src={actualCardData.qrCode} 
+                          alt="QR Code" 
+                          className="w-32 h-32 object-contain border rounded-lg"
+                        />
+                      ) : (
+                        <span className="text-gray-500">Not available</span>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
 
               {/* Field Information */}
-              {template?.fields && (
+              {/* {template?.fields && (
                 <div className="bg-gray-50 rounded-lg p-4">
                   <h3 className="text-lg font-semibold text-gray-900 mb-3">Field Information</h3>
                   <div className="space-y-2">
@@ -248,7 +274,7 @@ const CardPreviewModal = ({
                     })}
                   </div>
                 </div>
-              )}
+              )} */}
             </div>
           </div>
 

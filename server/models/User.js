@@ -5,25 +5,50 @@ const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
-    password: { type: String, required: true },
-    role: {
-      type: String,
-      enum: ["admin", "business"],
-      default: "business",
+    password: { type: String, required: false }, // Optional for users who don't need authentication
+    phone: { type: String, required: false },
+    // Reference to inquiries sent by this user
+    inquiries: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Inquiry'
+    }],
+    // Reference to cards saved by this user
+    savedCards: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Card'
+    }],
+    // Reference to appointments made by this user
+    appointments: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Appointment'
+    }],
+    // Additional fields for users
+    businessType: { 
+      type: String, 
+      required: false,
+      enum: [
+        'E-commerce',
+        'Interior Designer', 
+        'Makeup Artist',
+        'Travel Agent',
+        'Other'
+      ]
     },
+    isActive: { type: Boolean, default: true },
   },
   { timestamps: true }
 );
 
-// Encrypt password before save
+// Encrypt password before save (only if password exists)
 userSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
+  if (!this.isModified("password") || !this.password) return next();
   this.password = await bcrypt.hash(this.password, 10);
   next();
 });
 
-// Password check
+// Password check (only for users with passwords)
 userSchema.methods.matchPassword = async function (enteredPassword) {
+  if (!this.password) return false;
   return await bcrypt.compare(enteredPassword, this.password);
 };
 

@@ -1,4 +1,14 @@
 import Inquiry from '../models/Inquiry.js';
+import User from '../models/User.js';
+import { validationResult } from 'express-validator';
+
+// Utility function to validate ObjectId
+const validateObjectId = (id) => {
+  if (!id || typeof id !== 'string' || id.length !== 24) {
+    return false;
+  }
+  return /^[0-9a-fA-F]{24}$/.test(id);
+};
 
 // Get all inquiries
 export const getInquiries = async (req, res) => {
@@ -22,6 +32,7 @@ export const getInquiries = async (req, res) => {
     const skip = (page - 1) * limit;
     
     const inquiries = await Inquiry.find(query)
+      .populate('userId', 'name email phone businessType')
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(parseInt(limit));
@@ -52,20 +63,33 @@ export const getInquiries = async (req, res) => {
 // Get inquiry by ID
 export const getInquiryById = async (req, res) => {
   try {
-    const inquiry = await Inquiry.findById(req.params.id);
+    const { id } = req.params;
+    
+    // Validate ObjectId format
+    if (!validateObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid inquiry ID format'
+      });
+    }
+    
+    const inquiry = await Inquiry.findById(id)
+      .populate('userId', 'name email phone businessType');
+      
     if (!inquiry) {
       return res.status(404).json({ 
         success: false,
         error: 'Inquiry not found' 
       });
     }
+    
     res.json({
       success: true,
       data: inquiry
     });
   } catch (err) {
     console.error('Error fetching inquiry:', err);
-    res.status(400).json({ 
+    res.status(500).json({ 
       success: false,
       error: 'Failed to fetch inquiry',
       message: err.message 
@@ -73,21 +97,45 @@ export const getInquiryById = async (req, res) => {
   }
 };
 
-// Create new inquiry (from website form)
+// Create new inquiry (requires authentication)
 export const createInquiry = async (req, res) => {
   try {
-    const { name, email, phone, message, businessType } = req.body;
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Validation errors',
+        errors: errors.array()
+      });
+    }
+
+    const { phone, message, businessType } = req.body;
+    const userId = req.user.id;
     
-    // Validate required fields
-    if (!name || !email || !phone || !message || !businessType) {
-      return res.status(400).json({ 
-        error: 'All fields are required: name, email, phone, message, businessType' 
+    // Get user details
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: 'User not found'
       });
     }
     
+    // Update user info if provided
+    if (phone && phone !== user.phone) {
+      user.phone = phone;
+    }
+    if (businessType && businessType !== user.businessType) {
+      user.businessType = businessType;
+    }
+    if (phone || businessType) {
+      await user.save();
+    }
+    
     const inquiry = new Inquiry({
-      name,
-      email,
+      userId: user._id,
+      name: user.name,
+      email: user.email,
       phone,
       message,
       businessType
@@ -95,22 +143,47 @@ export const createInquiry = async (req, res) => {
     
     await inquiry.save();
     
+    // Add inquiry to user's inquiries array
+    user.inquiries.push(inquiry._id);
+    await user.save();
+    
     res.status(201).json({
       success: true,
       message: 'Inquiry submitted successfully',
-      inquiry
+      data: {
+        ...inquiry.toObject(),
+        user: {
+          id: user._id,
+          name: user.name,
+          email: user.email
+        }
+      }
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    console.error('Error creating inquiry:', err);
+    res.status(400).json({ 
+      success: false,
+      error: 'Failed to create inquiry',
+      message: err.message 
+    });
   }
 };
+
 
 // Update inquiry status or details (admin only)
 export const updateInquiry = async (req, res) => {
   try {
-    const { status, adminNotes, cardId, resolved, cardGenerated, generatedCard } = req.body;
+    const { id } = req.params;
     
-    // console.log('Update inquiry request body:', req.body);
+    // Validate ObjectId format
+    if (!validateObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid inquiry ID format'
+      });
+    }
+    
+    const { status, adminNotes, cardId, resolved, cardGenerated, generatedCard } = req.body;
     
     const updateData = {};
     if (status) updateData.status = status;
@@ -120,10 +193,8 @@ export const updateInquiry = async (req, res) => {
     if (cardGenerated !== undefined) updateData.cardGenerated = cardGenerated;
     if (generatedCard) updateData.generatedCard = generatedCard;
     
-    // console.log('Update data:', updateData);
-    
     const inquiry = await Inquiry.findByIdAndUpdate(
-      req.params.id,
+      id,
       updateData,
       { new: true }
     );
@@ -153,10 +224,23 @@ export const updateInquiry = async (req, res) => {
 // Delete inquiry
 export const deleteInquiry = async (req, res) => {
   try {
-    const inquiry = await Inquiry.findByIdAndDelete(req.params.id);
+    const { id } = req.params;
+    
+    // Validate ObjectId format
+    if (!validateObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid inquiry ID format'
+      });
+    }
+    
+    const inquiry = await Inquiry.findByIdAndDelete(id);
     
     if (!inquiry) {
-      return res.status(404).json({ error: 'Inquiry not found' });
+      return res.status(404).json({ 
+        success: false,
+        error: 'Inquiry not found' 
+      });
     }
     
     res.json({
@@ -164,7 +248,12 @@ export const deleteInquiry = async (req, res) => {
       message: 'Inquiry deleted successfully'
     });
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    console.error('Error deleting inquiry:', err);
+    res.status(500).json({ 
+      success: false,
+      error: 'Failed to delete inquiry',
+      message: err.message 
+    });
   }
 };
 

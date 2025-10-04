@@ -18,7 +18,8 @@ const Dashboard = ({ onNavigate }) => {
     categories: 0,
     templates: 0,
     cards: 0,
-    submissions: 0
+    submissions: 0,
+    users: 0
   });
   const [loading, setLoading] = useState(true);
 
@@ -47,7 +48,8 @@ const Dashboard = ({ onNavigate }) => {
           categories: categories.length,
           templates: totalTemplates,
           cards: 85, // Mock data - replace with actual API call
-          submissions: 120 // Mock data - replace with actual API call
+          submissions: 120, // Mock data - replace with actual API call
+          users: 100 // Mock data - replace with actual API call
         });
       } catch (apiError) {
         console.warn('Dashboard: API not available, using mock data:', apiError);
@@ -56,7 +58,8 @@ const Dashboard = ({ onNavigate }) => {
           categories: 5, // Mock data
           templates: 10, // Mock data
           cards: 85, // Mock data
-          submissions: 120 // Mock data
+          submissions: 120, // Mock data
+          users: 100 // Mock data
         });
       }
     } catch (error) {
@@ -76,14 +79,6 @@ const Dashboard = ({ onNavigate }) => {
       color: 'blue'
     },
     {
-      title: 'Total Templates',
-      value: stats.templates,
-      change: '+5',
-      changeType: 'positive',
-      icon: Settings,
-      color: 'green'
-    },
-    {
       title: 'Generated Cards',
       value: stats.cards,
       change: '+8%',
@@ -98,6 +93,14 @@ const Dashboard = ({ onNavigate }) => {
       changeType: 'positive',
       icon: Users,
       color: 'orange'
+    },
+    {
+      title: 'Total Users',
+      value: stats.users,
+      change: '+5',
+      changeType: 'positive',
+      icon: Users,
+      color: 'green'
     }
   ];
 

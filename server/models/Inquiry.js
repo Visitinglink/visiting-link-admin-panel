@@ -1,6 +1,12 @@
 import mongoose from 'mongoose';
 
 const inquirySchema = new mongoose.Schema({
+  // Reference to the user who sent this inquiry
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: false // Made optional for backward compatibility
+  },
   name: {
     type: String,
     required: true,
@@ -25,8 +31,15 @@ const inquirySchema = new mongoose.Schema({
   businessType: {
     type: String,
     required: false,
-    default: 'Business',
-    trim: true
+    default: 'E-commerce',
+    trim: true,
+    enum: [
+      'E-commerce',
+      'Interior Designer', 
+      'Makeup Artist',
+      'Travel Agent',
+      'Other'
+    ]
   },
   status: {
     type: String,
