@@ -5,7 +5,7 @@ import TravelAgentCard from './cards/TravelAgentCard';
 import EcommerceCard from './cards/EcommerceCard';
 import CustomisedCardRenderer from './CustomisedCardRenderer';
 
-const CardRenderer = ({ cardData, category, template, hiddenFields = [], customisations = {} }) => {
+const CardRenderer = ({ cardData, category, template, hiddenFields = [], customisations = {}, isCustom = false }) => {
   // Debug logging
   console.log('CardRenderer props:', {
     cardData,
@@ -41,34 +41,19 @@ const CardRenderer = ({ cardData, category, template, hiddenFields = [], customi
   const safeHiddenFields = hiddenFields || [];
   const safeCustomisations = customisations || {};
 
-  // Check if customised card should be used
-  // Temporarily disabled - all cards will render as static cards
-  // TODO: Implement proper custom card logic later
-  const hasCustomisations = false; // Disabled for now
+  // Determine if customised card should be used
+  // Use the customised card strictly when isCustom is true
+  const hasCustomisations = !!isCustom;
   
   // Debug: Log customization detection
   console.log('CardRenderer - Customizations:', safeCustomisations);
   console.log('CardRenderer - Has customizations:', hasCustomisations);
   
-  // Debug: Check each customization condition
-  const customizationChecks = {
-    coverImage: !!safeCustomisations.coverImage,
-    backgroundImage: !!safeCustomisations.backgroundImage,
-    sectionIcons: !!safeCustomisations.sectionIcons,
-    textColors: !!(safeCustomisations.textColors && Object.keys(safeCustomisations.textColors).length > 0),
-    sectionOrder: !!(safeCustomisations.sectionOrder && safeCustomisations.sectionOrder.length > 0),
-    sectionVisibility: !!(safeCustomisations.sectionVisibility && Object.keys(safeCustomisations.sectionVisibility).length > 0),
-    typography: !!(safeCustomisations.typography && Object.keys(safeCustomisations.typography).length > 0),
-    background: !!(safeCustomisations.background && safeCustomisations.background !== '#ffffff'),
-    icons: !!(safeCustomisations.icons && safeCustomisations.icons !== 'modern'),
-    extraSections: !!(safeCustomisations.extraSections && safeCustomisations.extraSections.length > 0),
-    layout: !!(safeCustomisations.layout && safeCustomisations.layout !== 'default' && safeCustomisations.layout !== 'vertical')
-  };
-  console.log('CardRenderer - Customization checks:', customizationChecks);
+  // Skip deep customization diagnostics; isCustom flag solely controls custom render
 
   // Render the appropriate card component based on category
   const renderCardByCategory = () => {
-    // Use customised card renderer if customisations are present
+    // Use customised card renderer if customisations/customCardData are present
     if (hasCustomisations) {
       return <CustomisedCardRenderer cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
     }

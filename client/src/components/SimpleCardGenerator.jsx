@@ -22,7 +22,8 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
   const [success, setSuccess] = useState(null);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [mediaTargetField, setMediaTargetField] = useState(null);
-  // Custom mode is derived from data; not stored as independent state
+  // Persisted custom flag
+  const [isCustom, setIsCustom] = useState(false);
   const [customizations, setCustomizations] = useState({});
   const { success: showSuccess, error: showError } = useToast();
   // Determine if custom card data actually contains meaningful content
@@ -60,10 +61,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
     return false;
   };
 
-  const isCustom = React.useMemo(() => {
-    // Only treat as custom when there is actual structured customCardData
-    return hasMeaningfulCustomData(cardData?.customCardData);
-  }, [cardData]);
+  // (isCustom persisted via state and backend)
 
   // Debug: log why custom mode is considered ON/OFF
   useEffect(() => {
@@ -139,6 +137,11 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                 // Standard card path: clear customizations
                 setCustomizations({});
               }
+
+              // Persisted flag from server
+              if (typeof card.isCustom === 'boolean') {
+                setIsCustom(card.isCustom);
+              }
             } else {
               throw new Error('No card data found');
             }
@@ -176,6 +179,10 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                 setCustomizations(customFromServer);
               } else {
                 setCustomizations({});
+              }
+              // If embedded flag exists
+              if (typeof generatedCard.isCustom === 'boolean') {
+                setIsCustom(generatedCard.isCustom);
               }
             }
           } catch (err) {
@@ -297,6 +304,9 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           const next = { ...(prev || {}) };
           if (type === 'cover') next.coverImage = media.url;
           if (type === 'background') next.backgroundImage = media.url;
+          if (type === 'icon' && tail) {
+            next.sectionIcons = { ...(next.sectionIcons || {}), [tail]: media.url };
+          }
           return next;
         });
 
@@ -316,11 +326,41 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
             next.customCardData.affiliation = { ...(custom.affiliation || {}), image: media.url };
           } else if (type === 'clientsLogo') {
             const idx = parseInt(tail, 10) || 0;
-            const clients = Array.isArray(custom.clients) ? [...custom.clients] : [];
-            const item = { ...(clients[idx] || {}) };
-            item.logo = media.url;
-            clients[idx] = item;
-            next.customCardData.clients = clients;
+            const clientsObj = { ...(custom.clients || {}) };
+            const logos = Array.isArray(clientsObj.logos) ? [...clientsObj.logos] : [];
+            logos[idx] = media.url;
+            next.customCardData.clients = { ...clientsObj, logos };
+          } else if (type === 'clientsGallery') {
+            const idx = parseInt(tail, 10) || 0;
+            const clientsObj = { ...(custom.clients || {}) };
+            const gallery = Array.isArray(clientsObj.gallery) ? [...clientsObj.gallery] : [];
+            gallery[idx] = media.url;
+            next.customCardData.clients = { ...clientsObj, gallery };
+          } else if (type === 'achievement') {
+            const idx = parseInt(tail, 10) || 0;
+            const achievements = Array.isArray(custom.achievements) ? [...custom.achievements] : [];
+            const item = { ...(achievements[idx] || {}) };
+            item.image = media.url;
+            achievements[idx] = item;
+            next.customCardData.achievements = achievements;
+          } else if (type === 'teamPhoto') {
+            if (tail === 'founder') {
+              next.customCardData.founder = { ...(custom.founder || {}), photo: media.url };
+            } else {
+              const idxMember = parseInt(tail, 10) || 0;
+              const team = Array.isArray(custom.team) ? [...custom.team] : [];
+              const member = { ...(team[idxMember] || {}) };
+              member.photo = media.url;
+              team[idxMember] = member;
+              next.customCardData.team = team;
+            }
+          } else if (type === 'portfolio') {
+            const idx = parseInt(tail, 10) || 0;
+            const portfolio = Array.isArray(custom.portfolio) ? [...custom.portfolio] : [];
+            const item = { ...(portfolio[idx] || {}) };
+            item.image = media.url;
+            portfolio[idx] = item;
+            next.customCardData.portfolio = portfolio;
           }
 
           return next;
@@ -376,31 +416,48 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
       
       console.log('Fixed cardData:', fixedCardData);
       
-      // For custom cards, use the inquiry's businessType as categoryId
-      // For standard cards, use the selected category
-      const categoryId = isCustom ? inquiry?.businessType : selectedCategory;
+      // Resolve categoryId: map businessType display names to actual category IDs
+      const businessTypeToCategoryId = {
+        'Business': 'business',
+        'Doctor': 'doctor',
+        'Lawyer': 'lawyer',
+        'Artist': 'artist',
+        'Makeup Artist': 'makeup-artist',
+        'makeup-artist': 'makeup-artist',
+        'Interior Designer': 'interior-designer',
+        'interior-designer': 'interior-designer',
+        'Travel Agent': 'travel-agent',
+        'travel-agent': 'travel-agent',
+        'E-commerce': 'ecommerce',
+        'ecommerce': 'ecommerce'
+      };
+      // For custom cards, derive from inquiry.businessType; otherwise use selectedCategory directly
+      const resolvedCategoryIdRaw = isCustom ? (inquiry?.businessType || '') : (selectedCategory || '');
+      const categoryId = businessTypeToCategoryId[resolvedCategoryIdRaw] || resolvedCategoryIdRaw;
       
       // Get the default template for the category
-      const selectedCategoryData = categories.find(cat => cat.categoryId === categoryId);
-      const defaultTemplate = selectedCategoryData?.templates?.find(template => template.isDefault) || selectedCategoryData?.templates?.[0];
-      
-      if (!defaultTemplate) {
-        throw new Error(`No template found for category: ${categoryId}`);
+      let templateIdToUse = 'custom-default';
+      if (!isCustom) {
+        const selectedCategoryData = categories.find(cat => cat.categoryId === categoryId);
+        const defaultTemplate = selectedCategoryData?.templates?.find(template => template.isDefault) || selectedCategoryData?.templates?.[0];
+        if (!defaultTemplate) {
+          throw new Error(`No template found for category: ${categoryId}`);
+        }
+        templateIdToUse = defaultTemplate.templateId;
       }
 
       // Structure the payload according to server expectations
       const cardPayload = {
         clientId: inquiryId, // Use inquiryId as clientId
         categoryId: categoryId,
-        templateId: defaultTemplate.templateId,
+        templateId: templateIdToUse,
         data: fixedCardData,
         hiddenFields: hiddenFields || [],
-        customizations: isCustom ? (customizations || {}) : {}
+        customizations: isCustom ? (customizations || {}) : {},
+        isCustom: !!isCustom
       };
 
       console.log('Final cardPayload:', cardPayload);
-      console.log('Selected category data:', selectedCategoryData);
-      console.log('Default template:', defaultTemplate);
 
       let response;
       if (inquiry?.cardId) {
@@ -996,22 +1053,25 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                 checked={isCustom}
                 onChange={(e) => {
                   const checked = e.target.checked;
-                  if (!checked) {
-                    // Clear customizations and customCardData so standard preview doesn't render custom layout
-                    setCustomizations({});
-                    setCardData(prev => {
-                      const { customCardData, ...rest } = prev;
-                      return rest;
-                    });
-                    // Ensure we have a valid category selected for standard mode
-                    if (!selectedCategory && inquiry?.businessType) {
-                      setSelectedCategory(inquiry.businessType);
+                  if (checked) {
+                    if (confirm('Switch to Custom Card? This enables the custom builder for this card.')) {
+                      setIsCustom(true);
+                      setCardData(prev => ({ ...prev, customCardData: { ...(prev?.customCardData || {}) } }));
+                      if (inquiry?.businessType && selectedCategory !== inquiry.businessType) {
+                        setSelectedCategory(inquiry.businessType);
+                      }
                     }
                   } else {
-                    // Initialize empty customCardData bucket to start customizing
-                    setCardData(prev => ({ ...prev, customCardData: { ...(prev?.customCardData || {}) } }));
-                    if (inquiry?.businessType && selectedCategory !== inquiry.businessType) {
-                      setSelectedCategory(inquiry.businessType);
+                    if (confirm('Disable Custom Card and revert to standard template?')) {
+                      setIsCustom(false);
+                      setCustomizations({});
+                      setCardData(prev => {
+                        const { customCardData, ...rest } = prev;
+                        return rest;
+                      });
+                      if (!selectedCategory && inquiry?.businessType) {
+                        setSelectedCategory(inquiry.businessType);
+                      }
                     }
                   }
                 }}

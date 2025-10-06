@@ -146,6 +146,7 @@ const PublicCardViewer = () => {
   const cardData = card.card?.data || card.data || {};
   const categoryId = card.card?.categoryId || card.categoryId;
   const customizations = card.card?.customizations || card.customizations || {};
+  const isCustom = !!(card.card?.isCustom || card.isCustom);
   const hiddenFields = card.card?.hiddenFields || card.hiddenFields || [];
   
   // Debug: Log what customizations are being detected
@@ -173,7 +174,7 @@ const PublicCardViewer = () => {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            {cardData.storeName || cardData.companyName || 'Business'}'s Digital Business Card
+            {cardData.storeName || cardData.companyName || cardData.customCardData?.companyName || 'Business'}'s Digital Business Card
           </h1>
           <p className="text-gray-600">
             {getCategoryName(categoryId)} Business Card
@@ -198,6 +199,7 @@ const PublicCardViewer = () => {
               category={{ categoryId: categoryId, categoryName: getCategoryName(categoryId) }}
               hiddenFields={hiddenFields}
               customisations={customizations}
+              isCustom={isCustom}
             />
           </div>
         </div>

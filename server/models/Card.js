@@ -177,6 +177,8 @@ const cardSchema = new mongoose.Schema(
 
     // Public sharing
     isPublic: { type: Boolean, default: false },
+    // Whether this card should render using the custom card builder
+    isCustom: { type: Boolean, default: false },
     shareableLink: String,
     qrCode: String,
 

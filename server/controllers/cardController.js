@@ -95,30 +95,38 @@ export const getCardByClientId = async (req, res) => {
 // Create new card
 export const createCard = async (req, res) => {
   try {
-    const { clientId, categoryId, templateId, data, hiddenFields, customizations } = req.body;
+    const { clientId, categoryId, templateId, data, hiddenFields, customizations, isCustom } = req.body;
     
+    // For custom cards, allow saving without real category/template by using placeholders
+    const isCustomCard = !!isCustom;
+    const effectiveCategoryId = isCustomCard ? (categoryId || 'custom') : categoryId;
+    const effectiveTemplateId = isCustomCard ? (templateId || 'custom-default') : templateId;
+
     // Validate required fields
-    if (!clientId || !categoryId || !templateId || !data) {
+    if (!clientId || !data || (!isCustomCard && (!effectiveCategoryId || !effectiveTemplateId))) {
       return res.status(400).json({ 
-        error: "clientId, categoryId, templateId, and data are required" 
+        error: "clientId and data are required. categoryId/templateId are required for non-custom cards." 
       });
     }
     
-    // Validate against template
-    const Category = (await import('../models/Category.js')).default;
-    const category = await Category.findByCategoryId(categoryId);
-    
-    if (!category) {
-      return res.status(404).json({ 
-        error: "Category not found" 
-      });
-    }
-    
-    const template = category.getTemplate(templateId);
-    if (!template) {
-      return res.status(404).json({ 
-        error: "Template not found in category" 
-      });
+    // For non-custom cards, validate against template
+    let template = null;
+    if (!isCustomCard) {
+      const Category = (await import('../models/Category.js')).default;
+      const category = await Category.findByCategoryId(effectiveCategoryId);
+      
+      if (!category) {
+        return res.status(404).json({ 
+          error: "Category not found" 
+        });
+      }
+      
+      template = category.getTemplate(effectiveTemplateId);
+      if (!template) {
+        return res.status(404).json({ 
+          error: "Template not found in category" 
+        });
+      }
     }
     
     // Process and validate card data using the new validation system
@@ -128,7 +136,7 @@ export const createCard = async (req, res) => {
       console.log('Hidden fields:', hiddenFields);
     }
     
-    const validation = dataValidator.processCardData(data, template, hiddenFields);
+    const validation = isCustomCard ? { isValid: true, data } : dataValidator.processCardData(data, template, hiddenFields);
     
     if (process.env.DEBUG === 'true') {
       console.log('Validation result:', validation);
@@ -149,11 +157,12 @@ export const createCard = async (req, res) => {
     
     const cardDataToSave = {
       clientId,
-      categoryId,
-      templateId,
+      categoryId: effectiveCategoryId,
+      templateId: effectiveTemplateId,
       data: processedData, // Use processed data instead of raw data
       hiddenFields: hiddenFields || [],
       customizations: customizations || {},
+      isCustom: !!isCustom,
       adminId: 'admin' // Since this is admin-only panel, always use 'admin'
     };
     
@@ -204,7 +213,7 @@ export const updateCard = async (req, res) => {
     console.log('Updating card with ID:', req.params.id);
     console.log('Update data:', req.body);
     
-    const { data, hiddenFields, customizations, ...otherFields } = req.body;
+    const { data, hiddenFields, customizations, isCustom, ...otherFields } = req.body;
     
     // Get the existing card to access template information
     const existingCard = await Card.findById(req.params.id);
@@ -244,6 +253,11 @@ export const updateCard = async (req, res) => {
     // If customizations field is provided, set it (even if empty object)
     if (typeof customizations !== 'undefined') {
       setData.customizations = customizations;
+    }
+
+    // If isCustom provided, set it
+    if (typeof isCustom !== 'undefined') {
+      setData.isCustom = !!isCustom;
     }
 
     // If we are setting data and customizations is an empty object, strip customCardData here
