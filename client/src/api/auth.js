@@ -23,6 +23,7 @@ export async function adminLogin(username, password) {
 // Store auth data in localStorage
 export function setAuthData(authData) {
   localStorage.setItem('auth', JSON.stringify(authData));
+  localStorage.setItem('adminToken', authData.token);
 }
 
 // Get auth data from localStorage
@@ -45,6 +46,7 @@ export function getAuthData() {
 // Clear auth data
 export function clearAuthData() {
   localStorage.removeItem('auth');
+  localStorage.removeItem('adminToken');
 }
 
 // Get auth token

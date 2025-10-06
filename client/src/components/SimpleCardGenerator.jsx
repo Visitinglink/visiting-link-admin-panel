@@ -97,13 +97,11 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
     const fetchData = async () => {
       try {
         setLoading(true);
+        
         const [categoriesData, inquiryData] = await Promise.all([
           getCategories(),
           getInquiryById(inquiryId)
         ]);
-        
-        // Debug: Log the structure of categoriesData
-        console.log('Categories API response:', categoriesData);
         
         // Handle different possible response formats
         const categories = Array.isArray(categoriesData) 
@@ -115,48 +113,31 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
               : [];
         
         setCategories(Array.isArray(categories) ? categories : []);
-        console.log('Loaded categories:', categories);
-        console.log('Loaded inquiry data:', inquiryData);
-        console.log('Inquiry has cardId:', !!inquiryData?.cardId);
         setInquiry(inquiryData);
         
         if (inquiryData?.cardId) {
           // If there's an existing card, fetch the card data
           try {
-            console.log('Loading existing card data for cardId:', inquiryData.cardId);
             const cardResponse = await getCardById(inquiryData.cardId);
             const card = cardResponse.card || cardResponse;
-            console.log('Loaded card data:', card);
             
             if (card && card.data) {
               // Parse any stringified arrays in the loaded data
               const parsedCardData = parseCardDataArrays(card.data);
-              console.log('Setting card data:', parsedCardData);
               setCardData(parsedCardData);
               
               // Set the category without resetting the data
               const categoryId = card.categoryId || '';
-              console.log('Setting category to:', categoryId);
               handleCategoryChange(categoryId, false);
-              console.log('Set card data and category:', parsedCardData, categoryId);
-              console.log('Available categories:', categories.map(cat => cat.categoryId));
 
               // If the saved card has meaningful customizations or customCardData, prepare customizations
               const customFromServer = card.customizations || {};
               const normalizedCustom = (customFromServer && customFromServer.constructor === Object) ? customFromServer : {};
               if (hasMeaningfulCustomizationsObject(normalizedCustom) || hasMeaningfulCustomData(parsedCardData?.customCardData)) {
                 setCustomizations(normalizedCustom);
-                // For custom cards, ensure selectedCategory matches the inquiry's businessType
-                if (inquiryData?.businessType && inquiryData.businessType !== categoryId) {
-                  setSelectedCategory(inquiryData.businessType);
-                }
               } else {
                 // Standard card path: clear customizations
                 setCustomizations({});
-                // Ensure selected category from saved card or inquiry
-                if (!categoryId && inquiryData?.businessType) {
-                  setSelectedCategory(inquiryData.businessType);
-                }
               }
             } else {
               throw new Error('No card data found');
@@ -168,6 +149,37 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
             if (firstCategory) {
               handleCategoryChange(firstCategory.categoryId, true);
             }
+            setCustomizations({});
+          }
+        } else if (inquiryData?.generatedCard?.data) {
+          // If there's generated card data embedded in the inquiry
+          try {
+            const generatedCard = inquiryData.generatedCard;
+            
+            if (generatedCard.data) {
+              // Parse any stringified arrays in the loaded data
+              const parsedCardData = parseCardDataArrays(generatedCard.data);
+              setCardData(parsedCardData);
+              
+              // Set the category without resetting the data
+              const categoryId = generatedCard.categoryId || '';
+              handleCategoryChange(categoryId, false);
+              
+              // Set hidden fields if available
+              if (generatedCard.hiddenFields) {
+                setHiddenFields(generatedCard.hiddenFields);
+              }
+              
+              // If the generated card has meaningful customizations, prepare customizations
+              const customFromServer = generatedCard.customizations || {};
+              if (hasMeaningfulCustomizationsObject(customFromServer)) {
+                setCustomizations(customFromServer);
+              } else {
+                setCustomizations({});
+              }
+            }
+          } catch (err) {
+            console.error('Error loading generated card data:', err);
             // Reset to standard mode on error
             setCustomizations({});
           }
@@ -190,10 +202,6 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         setError('Failed to load data');
       } finally {
         setLoading(false);
-        console.log('Data loading complete. Final state:');
-        console.log('- selectedCategory:', selectedCategory);
-        console.log('- cardData keys:', Object.keys(cardData));
-        console.log('- cardData sample:', Object.fromEntries(Object.entries(cardData).slice(0, 3)));
       }
     };
 
@@ -201,14 +209,10 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
   }, [inquiryId]);
 
   const handleCategoryChange = (categoryId, resetData = true) => {
-    console.log('handleCategoryChange called with:', categoryId, 'resetData:', resetData);
     setSelectedCategory(categoryId);
     if (resetData) {
-      console.log('Resetting card data to default for category:', categoryId);
       setCardData(getDefaultCardData(categoryId));
       setHiddenFields([]);
-    } else {
-      console.log('Not resetting card data, keeping existing data');
     }
   };
 

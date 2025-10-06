@@ -3,6 +3,7 @@ import LoginForm from './components/LoginForm';
 import Dashboard from './components/Dashboard';
 import BusinessDirectory from './components/BusinessDirectory';
 import CardGenerator from './components/CardGenerator';
+import AdminManagement from './components/AdminManagement';
 import Sidebar from './components/Sidebar';
 import { getAuthData, clearAuthData } from './api/auth';
 
@@ -72,6 +73,8 @@ const AdminApp = () => {
             onCardGenerated={handleCardGenerated}
           />
         );
+      case 'admins':
+        return <AdminManagement />;
       default:
         return <Dashboard onNavigate={setCurrentPage} />;
     }

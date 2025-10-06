@@ -1,0 +1,27 @@
+import express from 'express';
+import {
+  getAllAdmins,
+  createAdmin,
+  updateAdmin,
+  deleteAdmin,
+  assignInquiry,
+  getAdminInquiries
+} from '../controllers/adminController.js';
+import { authenticateToken, requireSuperAdmin } from '../middleware/authMiddleware.js';
+
+const router = express.Router();
+
+// All admin routes require authentication
+router.use(authenticateToken);
+
+// Admin management routes (superadmin only)
+router.get('/', requireSuperAdmin, getAllAdmins);
+router.post('/', requireSuperAdmin, createAdmin);
+router.put('/:id', requireSuperAdmin, updateAdmin);
+router.delete('/:id', requireSuperAdmin, deleteAdmin);
+
+// Inquiry assignment routes (superadmin only)
+router.put('/assign/:inquiryId', requireSuperAdmin, assignInquiry);
+router.get('/inquiries/:adminName', requireSuperAdmin, getAdminInquiries);
+
+export default router;

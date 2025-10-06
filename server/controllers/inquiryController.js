@@ -17,6 +17,11 @@ export const getInquiries = async (req, res) => {
     
     let query = {};
     
+    // If user is a regular admin, only show inquiries assigned to them
+    if (req.user && req.user.role === 'admin') {
+      query.assignedTo = req.user.username;
+    }
+    
     if (status) {
       query.status = status;
     }
@@ -183,7 +188,7 @@ export const updateInquiry = async (req, res) => {
       });
     }
     
-    const { status, adminNotes, cardId, resolved, cardGenerated, generatedCard } = req.body;
+    const { status, adminNotes, cardId, resolved, cardGenerated, generatedCard, assignedTo } = req.body;
     
     const updateData = {};
     if (status) updateData.status = status;
@@ -192,6 +197,7 @@ export const updateInquiry = async (req, res) => {
     if (resolved !== undefined) updateData.resolved = resolved;
     if (cardGenerated !== undefined) updateData.cardGenerated = cardGenerated;
     if (generatedCard) updateData.generatedCard = generatedCard;
+    if (assignedTo !== undefined) updateData.assignedTo = assignedTo;
     
     const inquiry = await Inquiry.findByIdAndUpdate(
       id,

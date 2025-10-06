@@ -15,11 +15,12 @@ import {
 import { getAllInquiries, getInquiryById } from '../api/inquiries';
 import { updatePaymentStatus } from '../api/cards';
 import { getCategories } from '../api/categories';
+import { adminAPI } from '../api/admins';
 import CardGenerator from './CardGenerator';
 import CardPreviewModal from './CardPreviewModal';
 import { useToast } from '../contexts/ToastContext';
 
-const BusinessDirectory = () => {
+const BusinessDirectory = ({ onEditCard }) => {
   const [inquiries, setInquiries] = useState([]);
   const [filteredInquiries, setFilteredInquiries] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -32,6 +33,7 @@ const BusinessDirectory = () => {
   const [showPreview, setShowPreview] = useState(false);
   const [previewInquiry, setPreviewInquiry] = useState(null);
   const [categories, setCategories] = useState([]);
+  const [admins, setAdmins] = useState([]);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
   const { success: showSuccess, error: showError } = useToast();
@@ -66,6 +68,7 @@ const BusinessDirectory = () => {
   useEffect(() => {
     fetchInquiries();
     fetchCategories();
+    fetchAdmins();
   }, []);
 
   useEffect(() => {
@@ -94,6 +97,27 @@ const BusinessDirectory = () => {
     } catch (err) {
       console.error('Error fetching categories:', err);
       showError('Failed to load categories');
+    }
+  };
+
+  const fetchAdmins = async () => {
+    try {
+      const response = await adminAPI.getAllAdmins();
+      setAdmins(response);
+    } catch (err) {
+      console.error('Error fetching admins:', err);
+      // Don't show error for admins as it's optional
+    }
+  };
+
+  const handleAssignInquiry = async (inquiryId, assignedTo) => {
+    try {
+      await adminAPI.assignInquiry(inquiryId, assignedTo);
+      showSuccess('Inquiry assigned successfully');
+      fetchInquiries(); // Refresh the list
+    } catch (err) {
+      showError('Failed to assign inquiry');
+      console.error('Error assigning inquiry:', err);
     }
   };
 
@@ -140,8 +164,14 @@ const BusinessDirectory = () => {
   };
 
   const handleGenerateCard = (inquiry) => {
-    setSelectedInquiry(inquiry);
-    setShowCardGenerator(true);
+    if (onEditCard) {
+      // Use the parent's handler (AdminApp)
+      onEditCard(inquiry, inquiry._id, inquiry.cardId);
+    } else {
+      // Fallback to local state management
+      setSelectedInquiry(inquiry);
+      setShowCardGenerator(true);
+    }
   };
 
   const handleCardGenerated = (card) => {
@@ -454,6 +484,9 @@ const BusinessDirectory = () => {
                   <th className="text-left py-4 px-6 font-semibold text-gray-900">Payment Status</th>
                 <th className="text-left py-4 px-6 font-semibold text-gray-900">Contact</th>
                 <th className="text-left py-4 px-6 font-semibold text-gray-900">Submitted</th>
+                {JSON.parse(localStorage.getItem('auth') || '{}').user?.role === 'superadmin' && (
+                  <th className="text-left py-4 px-6 font-semibold text-gray-900">Assigned To</th>
+                )}
                 <th className="text-left py-4 px-6 font-semibold text-gray-900">Actions</th>
               </tr>
             </thead>
@@ -488,6 +521,22 @@ const BusinessDirectory = () => {
                         {new Date(inquiry.createdAt).toLocaleDateString()}
                       </div>
                   </td>
+                  {JSON.parse(localStorage.getItem('auth') || '{}').user?.role === 'superadmin' && (
+                    <td className="py-4 px-6">
+                      <select
+                        value={inquiry.assignedTo || ''}
+                        onChange={(e) => handleAssignInquiry(inquiry._id, e.target.value)}
+                        className="text-sm border border-gray-300 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      >
+                        <option value="">Unassigned</option>
+                        {admins.map((admin) => (
+                          <option key={admin._id} value={admin.name}>
+                            {admin.name}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                  )}
                   <td className="py-4 px-6">
                       <div className="flex space-x-2">
                       {/* Eye icon for preview - only show if card is generated */}
@@ -501,22 +550,35 @@ const BusinessDirectory = () => {
                         </button>
                       )}
                       {/* Edit/Generate Card button */}
-                      <button
-                          onClick={() => handleGenerateCard(inquiry)}
-                          className="flex items-center space-x-1 px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
-                        >
-                          {inquiry.cardId ? (
-                            <>
-                              <Edit3 className="h-3 w-3" />
-                              <span>Edit Card</span>
-                            </>
-                          ) : (
-                            <>
-                              <Edit3 className="h-3 w-3" />
-                              <span>Generate Card</span>
-                            </>
-                          )}
-                      </button>
+                      {(() => {
+                        const userRole = JSON.parse(localStorage.getItem('auth') || '{}').user?.role;
+                        const isAssigned = inquiry.assignedTo && inquiry.assignedTo !== '';
+                        
+                        // For superadmin: hide edit button if inquiry is assigned to any admin
+                        // For regular admin: show edit button only for their assigned inquiries
+                        const shouldShowEditButton = userRole === 'superadmin' 
+                          ? !isAssigned  // Superadmin can only edit unassigned inquiries
+                          : isAssigned && inquiry.assignedTo === JSON.parse(localStorage.getItem('auth') || '{}').user?.username; // Admin can only edit their assigned inquiries
+                        
+                        return shouldShowEditButton && (
+                          <button
+                            onClick={() => handleGenerateCard(inquiry)}
+                            className="flex items-center space-x-1 px-3 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm"
+                          >
+                            {inquiry.cardId ? (
+                              <>
+                                <Edit3 className="h-3 w-3" />
+                                <span>Edit Card</span>
+                              </>
+                            ) : (
+                              <>
+                                <Edit3 className="h-3 w-3" />
+                                <span>Generate Card</span>
+                              </>
+                            )}
+                          </button>
+                        );
+                      })()}
                     </div>
                   </td>
                 </tr>

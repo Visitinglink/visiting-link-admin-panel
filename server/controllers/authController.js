@@ -1,4 +1,5 @@
 import User from "../models/User.js";
+import Admin from "../models/Admin.js";
 import jwt from "jsonwebtoken";
 
 const generateToken = (id) => {
@@ -169,36 +170,72 @@ export const setPassword = async (req, res) => {
   }
 };
 
-// Simple admin login (for development/testing)
+// Admin login (supports both superadmin and regular admins)
 export const adminLogin = async (req, res) => {
   try {
     const { username, password } = req.body;
     
-    // Check against environment variables
-    const adminUsername = process.env.ADMIN_USERNAME || 'admin';
-    const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
+    if (!username || !password) {
+      return res.status(400).json({ 
+        success: false,
+        error: "Username and password are required" 
+      });
+    }
     
-    if (username === adminUsername && password === adminPassword) {
-      // Create a simple token for admin
+    // First check if it's the superadmin
+    const superAdminUsername = process.env.ADMIN_USERNAME || 'admin';
+    const superAdminPassword = process.env.ADMIN_PASSWORD || 'admin123';
+    
+    if (username === superAdminUsername && password === superAdminPassword) {
       const token = jwt.sign({ 
-        id: 'admin', 
-        role: 'admin',
-        username: adminUsername 
+        id: 'superadmin', 
+        role: 'superadmin',
+        username: superAdminUsername 
       }, process.env.JWT_SECRET, { expiresIn: "30d" });
       
-      res.json({
+      return res.json({
         success: true,
         token,
         user: {
-          id: 'admin',
-          username: adminUsername,
+          id: 'superadmin',
+          username: superAdminUsername,
+          role: 'superadmin'
+        }
+      });
+    }
+    
+    // Check regular admins
+    const admin = await Admin.findByName(username);
+    if (admin && await admin.comparePassword(password)) {
+      // Update last login
+      admin.lastLogin = new Date();
+      await admin.save();
+      
+      const token = jwt.sign({ 
+        id: admin._id, 
+        role: 'admin',
+        username: admin.name 
+      }, process.env.JWT_SECRET, { expiresIn: "30d" });
+      
+      return res.json({
+        success: true,
+        token,
+        user: {
+          id: admin._id,
+          username: admin.name,
           role: 'admin'
         }
       });
-    } else {
-      res.status(401).json({ error: "Invalid username or password" });
     }
+    
+    res.status(401).json({ 
+      success: false,
+      error: "Invalid username or password" 
+    });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ 
+      success: false,
+      error: err.message 
+    });
   }
 };

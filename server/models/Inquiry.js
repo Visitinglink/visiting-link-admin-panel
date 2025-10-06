@@ -85,6 +85,12 @@ const inquirySchema = new mongoose.Schema({
   adminNotes: {
     type: String,
     trim: true
+  },
+  // Assigned admin
+  assignedTo: {
+    type: String,
+    trim: true,
+    default: null
   }
 }, {
   timestamps: true,
@@ -95,6 +101,7 @@ const inquirySchema = new mongoose.Schema({
 inquirySchema.index({ status: 1, createdAt: -1 });
 inquirySchema.index({ businessType: 1 });
 inquirySchema.index({ email: 1 });
+inquirySchema.index({ assignedTo: 1 });
 
 // Static methods
 inquirySchema.statics.getByStatus = function(status) {
@@ -107,6 +114,10 @@ inquirySchema.statics.getByBusinessType = function(businessType) {
 
 inquirySchema.statics.getPendingInquiries = function() {
   return this.find({ status: { $in: ['New', 'In Progress'] } }).sort({ createdAt: -1 });
+};
+
+inquirySchema.statics.getByAssignedAdmin = function(adminName) {
+  return this.find({ assignedTo: adminName }).sort({ createdAt: -1 });
 };
 
 export default mongoose.model('Inquiry', inquirySchema);

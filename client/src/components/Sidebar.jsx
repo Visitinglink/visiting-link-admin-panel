@@ -5,17 +5,27 @@ import {
   CreditCard, 
   MessageSquare,
   LogOut, 
-  Building2 
+  Building2,
+  UserCog
 } from 'lucide-react';
 
 const Sidebar = ({ currentPage, setCurrentPage, onLogout }) => {
+  // Get user role from auth data
+  const authData = JSON.parse(localStorage.getItem('auth') || '{}');
+  const userRole = authData.user?.role || 'admin';
+  
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'directory', label: 'Business Directory', icon: Users },
   ];
 
+  // Add admin management for superadmin only
+  if (userRole === 'superadmin') {
+    menuItems.push({ id: 'admins', label: 'Admin Management', icon: UserCog });
+  }
+
   return (
-    <div className="w-64 bg-white shadow-lg border-r border-gray-200">
+    <div className="w-72 bg-white shadow-lg border-r border-gray-200">
       <div className="p-6 border-b border-gray-200">
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-blue-100 rounded-lg">
