@@ -236,7 +236,8 @@ cardSchema.index({ status: 1, createdAt: -1 });
 
 // Virtual for shareable link generation
 cardSchema.virtual('publicUrl').get(function() {
-  return `${process.env.FRONTEND_URL}/card/${this._id}`;
+  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+  return `${frontendUrl}/cards/${this._id}`;
 });
 
 // Pre-save middleware to generate shareable link

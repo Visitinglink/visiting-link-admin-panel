@@ -4,10 +4,9 @@ import {
   Loader2, 
   AlertCircle, 
   Share2, 
-  Download,
-  Eye,
-  ExternalLink
+  Download
 } from 'lucide-react';
+import CardRenderer from './CardRenderer';
 
 const PublicCardViewer = () => {
   const { cardId } = useParams();
@@ -32,7 +31,18 @@ const PublicCardViewer = () => {
       }
       
       const data = await response.json();
+      console.log('Card data received:', data);
+      console.log('Card structure:', {
+        hasCard: !!data.card,
+        hasData: !!data.data,
+        cardData: data.card?.data,
+        categoryId: data.card?.categoryId,
+        customizations: data.card?.customizations
+      });
       setCard(data);
+      
+      // Update view count
+      await updateViewCount();
     } catch (err) {
       console.error('Error fetching card:', err);
       setError(err.message);
@@ -41,12 +51,43 @@ const PublicCardViewer = () => {
     }
   };
 
+  const updateViewCount = async () => {
+    try {
+      const response = await fetch(`/api/cards/${cardId}/view`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      if (response.ok) {
+        const result = await response.json();
+        console.log('View count updated:', result);
+        // Update the local card state with new view count
+        setCard(prevCard => ({
+          ...prevCard,
+          card: {
+            ...prevCard.card,
+            views: result.views
+          }
+        }));
+      } else {
+        console.error('Failed to update view count');
+      }
+    } catch (err) {
+      console.error('Error updating view count:', err);
+    }
+  };
+
   const handleShare = async () => {
+    const cardData = card.card?.data || card.data || {};
+    const companyName = cardData.companyName || 'Business';
+    
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `${card.name}'s Digital Business Card`,
-          text: `Check out ${card.name}'s digital business card`,
+          title: `${companyName}'s Digital Business Card`,
+          text: `Check out ${companyName}'s digital business card`,
           url: window.location.href,
         });
       } catch (err) {
@@ -101,179 +142,89 @@ const PublicCardViewer = () => {
     return null;
   }
 
+  // Extract card data from the response structure
+  const cardData = card.card?.data || card.data || {};
+  const categoryId = card.card?.categoryId || card.categoryId;
+  const customizations = card.card?.customizations || card.customizations || {};
+  const hiddenFields = card.card?.hiddenFields || card.hiddenFields || [];
+  
+  // Debug: Log what customizations are being detected
+  console.log('PublicCardViewer - Customizations detected:', customizations);
+  console.log('PublicCardViewer - Customizations keys:', Object.keys(customizations));
+  
+  // Get category name from categoryId
+  const getCategoryName = (categoryId) => {
+    const categoryMap = {
+      'business': 'Business',
+      'doctor': 'Doctor',
+      'lawyer': 'Lawyer',
+      'artist': 'Artist',
+      'makeup-artist': 'Makeup Artist',
+      'interior-designer': 'Interior Designer',
+      'travel-agent': 'Travel Agent',
+      'ecommerce': 'E-commerce'
+    };
+    return categoryMap[categoryId] || 'Business';
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-4xl mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            {card.name}'s Digital Business Card
+            {cardData.storeName || cardData.companyName || 'Business'}'s Digital Business Card
           </h1>
           <p className="text-gray-600">
-            {card.title && card.company && `${card.title} at ${card.company}`}
+            {getCategoryName(categoryId)} Business Card
           </p>
         </div>
 
-        {/* Card Preview */}
+        {/* Card Preview using CardRenderer */}
         <div className="bg-white rounded-2xl shadow-xl p-8 mb-8">
-          <div className="max-w-sm mx-auto">
-            {/* Profile Section */}
-            <div className="text-center mb-6">
-              {card.profilePic && (
-                <img
-                  src={card.profilePic}
-                  alt={card.name}
-                  className="w-24 h-24 rounded-full mx-auto mb-4 border-4 border-gray-200"
-                />
-              )}
-              <h2 className="text-2xl font-bold text-gray-900 mb-1">{card.name}</h2>
-              {card.title && (
-                <p className="text-lg text-gray-700 mb-1">{card.title}</p>
-              )}
-              {card.company && (
-                <p className="text-gray-600">{card.company}</p>
-              )}
-            </div>
-
-            {/* Contact Information */}
-            <div className="space-y-3 mb-6">
-              {card.email && (
-                <div className="flex items-center space-x-3">
-                  <Mail className="h-5 w-5 text-gray-500" />
-                  <a 
-                    href={`mailto:${card.email}`}
-                    className="text-blue-600 hover:text-blue-800"
-                  >
-                    {card.email}
-                  </a>
-                </div>
-              )}
-              {card.phone && (
-                <div className="flex items-center space-x-3">
-                  <Phone className="h-5 w-5 text-gray-500" />
-                  <a 
-                    href={`tel:${card.phone}`}
-                    className="text-blue-600 hover:text-blue-800"
-                  >
-                    {card.phone}
-                  </a>
-                </div>
-              )}
-              {card.website && (
-                <div className="flex items-center space-x-3">
-                  <Globe className="h-5 w-5 text-gray-500" />
-                  <a 
-                    href={card.website.startsWith('http') ? card.website : `https://${card.website}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-600 hover:text-blue-800"
-                  >
-                    {card.website}
-                  </a>
-                </div>
-              )}
-            </div>
-
-            {/* About Section */}
-            {card.about && (
-              <div className="mb-6">
-                <h3 className="font-semibold text-gray-900 mb-2">About</h3>
-                <p className="text-gray-700 text-sm leading-relaxed">{card.about}</p>
-              </div>
-            )}
-
-            {/* Services */}
-            {card.services && card.services.length > 0 && (
-              <div className="mb-6">
-                <h3 className="font-semibold text-gray-900 mb-2">Services</h3>
-                <div className="flex flex-wrap gap-2">
-                  {card.services.map((service, index) => (
-                    <span
-                      key={index}
-                      className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm"
-                    >
-                      {service}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Social Links */}
-            {(card.social || card.socialLinks) && (
-              <div className="mb-6">
-                <h3 className="font-semibold text-gray-900 mb-3">Connect</h3>
-                <div className="flex space-x-4 justify-center">
-                  {card.social?.linkedin && (
-                    <a
-                      href={card.social.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                    >
-                      <Linkedin className="h-5 w-5" />
-                    </a>
-                  )}
-                  {card.social?.twitter && (
-                    <a
-                      href={card.social.twitter}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2 bg-blue-400 text-white rounded-lg hover:bg-blue-500"
-                    >
-                      <Twitter className="h-5 w-5" />
-                    </a>
-                  )}
-                  {card.social?.facebook && (
-                    <a
-                      href={card.social.facebook}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-                    >
-                      <Facebook className="h-5 w-5" />
-                    </a>
-                  )}
-                  {card.social?.instagram && (
-                    <a
-                      href={card.social.instagram}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-2 bg-pink-500 text-white rounded-lg hover:bg-pink-600"
-                    >
-                      <Instagram className="h-5 w-5" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            )}
+          <div className="flex justify-center">
+            {(() => {
+              console.log('PublicCardViewer - Passing to CardRenderer:', {
+                cardData: cardData,
+                categoryId: categoryId,
+                categoryName: getCategoryName(categoryId),
+                hiddenFields: hiddenFields,
+                customizations: customizations
+              });
+              return null;
+            })()}
+            <CardRenderer
+              cardData={cardData}
+              category={{ categoryId: categoryId, categoryName: getCategoryName(categoryId) }}
+              hiddenFields={hiddenFields}
+              customisations={customizations}
+            />
           </div>
         </div>
 
         {/* Action Buttons */}
-        <div className="text-center">
-          <div className="flex justify-center space-x-4">
-            <button
-              onClick={handleShare}
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center space-x-2"
-            >
-              <Share2 className="h-5 w-5" />
-              <span>Share Card</span>
-            </button>
-            <button
-              onClick={handleDownload}
-              className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center space-x-2"
-            >
-              <Download className="h-5 w-5" />
-              <span>Download</span>
-            </button>
-          </div>
+        <div className="flex justify-center space-x-4 mb-8">
+          <button
+            onClick={handleShare}
+            className="flex items-center space-x-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            <Share2 className="h-5 w-5" />
+            <span>Share Card</span>
+          </button>
+          <button
+            onClick={handleDownload}
+            className="flex items-center space-x-2 px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
+          >
+            <Download className="h-5 w-5" />
+            <span>Download</span>
+          </button>
         </div>
 
-        {/* Card Info */}
-        <div className="mt-8 text-center text-sm text-gray-500">
+        {/* Footer */}
+        <div className="text-center text-gray-500 text-sm">
           <p>Generated with CardGen</p>
-          <p>Views: {card.views || 0}</p>
+          <p className="mt-1">Views: {card.card?.views || 0}</p>
+          {/* {console.log("Card data by me", card.card.views)} */}
         </div>
       </div>
     </div>

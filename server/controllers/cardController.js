@@ -35,7 +35,8 @@ export const getCardById = async (req, res) => {
     }
 
     // Generate shareable link and QR dynamically
-    const shareableLink = card.shareableLink || `${process.env.FRONTEND_URL}/card/${card._id}`;
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+    const shareableLink = card.shareableLink || `${frontendUrl}/cards/${card._id}`;
     const qrCode = await generateQR(shareableLink);
 
     res.json({ 
@@ -370,6 +371,34 @@ export const updatePaymentStatus = async (req, res) => {
     });
   } catch (err) {
     console.error('Update payment status error:', err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// @desc    Update view count for a card
+// @route   POST /api/cards/:id/view
+// @access  Public
+export const updateViewCount = async (req, res) => {
+  try {
+    const card = await Card.findById(req.params.id);
+    
+    if (!card) {
+      return res.status(404).json({ error: 'Card not found' });
+    }
+
+    // Increment view count
+    card.views = (card.views || 0) + 1;
+    card.lastViewed = new Date();
+    
+    await card.save();
+
+    res.json({
+      success: true,
+      views: card.views,
+      lastViewed: card.lastViewed
+    });
+  } catch (err) {
+    console.error('Update view count error:', err);
     res.status(500).json({ error: err.message });
   }
 };

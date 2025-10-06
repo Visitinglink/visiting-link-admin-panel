@@ -9,7 +9,8 @@ import {
   deleteCard, 
   toggleCardPublic, 
   getCardAnalytics,
-  updatePaymentStatus
+  updatePaymentStatus,
+  updateViewCount
 } from "../controllers/cardController.js";
 import { protect } from "../middleware/authMiddleware.js";
 
@@ -20,6 +21,7 @@ router.get("/", getAllCards); // Get all public cards or filtered cards
 router.get("/:id", getCardById); // Get specific card by ID
 router.get("/submission/:submissionId", getCardBySubmissionId); // Get card by submission ID
 router.get("/client/:clientId", getCardByClientId); // Get card by client ID
+router.post("/:id/view", updateViewCount); // Update view count for a card
 
 // Protected routes (auth required)
 router.post("/", protect, createCard); // Create new card

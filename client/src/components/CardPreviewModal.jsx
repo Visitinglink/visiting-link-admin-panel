@@ -43,7 +43,6 @@ const CardPreviewModal = ({
             }
           });
         }
-        
         setActualCardData(card);
       } catch (error) {
         console.error('Error fetching card data:', error);
@@ -191,22 +190,22 @@ const CardPreviewModal = ({
                     <span className="font-medium text-gray-700">Category:</span>
                     <span className="ml-2 text-gray-600">{category?.categoryName || 'Unknown'}</span>
                   </div>
-                  <div>
+                  {/* <div>
                     <span className="font-medium text-gray-700">Template:</span>
                     <span className="ml-2 text-gray-600">{template?.name || 'Default'}</span>
-                  </div>
+                  </div> */}
                   <div>
                     <span className="font-medium text-gray-700">Hidden Fields:</span>
                     <span className="ml-2 text-gray-600">
-                      {hiddenFields.length > 0 ? hiddenFields.join(', ') : 'None'}
+                      {actualCardData?.hiddenFields.length > 0 ? actualCardData?.hiddenFields.join(', ') : 'None'}
                     </span>
                   </div>
-                  <div>
+                  {/* <div>
                     <span className="font-medium text-gray-700">Status:</span>
                     <span className="ml-2 text-gray-600">
                       {inquiry?.cardId ? 'Generated' : 'Not Generated'}
                     </span>
-                  </div>
+                  </div> */}
                   <div>
                     <span className="font-medium text-gray-700">Shareable Link:</span>
                     <a href={actualCardData?.shareableLink} className="ml-2 text-blue-600 hover:text-blue-800">
