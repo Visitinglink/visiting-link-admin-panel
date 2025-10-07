@@ -167,6 +167,7 @@ const CardPreviewModal = ({
                     template={template}
                     hiddenFields={actualCardData.hiddenFields || []}
                     isCustom={!!actualCardData.isCustom}
+                    customisations={actualCardData.customizations || {}}
                   />
                 ) : cardData && Object.keys(cardData).length > 0 ? (
                   <CardRenderer
@@ -175,6 +176,7 @@ const CardPreviewModal = ({
                     template={template}
                     hiddenFields={hiddenFields}
                     isCustom={!!inquiry?.isCustom}
+                    customisations={inquiry?.customizations || {}}
                   />
                 ) : (
                   <div className="bg-gray-100 p-8 rounded-lg text-center text-gray-500">
