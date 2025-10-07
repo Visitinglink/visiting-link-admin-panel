@@ -5,7 +5,7 @@ const appointmentSchema = new mongoose.Schema({
   userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-    required: true
+    required: false
   },
   // Reference to the card through which appointment was made
   cardId: {

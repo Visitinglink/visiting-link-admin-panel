@@ -50,9 +50,8 @@ export async function getAllSubmissions() {
 
 // Debug function to see all cards
 export async function getAllCardsDebug() {
-  const res = await fetch(`${API_BASE}/cards`);
-  if (!res.ok) throw new Error(`Get cards failed: ${res.status}`);
-  return res.json();
+  // Use authenticatedFetch to honor proxy/base URL and auth if present
+  return authenticatedFetch('/cards');
 }
 
 export async function createCard(payload) {

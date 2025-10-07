@@ -1,5 +1,6 @@
-import { Globe, Mail, MapPinIcon, Phone } from 'lucide-react';
+import { Globe, Mail, MapPinIcon, Phone, X } from 'lucide-react';
 import React from 'react';
+import { createAppointment } from '../api/appointments.js';
 
 // Normalize raw values into arrays when entered as comma/newline separated strings
 function normalizeList(value) {
@@ -18,7 +19,7 @@ function isVisible(fieldName, hiddenFields) {
   return !(hiddenFields || []).includes(fieldName);
 }
 
-const CustomisedCardRenderer = ({ cardData, hiddenFields = [], customisations = {} }) => {
+const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisations = {} }) => {
   // Support the new structured customCardData API as the primary source
   const structured = cardData?.customCardData || {};
 
@@ -236,6 +237,55 @@ const CustomisedCardRenderer = ({ cardData, hiddenFields = [], customisations = 
       affiliationText,
     };
   }, [cardData]);
+
+  const [isAppointmentOpen, setIsAppointmentOpen] = React.useState(false);
+  const [apptName, setApptName] = React.useState('');
+  const [apptEmail, setApptEmail] = React.useState('');
+  const [apptPhone, setApptPhone] = React.useState('');
+  const [submitting, setSubmitting] = React.useState(false);
+  const [submitMessage, setSubmitMessage] = React.useState('');
+  const [apptMessage, setApptMessage] = React.useState('');
+
+  const effectiveCardId = cardId || cardData?._id || cardData?.cardId;
+
+  const handleOpenAppointment = (e) => {
+    e.preventDefault();
+    setIsAppointmentOpen(true);
+  };
+
+  const handleSubmitAppointment = async (e) => {
+    e.preventDefault();
+    if (!effectiveCardId) {
+      alert('Card ID not found. This might be a preview mode. Please save the card first or try again later.');
+      return;
+    }
+    if (!apptName || !apptEmail || !apptPhone || !apptMessage) {
+      alert('Please fill in name, email, phone number, and message.');
+      return;
+    }
+    try {
+      setSubmitting(true);
+      setSubmitMessage('');
+      await createAppointment({
+        cardId: effectiveCardId,
+        name: apptName,
+        email: apptEmail,
+        phone: apptPhone,
+        message: apptMessage
+      });
+      setSubmitMessage('Appointment submitted successfully!');
+      setApptName('');
+      setApptEmail('');
+      setApptPhone('');
+      setApptMessage('');
+      setIsAppointmentOpen(false);
+    } catch (err) {
+      setSubmitMessage(err?.message || 'Failed to submit appointment');
+      alert(submitMessage || 'Failed to submit appointment');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   // Render a section based on its type
   const renderSection = (sectionId) => {
@@ -738,6 +788,68 @@ const CustomisedCardRenderer = ({ cardData, hiddenFields = [], customisations = 
             <div className="px-4 py-3 rounded-lg bg-white text-gray-700 text-sm font-medium text-center border">{normalized.cta3Text || 'Save Contact'}</div>
           </a>
         </div>
+        )}
+
+        {/* Static Business Growth Section */}
+        <div className='mt-4 rounded-xl overflow-hidden'>
+          <div className='space-y-2 bg-white py-4 px-6'>
+            <p className='text-[#1D40B0] text-lg font-medium italic'>Ready to Grow Your Business?</p>
+            <p className='text-sm text-black leading-[1.25]'>Get a free digital marketing consultation and discover how we can help accelerate your growth.</p>
+            <button onClick={handleOpenAppointment} className="text-white font-semibold bg-black text-center rounded-full px-4 py-1 inline-block w-full mb-2">Book Appointment</button>
+            <p className='text-xs text-black/80 text-center leading-[1.25] border-t border-black/40 pt-2'>Thank you for your interest! We'll contact you within 24 hours to discuss your digital marketing goals.</p>
+          </div>
+          <div className='px-6 py-4' style={{background: 'linear-gradient(to bottom, #1F42B1, #397EF1)'}}>
+            <a href={`${normalized.website || '#'}`} className='text-blue-600 font-semibold bg-white text-center rounded-lg px-4 py-2 inline-block w-full mb-2'>
+              Visit Website
+            </a>
+            <a href={`mailto:${normalized.email || '#'}`} className='text-white font-semibold bg-[#ffffff38] border-2 border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
+              Free Strategy Call
+            </a>
+            <a href="#" className='text-white font-semibold bg-[#ffffff38] border border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
+              Save Contact
+            </a>
+          </div>
+        </div>
+
+        {isAppointmentOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+            <div className="bg-white rounded-xl w-[90%] max-w-sm p-5 relative">
+              <button className="absolute top-3 right-3 text-gray-500" onClick={() => setIsAppointmentOpen(false)} aria-label="Close">
+                <X className="w-5 h-5" />
+              </button>
+              <h3 className="text-lg font-semibold mb-3">Book Appointment</h3>
+              {!effectiveCardId ? (
+                <div className="text-center py-4">
+                  <p className="text-gray-600 mb-4">This card is in preview mode. Please save the card first to enable appointment booking.</p>
+                  <button onClick={() => setIsAppointmentOpen(false)} className="px-4 py-2 bg-gray-600 text-white rounded-lg">
+                    Close
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmitAppointment} className="space-y-3">
+                <div>
+                  <label className="block text-sm mb-1">Name</label>
+                  <input value={apptName} onChange={(e) => setApptName(e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm" placeholder="Your name" />
+                </div>
+                <div>
+                  <label className="block text-sm mb-1">Email</label>
+                  <input type="email" value={apptEmail} onChange={(e) => setApptEmail(e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm" placeholder="you@example.com" />
+                </div>
+                <div>
+                  <label className="block text-sm mb-1">Phone</label>
+                  <input value={apptPhone} onChange={(e) => setApptPhone(e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm" placeholder="+91 90000 00000" />
+                </div>
+                <div>
+                  <label className="block text-sm mb-1">Message</label>
+                  <textarea value={apptMessage} onChange={(e) => setApptMessage(e.target.value)} className="w-full border rounded-lg px-3 py-2 text-sm" rows={3} placeholder="Tell us briefly about your requirement" />
+                </div>
+                <button type="submit" disabled={submitting} className="w-full bg-blue-600 text-white rounded-lg py-2 text-sm font-medium disabled:opacity-60">
+                  {submitting ? 'Submitting...' : 'Submit'}
+                </button>
+              </form>
+              )}
+            </div>
+          </div>
         )}
       </div>
     </div>

@@ -14,6 +14,8 @@ const CardRenderer = ({ cardData, category, template, hiddenFields = [], customi
     hiddenFields,
     customisations
   });
+  console.log('CardRenderer - cardData._id:', cardData?._id);
+  console.log('CardRenderer - cardData.cardId:', cardData?.cardId);
   
   // Check for problematic data types
   if (cardData) {
@@ -55,20 +57,20 @@ const CardRenderer = ({ cardData, category, template, hiddenFields = [], customi
   const renderCardByCategory = () => {
     // Use customised card renderer if customisations/customCardData are present
     if (hasCustomisations) {
-      return <CustomisedCardRenderer cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
+      return <CustomisedCardRenderer cardData={safeCardData} cardId={safeCardData._id || safeCardData.cardId} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
     }
 
     // Otherwise use the standard card components
     switch (safeCategory.categoryId) {
       case 'makeup-artist':
-        return <MakeupArtistCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
+        return <MakeupArtistCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} cardId={safeCardData._id || safeCardData.cardId} />;
       case 'interior-designer':
-        return <InteriorDesignerCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
+        return <InteriorDesignerCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} cardId={safeCardData._id || safeCardData.cardId} />;
       case 'travel-agent':
-        return <TravelAgentCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
+        return <TravelAgentCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} cardId={safeCardData._id || safeCardData.cardId} />;
       case 'ecommerce':
       case 'local-shops':
-        return <EcommerceCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} />;
+        return <EcommerceCard cardData={safeCardData} hiddenFields={safeHiddenFields} customisations={safeCustomisations} cardId={safeCardData._id || safeCardData.cardId} />;
       default:
         // Fallback to a generic card
         return (

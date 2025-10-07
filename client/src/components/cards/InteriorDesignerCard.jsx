@@ -1,4 +1,5 @@
 import React from 'react';
+import AppointmentModal from '../AppointmentModal.jsx';
 import { 
   User, 
   Mail, 
@@ -25,7 +26,7 @@ import {
   ThumbsUp
 } from 'lucide-react';
 
-const InteriorDesignerCard = ({ cardData, hiddenFields = [] }) => {
+const InteriorDesignerCard = ({ cardData, hiddenFields = [], cardId }) => {
   const getFieldValue = (fieldName, fallback = 'Not provided') => {
     const value = cardData[fieldName];
     // If the value is an object, return the fallback instead of the object
@@ -53,6 +54,9 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [] }) => {
       </a>
     );
   };
+
+  const [isApptOpen, setIsApptOpen] = React.useState(false);
+  const effectiveCardId = cardId || cardData?._id || cardData?.cardId;
 
   return (
     <div className="bg-[#1F1B24] border-2 border-pink-200 rounded-xl p-6 shadow-lg w-[24rem] mx-auto">
@@ -486,7 +490,7 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [] }) => {
         <div className='space-y-2 bg-white py-4 px-6'>
           <p className='text-[#1D40B0] text-lg font-medium italic'>Ready to Grow Your Business?</p>
           <p className='text-sm text-black leading-[1.25]'>Get a free digital marketing consultation and discover how we can help accelerate your growth.</p>
-          <a href="#" className="text-white font-semibold bg-black text-center rounded-full px-4 py-1 inline-block w-full mb-2">Book Appointment</a>
+          <button onClick={() => setIsApptOpen(true)} className="text-white font-semibold bg-black text-center rounded-full px-4 py-1 inline-block w-full mb-2">Book Appointment</button>
           <p className='text-xs text-black/80 text-center leading-[1.25] border-t border-black/40 pt-2'>Thank you for your interest! We'll contact you within 24 hours to discuss your digital marketing goals.</p>
         </div>
         <div className='px-6 py-4' style={{background: 'linear-gradient(to bottom, #1F42B1, #397EF1)'}}>
@@ -501,6 +505,7 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [] }) => {
         </a>
         </div>
       </div>
+      <AppointmentModal isOpen={isApptOpen} onClose={() => setIsApptOpen(false)} cardId={effectiveCardId} />
     </div>
   );
 };

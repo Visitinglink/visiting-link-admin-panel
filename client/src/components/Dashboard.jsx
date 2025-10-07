@@ -12,6 +12,9 @@ import {
   Database
 } from 'lucide-react';
 import { getCategories } from '../api/categories';
+import { getAllCardsDebug } from '../api/cards';
+import { getAllInquiries } from '../api/inquiries';
+import { getAllUsers } from '../api/users';
 
 const Dashboard = ({ onNavigate }) => {
   const [stats, setStats] = useState({
@@ -22,6 +25,7 @@ const Dashboard = ({ onNavigate }) => {
     users: 0
   });
   const [loading, setLoading] = useState(true);
+  const [activity, setActivity] = useState([]);
 
   useEffect(() => {
     loadStats();
@@ -34,23 +38,59 @@ const Dashboard = ({ onNavigate }) => {
       // Load categories and count templates
       console.log('Dashboard: Loading categories...');
       try {
-        const categoriesResponse = await getCategories();
-        console.log('Dashboard: Categories response:', categoriesResponse);
-        const categories = categoriesResponse.data || [];
-        console.log('Dashboard: Categories data:', categories);
-        
+        const [categoriesResponse, cardsResponse, inquiriesResponse, usersResponse] = await Promise.all([
+          getCategories(),
+          getAllCardsDebug().catch(() => ({ cards: [] })),
+          getAllInquiries().catch(() => []),
+          getAllUsers().catch(() => [])
+        ]);
+
+        const categories = categoriesResponse.data || categoriesResponse || [];
         let totalTemplates = 0;
         categories.forEach(category => {
           totalTemplates += category.templates?.length || 0;
         });
 
+        const cardsCount = Array.isArray(cardsResponse) ? cardsResponse.length : (cardsResponse?.cards?.length || cardsResponse?.length || 0);
+        const inquiriesCount = Array.isArray(inquiriesResponse) ? inquiriesResponse.length : (inquiriesResponse?.data?.length || inquiriesResponse?.inquiries?.length || 0);
+        const usersCount = Array.isArray(usersResponse) ? usersResponse.length : (usersResponse?.data?.length || usersResponse?.users?.length || 0);
+
         setStats({
           categories: categories.length,
           templates: totalTemplates,
-          cards: 85, // Mock data - replace with actual API call
-          submissions: 120, // Mock data - replace with actual API call
-          users: 100 // Mock data - replace with actual API call
+          cards: cardsCount,
+          submissions: inquiriesCount,
+          users: usersCount
         });
+
+        // Build recent activity (submissions + generated cards)
+        const inquiryItems = (Array.isArray(inquiriesResponse) ? inquiriesResponse : (inquiriesResponse?.data || [])).slice(0, 10).map((inq) => ({
+          id: inq._id,
+          type: 'submission',
+          action: `New submission from ${inq.name || inq.email || 'Unknown'}`,
+          time: inq.createdAt,
+          admin: inq.assignedTo || 'Unassigned'
+        }));
+
+        const cardArray = Array.isArray(cardsResponse) ? cardsResponse : (cardsResponse?.cards || cardsResponse || []);
+        const cardItems = cardArray.slice(0, 10).map((card) => {
+          const data = card.data || {};
+          const title = data.storeName || data.companyName || data.customCardData?.companyName || card.title || 'Card';
+          const assigned = card.clientId?.assignedTo || 'Unassigned';
+          return {
+            id: card._id,
+            type: 'generation',
+            action: `Business card generated for ${title}`,
+            time: card.createdAt || card.updatedAt,
+            admin: assigned
+          };
+        });
+
+        const combined = [...inquiryItems, ...cardItems]
+          .filter(it => it.time)
+          .sort((a, b) => new Date(b.time) - new Date(a.time))
+          .slice(0, 12);
+        setActivity(combined);
       } catch (apiError) {
         console.warn('Dashboard: API not available, using mock data:', apiError);
         // Fallback to mock data if API is not available
@@ -104,13 +144,18 @@ const Dashboard = ({ onNavigate }) => {
     }
   ];
 
-  const recentActivity = [
-    { id: 1, action: 'New submission from John Smith', time: '2 minutes ago', type: 'submission' },
-    { id: 2, action: 'Business card generated for Tech Corp', time: '15 minutes ago', type: 'generation' },
-    { id: 3, action: 'Status updated to Completed', time: '1 hour ago', type: 'update' },
-    { id: 4, action: 'New submission from Sarah Johnson', time: '2 hours ago', type: 'submission' },
-    { id: 5, action: 'QR code generated for StartupXYZ', time: '3 hours ago', type: 'qr' },
-  ];
+  const formatTime = (iso) => {
+    try {
+      const d = new Date(iso);
+      const diff = (Date.now() - d.getTime()) / 1000;
+      if (diff < 60) return `${Math.floor(diff)}s ago`;
+      if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
+      return d.toLocaleString();
+    } catch {
+      return '';
+    }
+  };
 
   const getColorClasses = (color) => {
     const colors = {
@@ -133,7 +178,7 @@ const Dashboard = ({ onNavigate }) => {
   };
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-6 space-y-6 h-screen">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
@@ -169,11 +214,11 @@ const Dashboard = ({ onNavigate }) => {
                   <div className={`p-3 rounded-lg ${getIconBgColor(stat.color)}`}>
                     <Icon className={`h-6 w-6 ${stat.color === 'blue' ? 'text-blue-600' : stat.color === 'green' ? 'text-green-600' : stat.color === 'purple' ? 'text-purple-600' : 'text-orange-600'}`} />
                   </div>
-                  <span className={`text-sm px-2 py-1 rounded-full border ${getColorClasses(stat.color)} ${
+                  {/* <span className={`text-sm px-2 py-1 rounded-full border ${getColorClasses(stat.color)} ${
                     stat.changeType === 'positive' ? 'text-green-700' : 'text-red-700'
                   }`}>
                     {stat.change}
-                  </span>
+                  </span> */}
                 </div>
                 <div>
                   <h3 className="text-sm font-medium text-gray-600 mb-1">{stat.title}</h3>
@@ -185,71 +230,40 @@ const Dashboard = ({ onNavigate }) => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="">
         {/* Recent Activity */}
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100">
           <div className="p-6 border-b border-gray-100">
             <div className="flex items-center space-x-2">
               <Activity className="h-5 w-5 text-gray-600" />
               <h2 className="text-lg font-semibold text-gray-900">Recent Activity</h2>
             </div>
           </div>
-          <div className="p-6">
+          <div className="p-6 h-[58vh] overflow-y-auto">
             <div className="space-y-4">
-              {recentActivity.map((activity) => (
-                <div key={activity.id} className="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors">
-                  <div className={`w-2 h-2 rounded-full ${
-                    activity.type === 'submission' ? 'bg-blue-500' :
-                    activity.type === 'generation' ? 'bg-green-500' :
-                    activity.type === 'update' ? 'bg-purple-500' :
-                    'bg-orange-500'
-                  }`} />
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-900">{activity.action}</p>
-                    <p className="text-xs text-gray-500">{activity.time}</p>
+              {activity.map((item) => (
+                <div key={`${item.type}-${item.id}`} className="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-colors">
+                  <div className="flex items-center space-x-3">
+                    <div className={`w-2 h-2 rounded-full ${
+                      item.type === 'submission' ? 'bg-blue-500' :
+                      item.type === 'generation' ? 'bg-green-500' :
+                      'bg-orange-500'
+                    }`} />
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{item.action}</p>
+                      <p className="text-xs text-gray-500">{formatTime(item.time)}</p>
+                    </div>
                   </div>
+                  <div className="text-xs text-gray-600">{item.admin}</div>
                 </div>
               ))}
+              {(!loading && activity.length === 0) && (
+                <div className="text-sm text-gray-500">No recent activity</div>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Quick Actions */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100">
-          <div className="p-6 border-b border-gray-100">
-            <h2 className="text-lg font-semibold text-gray-900">Quick Actions</h2>
-          </div>
-          <div className="p-6 space-y-4">
-            <button 
-              onClick={() => onNavigate?.('generator')}
-              className="w-full bg-blue-600 text-white py-3 px-4 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Generate New Card</span>
-            </button>
-            <button 
-              onClick={() => onNavigate?.('directory')}
-              className="w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-200 transition-colors flex items-center justify-center space-x-2"
-            >
-              <Building2 className="h-4 w-4" />
-              <span>Business Directory</span>
-            </button>
-            <button 
-              onClick={() => onNavigate?.('categories')}
-              className="w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-200 transition-colors flex items-center justify-center space-x-2"
-            >
-              <Database className="h-4 w-4" />
-              <span>View Categories</span>
-            </button>
-            <button 
-              onClick={() => onNavigate?.('templates')}
-              className="w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-lg font-medium hover:bg-gray-200 transition-colors flex items-center justify-center space-x-2"
-            >
-              <Settings className="h-4 w-4" />
-              <span>View Templates</span>
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

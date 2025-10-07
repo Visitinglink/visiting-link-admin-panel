@@ -179,24 +179,11 @@ export const createAppointment = async (req, res) => {
       });
     }
 
-    // Find or create user
-    let user = await User.findOne({ email });
-    if (!user) {
-      user = new User({
-        name,
-        email,
-        phone
-      });
-      await user.save();
-    } else {
-      // Update user with latest information
-      if (name && name !== user.name) user.name = name;
-      if (phone && phone !== user.phone) user.phone = phone;
-      await user.save();
-    }
+    // Link to existing user if present; do NOT create new user for public appointments
+    const existingUser = await User.findOne({ email });
 
     const appointment = new Appointment({
-      userId: user._id,
+      userId: existingUser ? existingUser._id : undefined,
       cardId,
       name,
       email,
@@ -208,20 +195,22 @@ export const createAppointment = async (req, res) => {
 
     await appointment.save();
 
-    // Add appointment to user's appointments array
-    user.appointments.push(appointment._id);
-    await user.save();
+    // If user exists, add appointment to user's appointments array
+    if (existingUser) {
+      existingUser.appointments.push(appointment._id);
+      await existingUser.save();
+    }
 
     res.status(201).json({
       success: true,
       message: 'Appointment submitted successfully',
       data: {
         ...appointment.toObject(),
-        user: {
-          id: user._id,
-          name: user.name,
-          email: user.email
-        },
+        user: existingUser ? {
+          id: existingUser._id,
+          name: existingUser.name,
+          email: existingUser.email
+        } : null,
         card: {
           id: card._id,
           title: card.title,
@@ -305,11 +294,13 @@ export const deleteAppointment = async (req, res) => {
       });
     }
 
-    // Remove appointment from user's appointments array
-    await User.findByIdAndUpdate(
-      appointment.userId,
-      { $pull: { appointments: appointment._id } }
-    );
+    // Remove appointment from user's appointments array if linked
+    if (appointment.userId) {
+      await User.findByIdAndUpdate(
+        appointment.userId,
+        { $pull: { appointments: appointment._id } }
+      );
+    }
 
     await Appointment.findByIdAndDelete(req.params.id);
 

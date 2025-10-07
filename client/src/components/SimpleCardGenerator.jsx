@@ -1144,6 +1144,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                 category={{ categoryId: selectedCategory, categoryName: schema?.name }}
                 hiddenFields={hiddenFields}
                 customisations={{}}
+                isCustom={false}
               />
             )}
           </div>

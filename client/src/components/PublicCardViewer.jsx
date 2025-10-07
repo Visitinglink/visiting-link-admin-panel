@@ -168,6 +168,10 @@ const PublicCardViewer = () => {
     return categoryMap[categoryId] || 'Business';
   };
 
+  // Ensure cardId is present in the data passed to CardRenderer
+  const cardMongoId = card.card?._id || cardId;
+  const cardDataWithId = { ...cardData, _id: cardMongoId };
+
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-4xl mx-auto px-4">
@@ -195,7 +199,7 @@ const PublicCardViewer = () => {
               return null;
             })()}
             <CardRenderer
-              cardData={cardData}
+              cardData={cardDataWithId}
               category={{ categoryId: categoryId, categoryName: getCategoryName(categoryId) }}
               hiddenFields={hiddenFields}
               customisations={customizations}
