@@ -163,7 +163,8 @@ export const createCard = async (req, res) => {
       hiddenFields: hiddenFields || [],
       customizations: customizations || {},
       isCustom: !!isCustom,
-      adminId: 'admin' // Since this is admin-only panel, always use 'admin'
+      // Attribute card creation to the authenticated admin/superadmin
+      adminId: (req.user && (req.user.username || req.user.id)) || 'admin'
     };
     
     if (process.env.DEBUG === 'true') {

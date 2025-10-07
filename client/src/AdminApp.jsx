@@ -4,6 +4,7 @@ import Dashboard from './components/Dashboard';
 import BusinessDirectory from './components/BusinessDirectory';
 import CardGenerator from './components/CardGenerator';
 import AdminManagement from './components/AdminManagement';
+import CalendarBoard from './components/CalendarBoard';
 import Sidebar from './components/Sidebar';
 import { getAuthData, clearAuthData } from './api/auth';
 
@@ -59,10 +60,13 @@ const AdminApp = () => {
     return <LoginForm onLogin={handleLogin} />;
   }
 
+  const authData = getAuthData();
+  const userRole = authData?.user?.role || 'admin';
+
   const renderCurrentPage = () => {
     switch (currentPage) {
       case 'dashboard':
-        return <Dashboard onNavigate={setCurrentPage} />;
+        return userRole === 'superadmin' ? <Dashboard onNavigate={setCurrentPage} /> : <BusinessDirectory onEditCard={handleGenerateCard} />;
       case 'directory':
         return <BusinessDirectory onEditCard={handleGenerateCard} />;
       case 'generator':
@@ -74,9 +78,11 @@ const AdminApp = () => {
           />
         );
       case 'admins':
-        return <AdminManagement />;
+        return userRole === 'superadmin' ? <AdminManagement /> : <BusinessDirectory onEditCard={handleGenerateCard} />;
+      case 'calendar':
+        return userRole === 'superadmin' ? <CalendarBoard /> : <BusinessDirectory onEditCard={handleGenerateCard} />;
       default:
-        return <Dashboard onNavigate={setCurrentPage} />;
+        return userRole === 'superadmin' ? <Dashboard onNavigate={setCurrentPage} /> : <BusinessDirectory onEditCard={handleGenerateCard} />;
     }
   };
 

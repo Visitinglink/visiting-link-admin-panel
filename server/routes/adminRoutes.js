@@ -5,7 +5,8 @@ import {
   updateAdmin,
   deleteAdmin,
   assignInquiry,
-  getAdminInquiries
+  getAdminInquiries,
+  getCalendarStats
 } from '../controllers/adminController.js';
 import { authenticateToken, requireSuperAdmin } from '../middleware/authMiddleware.js';
 
@@ -23,5 +24,6 @@ router.delete('/:id', requireSuperAdmin, deleteAdmin);
 // Inquiry assignment routes (superadmin only)
 router.put('/assign/:inquiryId', requireSuperAdmin, assignInquiry);
 router.get('/inquiries/:adminName', requireSuperAdmin, getAdminInquiries);
+router.get('/calendar-stats', requireSuperAdmin, getCalendarStats);
 
 export default router;

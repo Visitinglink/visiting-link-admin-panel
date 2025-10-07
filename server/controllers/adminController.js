@@ -1,5 +1,6 @@
 import Admin from '../models/Admin.js';
 import Inquiry from '../models/Inquiry.js';
+import Card from '../models/Card.js';
 
 // Get all admins (superadmin only)
 export const getAllAdmins = async (req, res) => {
@@ -130,5 +131,63 @@ export const getAdminInquiries = async (req, res) => {
     res.json(inquiries);
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+};
+
+// Calendar stats per admin (superadmin only)
+// Query: start=ISO end=ISO (inclusive)
+export const getCalendarStats = async (req, res) => {
+  try {
+    const { start, end, tz } = req.query;
+    const startDate = start ? new Date(start) : new Date(new Date().toDateString());
+    const endDate = end ? new Date(end) : new Date();
+    const timezone = tz || 'UTC';
+
+    // Inquiries assigned per day per admin
+    // Use updatedAt to approximate the date an inquiry was assigned/reassigned to an admin
+    const inquiriesPipeline = [
+      { $match: { updatedAt: { $gte: startDate, $lte: endDate }, assignedTo: { $ne: null } } },
+      { $project: { assignedTo: 1, updatedAt: 1, cardGenerated: 1, day: { $dateToString: { format: '%Y-%m-%d', date: '$updatedAt', timezone } } } },
+      { $group: { _id: { day: '$day', admin: '$assignedTo' }, totalInquiries: { $sum: 1 }, pendingInquiries: { $sum: { $cond: [{ $eq: ['$cardGenerated', false] }, 1, 0] } } } }
+    ];
+    const inquiriesAgg = await Inquiry.aggregate(inquiriesPipeline);
+
+    // Cards generated per day per admin (join inquiry to get assignedTo)
+    const cardsPipeline = [
+      { $match: { createdAt: { $gte: startDate, $lte: endDate } } },
+      // Group by the adminId (creator) we store on Card at creation time
+      { $project: { createdAt: 1, adminId: 1, day: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone } } } },
+      { $match: { adminId: { $ne: null } } },
+      { $group: { _id: { day: '$day', admin: '$adminId' }, totalCards: { $sum: 1 } } }
+    ];
+    const cardsAgg = await Card.aggregate(cardsPipeline);
+
+    // Combine results
+    const byDay = {};
+    const upsert = (day, admin, fields) => {
+      if (!byDay[day]) byDay[day] = {};
+      if (!byDay[day][admin]) byDay[day][admin] = { totalInquiries: 0, totalCards: 0, pendingInquiries: 0 };
+      byDay[day][admin] = { ...byDay[day][admin], ...fields };
+    };
+
+    for (const row of inquiriesAgg) {
+      const day = row._id.day; const admin = row._id.admin;
+      upsert(day, admin, { totalInquiries: row.totalInquiries, pendingInquiries: row.pendingInquiries });
+    }
+    for (const row of cardsAgg) {
+      const day = row._id.day; const admin = row._id.admin;
+      upsert(day, admin, { totalCards: row.totalCards });
+    }
+
+    // Convert to array sorted by day desc
+    const days = Object.keys(byDay).sort((a,b) => a < b ? 1 : -1).map(d => ({ day: d, admins: Object.entries(byDay[d]).map(([admin, vals]) => ({ admin, ...vals })) }));
+
+    // Also return admin creation dates to aid debugging/validation on UI if needed
+    // Not joining admin collection here to avoid extra cost; client can fetch /api/admins
+
+    res.json({ success: true, data: { days } });
+  } catch (err) {
+    console.error('getCalendarStats error:', err);
+    res.status(500).json({ success: false, message: 'Failed to load calendar stats', error: err.message });
   }
 };

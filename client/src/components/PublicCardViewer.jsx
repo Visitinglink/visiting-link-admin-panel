@@ -4,7 +4,8 @@ import {
   Loader2, 
   AlertCircle, 
   Share2, 
-  Download
+  Download,
+  Save
 } from 'lucide-react';
 import CardRenderer from './CardRenderer';
 
@@ -214,16 +215,16 @@ const PublicCardViewer = () => {
             onClick={handleShare}
             className="flex items-center space-x-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
-            <Share2 className="h-5 w-5" />
-            <span>Share Card</span>
+            <Save className="h-5 w-5" />
+            <span>Save Card</span>
           </button>
-          <button
+          {/* <button
             onClick={handleDownload}
             className="flex items-center space-x-2 px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors"
           >
             <Download className="h-5 w-5" />
             <span>Download</span>
-          </button>
+          </button> */}
         </div>
 
         {/* Footer */}

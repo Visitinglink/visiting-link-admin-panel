@@ -6,7 +6,8 @@ import {
   MessageSquare,
   LogOut, 
   Building2,
-  UserCog
+  UserCog,
+  Calendar
 } from 'lucide-react';
 
 const Sidebar = ({ currentPage, setCurrentPage, onLogout }) => {
@@ -14,14 +15,15 @@ const Sidebar = ({ currentPage, setCurrentPage, onLogout }) => {
   const authData = JSON.parse(localStorage.getItem('auth') || '{}');
   const userRole = authData.user?.role || 'admin';
   
-  const menuItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'directory', label: 'Business Directory', icon: Users },
-  ];
-
-  // Add admin management for superadmin only
+  const menuItems = [];
   if (userRole === 'superadmin') {
+    menuItems.push({ id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard });
+    menuItems.push({ id: 'directory', label: 'Business Directory', icon: Users });
     menuItems.push({ id: 'admins', label: 'Admin Management', icon: UserCog });
+    menuItems.push({ id: 'calendar', label: 'Calendar', icon: Calendar });
+  } else {
+    // Regular admins only see the directory
+    menuItems.push({ id: 'directory', label: 'Business Directory', icon: Users });
   }
 
   return (
@@ -33,7 +35,8 @@ const Sidebar = ({ currentPage, setCurrentPage, onLogout }) => {
           </div>
           <div>
             <h1 className="text-xl font-bold text-gray-900">CardGen</h1>
-            <p className="text-sm text-gray-500">Admin Panel</p>
+            {/* <p className="text-sm text-gray-500">{userRole}</p> */}
+            <p className="text-sm text-gray-700">Welcome, {authData.user?.username}</p>
           </div>
         </div>
       </div>
