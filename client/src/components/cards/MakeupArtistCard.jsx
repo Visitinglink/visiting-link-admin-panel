@@ -59,7 +59,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
   return (
     <div className="bg-[#1F1B24] border-2 border-pink-200 rounded-xl p-6 shadow-lg w-[24rem] mx-auto">
       {/* Hero Section */}
-      <div className="mb-4 flex items-center gap-4">
+      <div className="mb-8 flex items-center gap-4">
         <div>
         {!isFieldHidden('profileImage') && cardData.profileImage && (
           <div className="w-20 h-20 mx-auto rounded-full overflow-hidden border-2 border-pink-300">
@@ -95,7 +95,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
       {/* Certifications */}
       {!isFieldHidden('certifications') && (
         <div className="mb-6">
-          <div className="flex items-center mb-4">
+          <div className="flex items-center mb-3">
             <h4 className="text-xl font-bold text-white flex items-center pr-2">
               <img height={16} width={16} src="/certified-icon.svg" alt="Certified" className="mr-1 h-6 w-6" />
               Certified
@@ -112,7 +112,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
           {Array.isArray(cardData.certifications) && cardData.certifications.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {cardData.certifications.map((cert, idx) => (
-                <div key={idx} className="text-xs text-gray-800 bg-white rounded-full py-[2px] px-2 border border-pink-200">
+                <div key={idx} className="text-[12px] text-gray-800 bg-white rounded-full py-[1px] px-2 border border-pink-200">
                   {cert}
                 </div>
               ))}
@@ -157,10 +157,10 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
           {Array.isArray(cardData.services) && cardData.services.length > 0 ? (
             <div className="space-y-2">
               {cardData.services.map((service, idx) => (
-                <div key={idx} className="rounded-lg p-3 flex items-center gap-4 justify-between hover:bg-[#0093FF] duration-300">
+                <div key={idx} className="rounded-lg p-3 flex items-center gap-4 justify-between hover:bg-[#0093FF] duration-300 relative">
                   <div className='flex items-center gap-4'>
                     {service.serviceImage && (
-                      <div className="w-16 aspect-square rounded-full overflow-hidden">
+                      <div className="w-12 aspect-square rounded-full overflow-hidden">
                         <img src={service.serviceImage} alt={service.serviceName} className="w-full h-full object-cover" />
                       </div>
                     )}
@@ -174,9 +174,9 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
                     </div>
                   </div>
                   {service.price && (
-                        <span className="text-lg text-pink-100 font-semibold flex items-center">
-                          <img height={16} width={16} src="/ruppee.svg" alt="Price" className="h-4 w-4" />
-                          {service.price}
+                        <span className="text-base text-pink-100 font-semibold flex items-center absolute right-2 top-2">
+                          {/* <img height={16} width={16} src="/ruppee.svg" alt="Price" className="h-4 w-4" /> */}
+                          Rs. {service.price}
                         </span>
                   )}
                 </div>
@@ -224,24 +224,24 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
           {cardData.socialLinks && (cardData.socialLinks.instagram || cardData.socialLinks.linkedin || cardData.socialLinks.facebook) ? (
             <div className="grid grid-cols-2 justify-center gap-3">
               {cardData.socialLinks.instagram && (
-                <a href={cardData.socialLinks.instagram} target="_blank" rel="noopener noreferrer" className="text-white font-bold bg-pink-600 rounded-full px-4 py-1">
-                  <span className="flex items-center justify-center gap-2">
+                <a href={cardData.socialLinks.instagram} target="_blank" rel="noopener noreferrer" className="text-white font-bold bg-pink-600 rounded-full px-2 py-1">
+                  <span className="flex items-center justify-start gap-4">
                   <Instagram className="h-5 w-5" />
                   Instagram
                   </span>
                 </a>
               )}
               {cardData.socialLinks.linkedin && (
-                <a href={cardData.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="text-white font-bold bg-blue-700 rounded-full px-4 py-1">
-                  <span className="flex items-center justify-center gap-2">
+                <a href={cardData.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="text-white font-bold bg-blue-700 rounded-full px-2 py-1">
+                  <span className="flex items-center justify-start gap-5">
                   <Linkedin className="h-5 w-5" />
                   Linkedin
                   </span>
                 </a>
               )}
               {cardData.socialLinks.facebook && (
-                <a href={cardData.socialLinks.facebook} target="_blank" rel="noopener noreferrer" className="text-white font-bold bg-blue-600 rounded-full px-4 py-1">
-                  <span className="flex items-center justify-center gap-2">
+                <a href={cardData.socialLinks.facebook} target="_blank" rel="noopener noreferrer" className="text-white font-bold bg-blue-600 rounded-full px-2 py-1">
+                  <span className="flex items-center justify-start gap-4">
                   <Facebook className="h-5 w-5" />
                   Facebook
                   </span>
@@ -276,7 +276,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
       )}
       
       {/* Contact Us Section */}
-      <div className="mb-6 pt-4 border-t border-pink-200">
+      <div className="mb-4 pt-4 border-t border-pink-200">
         <h4 className="text-xl font-bold text-white mb-3 flex items-center">
           <img height={16} width={16} src="/contact-icon.svg" alt="Contact Us" className="mr-1 h-6 w-6" />
           Contact Us
@@ -286,7 +286,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
             <div className="flex items-center space-x-2 text-base border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
               <Mail className="h-4 w-4 text-pink-100" />
               <span className={`${isFieldEmpty('email') ? 'text-gray-400 italic' : 'text-white'}`}>
-                <a href={`mailto:${getFieldValue('email', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">{getFieldValue('email', 'Not provided')}</a>
+                <a href={`mailto:${getFieldValue('email', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">Email</a>
               </span>
             </div>
           )}
@@ -295,7 +295,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
             <div className="flex items-center space-x-2 text-base  border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
               <Phone className="h-4 w-4 text-pink-100" />
               <span className={`${isFieldEmpty('phoneNumber') ? 'text-gray-400 italic' : 'text-white'}`}>
-                <a href={`tel:${getFieldValue('phoneNumber', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">{getFieldValue('phoneNumber', 'Not provided')}</a>
+                <a href={`tel:${getFieldValue('phoneNumber', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">Phone</a>
               </span>
             </div>
           )}
@@ -304,7 +304,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
             <div className="flex items-center space-x-2 text-base  border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
               <Globe className="h-4 w-4 text-pink-100" />
               <span className={`${isFieldEmpty('website') ? 'text-gray-400 italic' : 'text-white'}`}>
-                <a href={`${getFieldValue('website', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">{getFieldValue('website', 'Not provided')}</a>
+                <a href={`${getFieldValue('website', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">Website</a>
               </span>
             </div>
           )}
@@ -313,7 +313,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
             <div className="flex items-center space-x-2 text-base  border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
               <MapPin className="h-4 w-4 text-pink-100" />
               <span className={`${isFieldEmpty('address') ? 'text-gray-400 italic' : 'text-white'}`}>
-                {getFieldValue('address', 'Not provided')}
+                Address
               </span>
             </div>
           )}
@@ -332,13 +332,13 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
 
         {/* Map Section */}
         {!isFieldHidden('mapEmbedLink') && cardData.mapEmbedLink && (
-          <div className="mt-2 flex gap-4">
+          <div className="mt-4 flex gap-4">
             <img height={16} width={16} src="/map-img.png" alt="Map" className="w-[7.5rem]" />
-            <div className="">
+            <div className="flex flex-col justify-center">
               <p className="text-white font-bold text-lg">Your Landmark</p>
-              <p className="text-white text-xs">{getFieldValue('address', 'Not provided')}</p>
-              <a href={cardData.mapEmbedLink} target="_blank" rel="noopener noreferrer" className="text-white text-sm font-medium bg-[#0157AD] rounded-full px-4 py-1 flex items-center gap-1 mt-3">
-                <img height={16} width={16} src="/map-pin.svg" alt="Location" className="h-4 w-4 mt-[1px]" />
+              <p className="text-white text-[11px]">{getFieldValue('address', 'Not provided')}</p>
+              <a href={cardData.mapEmbedLink} target="_blank" rel="noopener noreferrer" className="text-white text-sm font-medium bg-[#0157AD] rounded-full px-4 py-1 flex items-center gap-1 mt-3 w-fit">
+                <img height={16} width={16} src="/map-pin.svg" alt="Location" className="h-4 w-4" />
                 Get Direction</a>
             </div>
           </div>
@@ -356,9 +356,9 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
             Founder
           </h4> */}
           <div className="bg-transparent rounded-lg">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-4">
               {cardData.founderImage && (
-                <div className="w-20 h-20 mb-2 rounded-full overflow-hidden">
+                <div className="w-20 h-20 mb-4 rounded-full overflow-hidden">
                   <img src={cardData.founderImage} alt="Founder" className="w-full h-full object-cover" />
                 </div>
               )}
@@ -370,7 +370,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
               Founder Message
             </p>
             {!isFieldHidden('founderDescription') && (
-              <p className={`text-sm mt-1 ${isFieldEmpty('founderDescription') ? 'text-gray-400 italic' : 'text-white'}`}>
+              <p className={`text-xs mt-1 ${isFieldEmpty('founderDescription') ? 'text-gray-400 italic' : 'text-white'}`}>
                 {getFieldValue('founderDescription', 'Not provided')}
               </p>
             )}
@@ -380,8 +380,8 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
 
       {/* Team Section */}
       {!isFieldHidden('teamMembers') && (
-        <div className="mb-6">
-          <h4 className="text-lg font-semibold text-white mb-3 flex items-center">
+        <div className="mb-4">
+          <h4 className="text-lg font-semibold text-white mb-2 flex items-center">
             {/* <Users className="h-4 w-4 mr-1" /> */}
             Our Team
           </h4>
@@ -412,11 +412,11 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
         <div className="mb-6 pt-4 border-t border-pink-200">
           <img height={16} width={16} src="/testimonials.png" alt="Testimonials" className="w-24 mx-auto" />
           {Array.isArray(cardData.testimonials) && cardData.testimonials.length > 0 ? (
-            <div className="space-y-3 mt-2">
+            <div className="space-y-3 mt-4">
               {cardData.testimonials.map((testimonial, idx) => (
                 <div key={idx} className="bg-transparent">
                   <img src="/t-upper.svg" alt="Testimonial" className="w-full" />
-                  <div className="flex items-center space-x-2 mb-2">
+                  <div className="flex items-center space-x-2 mb-2 pt-2">
                     {testimonial.image && (
                       <div className="w-12 h-12 rounded-full overflow-hidden">
                         <img src={testimonial.image} alt={testimonial.name} className="w-full h-full object-cover" />
@@ -436,7 +436,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
                       )}
                     </div>
                   </div>
-                  <p className="text-base text-white italic">"{testimonial.reviewText || 'Great service!'}"</p>
+                  <p className="text-sm text-white italic pb-2">"{testimonial.reviewText || 'Great service!'}"</p>
                   <img src="/t-bottom.svg" alt="Testimonial" className="w-full" />
 
                 </div>
@@ -452,7 +452,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
 
       {/* Call to Action Section */}
       {!isFieldHidden('ctaTitle') && (
-        <div className="mb-6 pt-6 text-center">
+        <div className="mb-12 pt-4 text-center">
           <p className="text-lg font-medium text-white mb-1">
             {getFieldValue('ctaTitle', 'Ready to Transform?')}
           </p>

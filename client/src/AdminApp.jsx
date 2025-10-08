@@ -61,7 +61,11 @@ const AdminApp = () => {
   }
 
   const authData = getAuthData();
-  const userRole = authData?.user?.role || 'admin';
+  const userRole = authData?.user?.role || (authData?.isAdmin ? 'admin' : 'user');
+  
+  // Debug logging
+  console.log('AdminApp - Auth Data:', authData);
+  console.log('AdminApp - User Role:', userRole);
 
   const renderCurrentPage = () => {
     switch (currentPage) {

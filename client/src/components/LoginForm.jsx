@@ -14,7 +14,7 @@ const LoginForm = ({ onLogin }) => {
 
     try {
       const response = await adminLogin(username, password);
-      setAuthData(response);
+      setAuthData(response, true); // Mark as admin login
       onLogin(response.token);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');

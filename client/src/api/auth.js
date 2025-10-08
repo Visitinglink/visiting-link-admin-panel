@@ -2,6 +2,42 @@ const API_BASE = import.meta.env?.VITE_API_URL || 'http://localhost:5000/api';
 
 // Interfaces removed - using JavaScript
 
+// User registration
+export async function registerUser({ name, email, password, phone, businessType }) {
+  const res = await fetch(`${API_BASE}/auth/register`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ name, email, password, phone, businessType })
+  });
+  
+  if (!res.ok) {
+    const error = await res.json();
+    throw new Error(error.error || 'Registration failed');
+  }
+  
+  return res.json();
+}
+
+// User login
+export async function loginUser(email, password) {
+  const res = await fetch(`${API_BASE}/auth/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ email, password })
+  });
+  
+  if (!res.ok) {
+    const error = await res.json();
+    throw new Error(error.error || 'Login failed');
+  }
+  
+  return res.json();
+}
+
 // Login with admin credentials
 export async function adminLogin(username, password) {
   const res = await fetch(`${API_BASE}/auth/admin-login`, {
@@ -21,9 +57,19 @@ export async function adminLogin(username, password) {
 }
 
 // Store auth data in localStorage
-export function setAuthData(authData) {
-  localStorage.setItem('auth', JSON.stringify(authData));
-  localStorage.setItem('adminToken', authData.token);
+export function setAuthData(authData, isAdmin = false) {
+  const authPayload = {
+    ...authData,
+    isAdmin,
+    timestamp: Date.now()
+  };
+  
+  localStorage.setItem('auth', JSON.stringify(authPayload));
+  if (isAdmin) {
+    localStorage.setItem('adminToken', authData.token);
+  } else {
+    localStorage.setItem('userToken', authData.token);
+  }
 }
 
 // Get auth data from localStorage
@@ -36,7 +82,9 @@ export function getAuthData() {
     return {
       isAuthenticated: true,
       token: authData.token,
-      user: authData.user
+      user: authData.user,
+      isAdmin: authData.isAdmin || false,
+      timestamp: authData.timestamp
     };
   } catch {
     return null;
@@ -47,12 +95,25 @@ export function getAuthData() {
 export function clearAuthData() {
   localStorage.removeItem('auth');
   localStorage.removeItem('adminToken');
+  localStorage.removeItem('userToken');
 }
 
 // Get auth token
 export function getAuthToken() {
   const authData = getAuthData();
   return authData?.token || null;
+}
+
+// Check if user is authenticated
+export function isAuthenticated() {
+  const authData = getAuthData();
+  return authData?.isAuthenticated || false;
+}
+
+// Check if user is admin
+export function isAdmin() {
+  const authData = getAuthData();
+  return authData?.isAdmin || false;
 }
 
 // Helper function for authenticated API calls
@@ -88,4 +149,79 @@ export async function authenticatedFetch(endpoint, options = {}) {
   }
 
   return response.json();
+}
+
+// Save card for user
+export async function saveCard(cardId) {
+  const authData = getAuthData();
+  
+  if (!authData?.isAuthenticated) {
+    throw new Error('User authentication required');
+  }
+
+  // Block admin users from saving cards (they should only manage, not save)
+  if (authData.isAdmin) {
+    throw new Error('Admin users cannot save cards. Please login as a regular user.');
+  }
+
+  // Get user ID from the stored auth data
+  const userId = authData.user?._id || authData.user?.id;
+  
+  if (!userId) {
+    throw new Error('User ID not found in authentication data');
+  }
+
+  // Validate that userId is a valid MongoDB ObjectId (24 hex characters)
+  if (!/^[0-9a-fA-F]{24}$/.test(userId)) {
+    throw new Error('Invalid user ID format. Please login as a regular user.');
+  }
+
+  return authenticatedFetch(`/users/${userId}/save-card`, {
+    method: 'POST',
+    body: JSON.stringify({ cardId })
+  });
+}
+
+// Get user's saved cards
+export async function getSavedCards() {
+  const authData = getAuthData();
+  if (!authData?.isAuthenticated) {
+    throw new Error('User authentication required');
+  }
+
+  // Block admin users from accessing user saved cards
+  if (authData.isAdmin) {
+    throw new Error('Admin users cannot access saved cards. Please login as a regular user.');
+  }
+
+  // Get user ID from the stored auth data
+  const userId = authData.user?._id || authData.user?.id;
+  if (!userId) {
+    throw new Error('User ID not found in authentication data');
+  }
+
+  // Validate that userId is a valid MongoDB ObjectId
+  if (!/^[0-9a-fA-F]{24}$/.test(userId)) {
+    throw new Error('Invalid user ID format. Please login as a regular user.');
+  }
+
+  return authenticatedFetch(`/users/${userId}/saved-cards`);
+}
+
+// Remove saved card
+export async function removeSavedCard(cardId) {
+  const authData = getAuthData();
+  if (!authData?.isAuthenticated) {
+    throw new Error('User authentication required');
+  }
+
+  // Get user ID from the stored auth data
+  const userId = authData.user?._id || authData.user?.id;
+  if (!userId) {
+    throw new Error('User ID not found in authentication data');
+  }
+
+  return authenticatedFetch(`/users/${userId}/saved-cards/${cardId}`, {
+    method: 'DELETE'
+  });
 }

@@ -9,11 +9,12 @@ import {
   UserCog,
   Calendar
 } from 'lucide-react';
+import { getAuthData } from '../api/auth';
 
 const Sidebar = ({ currentPage, setCurrentPage, onLogout }) => {
   // Get user role from auth data
-  const authData = JSON.parse(localStorage.getItem('auth') || '{}');
-  const userRole = authData.user?.role || 'admin';
+  const authData = getAuthData();
+  const userRole = authData?.user?.role || 'admin';
   
   const menuItems = [];
   if (userRole === 'superadmin') {
