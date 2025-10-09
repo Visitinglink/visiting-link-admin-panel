@@ -68,7 +68,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
         )}
         </div>
         <div>
-          <h3 className="text-2xl font-bold text-white mb-1">
+          <h3 className="text-[22px] font-bold text-white mb-1">
             {getFieldValue('companyName', 'Company Name')}
           </h3>
           {!isFieldHidden('tagline') && (
@@ -91,6 +91,29 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
           </p>
         </div>
       )}
+      {/* Features */}
+      {!isFieldHidden('features') && Array.isArray(cardData.features) && cardData.features.length > 0 && (
+        <div className="mb-4 pt-2">
+          <div className="grid grid-cols-3 gap-4">
+            {cardData.features.map((feature, idx) => (
+              <div key={idx} className="flex flex-col items-center gap-2">
+                {feature.image && (
+                  <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
+                    <img src={feature.image} alt={feature.title} className="w-full h-full object-cover" />
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-white text-center">{feature.title || 'Feature'}</p>
+                  {feature.description && (
+                    <p className="text-xs text-gray-300 whitespace-pre-wrap break-words text-center leading-[1.15] mt-1">{feature.description}</p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
 
       {/* Certifications */}
       {!isFieldHidden('certifications') && (
@@ -188,31 +211,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
         </div>
       )}
 
-      {/* Features */}
-      {!isFieldHidden('features') && Array.isArray(cardData.features) && cardData.features.length > 0 && (
-        <div className="mb-6 pt-4 border-t border-pink-200">
-          <div className='flex items-center justify-between mb-3'>
-            <h4 className="text-xl font-bold text-white flex items-center">Key Features</h4>
-          </div>
-          <div className="grid grid-cols-3 gap-4">
-            {cardData.features.map((feature, idx) => (
-              <div key={idx} className="flex flex-col items-center gap-2">
-                {feature.image && (
-                  <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
-                    <img src={feature.image} alt={feature.title} className="w-full h-full object-cover" />
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <p className="text-xs font-medium text-white text-center">{feature.title || 'Feature'}</p>
-                  {feature.description && (
-                    <p className="text-xs text-gray-300 whitespace-pre-wrap break-words text-center leading-[1.15] mt-1">{feature.description}</p>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+
 
       {/* Follow Us Section */}
       {!isFieldHidden('socialLinks') && (
@@ -343,6 +342,22 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
             </div>
           </div>
         )}
+
+        {/* App Download Section */}
+        {!isFieldHidden('appDownloadLink') && (cardData.appStoreUrl || cardData.playStoreUrl) && (
+          <div className="flex gap-4 w-[90%] mx-auto mt-3 items-end justify-center">
+            {cardData.appStoreUrl && (
+              <a href={cardData.appStoreUrl} target="_blank" rel="noopener noreferrer" className=" cursor-pointer">
+              <img height={16} width={16} src="/apple-download.svg" alt="App Download" className="w-36" />
+              </a>
+            )}
+            {cardData.playStoreUrl && (
+              <a href={cardData.playStoreUrl} target="_blank" rel="noopener noreferrer" className="cursor-pointer">
+              <img height={16} width={16} src="/g-play-download.svg" alt="App Download" className="w-36" />
+              </a>
+            )}
+          </div>
+        )}
       </div>
 
 
@@ -356,9 +371,9 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
             Founder
           </h4> */}
           <div className="bg-transparent rounded-lg">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 mb-4">
               {cardData.founderImage && (
-                <div className="w-20 h-20 mb-4 rounded-full overflow-hidden">
+                <div className="w-20 h-20 rounded-full overflow-hidden">
                   <img src={cardData.founderImage} alt="Founder" className="w-full h-full object-cover" />
                 </div>
               )}
@@ -366,7 +381,7 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
                 {getFieldValue('founderName', 'Not provided')}
               </p>
             </div>
-            <p className="text-base font-medium text-white">
+            <p className="text-sm font-medium text-white">
               Founder Message
             </p>
             {!isFieldHidden('founderDescription') && (
@@ -381,14 +396,14 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
       {/* Team Section */}
       {!isFieldHidden('teamMembers') && (
         <div className="mb-4">
-          <h4 className="text-lg font-semibold text-white mb-2 flex items-center">
+          <h4 className="text-base font-semibold text-white mb-2 flex items-center">
             {/* <Users className="h-4 w-4 mr-1" /> */}
             Our Team
           </h4>
           {Array.isArray(cardData.teamMembers) && cardData.teamMembers.length > 0 ? (
             <div className="flex gap-2">
               {cardData.teamMembers.map((member, idx) => (
-                <div key={idx} className="rounded-lg p-2 space-y-2 flex flex-col items-center">
+                <div key={idx} className="rounded-lg py-0.5 space-y-2 flex flex-col items-center">
                   {member.image && (
                     <div className="w-16 h-16 rounded-full overflow-hidden">
                       <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
@@ -414,29 +429,29 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
           {Array.isArray(cardData.testimonials) && cardData.testimonials.length > 0 ? (
             <div className="space-y-3 mt-4">
               {cardData.testimonials.map((testimonial, idx) => (
-                <div key={idx} className="bg-transparent">
+                <div key={idx} className="bg-transparent w-[85%] mx-auto">
                   <img src="/t-upper.svg" alt="Testimonial" className="w-full" />
                   <div className="flex items-center space-x-2 mb-2 pt-2">
                     {testimonial.image && (
-                      <div className="w-12 h-12 rounded-full overflow-hidden">
+                      <div className="w-8 h-8 rounded-full overflow-hidden">
                         <img src={testimonial.image} alt={testimonial.name} className="w-full h-full object-cover" />
                       </div>
                     )}
                     <div>
-                      <p className="text-lg font-medium text-white">{testimonial.name || 'Customer'}</p>
+                      <p className="text-xs font-medium text-white">{testimonial.name || 'Customer'}</p>
                       {testimonial.rating && (
                         <div className="flex items-center">
                           {[...Array(5)].map((_, i) => (
                             <Star
                               key={i}
-                              className={`h-3 w-3 ${i < testimonial.rating ? 'text-yellow-400 fill-current' : 'text-gray-300'}`}
+                              className={`h-2 w-2 ${i < testimonial.rating ? 'text-yellow-400 fill-current' : 'text-gray-300'}`}
                             />
                           ))}
                         </div>
                       )}
                     </div>
                   </div>
-                  <p className="text-sm text-white italic pb-2">"{testimonial.reviewText || 'Great service!'}"</p>
+                  <p className="text-xs text-white italic pb-2">"{testimonial.reviewText || 'Great service!'}"</p>
                   <img src="/t-bottom.svg" alt="Testimonial" className="w-full" />
 
                 </div>
@@ -501,15 +516,15 @@ const MakeupArtistCard = ({ cardData, hiddenFields = [], cardId }) => {
           <p className='text-xs text-black/80 text-center leading-[1.25] border-t border-black/40 pt-2'>Thank you for your interest! We'll contact you within 24 hours to discuss your digital marketing goals.</p>
         </div>
         <div className='px-6 py-4' style={{background: 'linear-gradient(to bottom, #1F42B1, #397EF1)'}}>
-        <a href={`tel:${cardData.phoneNumber || cardData.phone}`} className='text-blue-600 font-semibold bg-white text-center rounded-lg px-4 py-2 inline-block w-full mb-2'>
-          Start Your Growth Journey
+        <a href={`${cardData.website}`} className='text-blue-600 font-semibold bg-white text-center rounded-lg px-4 py-2 inline-block w-full mb-2'>
+          Visit Website
         </a>
-        <a href={`mailto:${cardData.email}`} className='text-white font-semibold bg-[#ffffff38] border-2 border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
-          Free Strategy Call
+        <a href={`tel:${cardData.phoneNumber}`} className='text-white font-semibold bg-[#ffffff38] border-2 border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
+          Urgent ? Call Now
         </a>
-        <a href="#" className='text-white font-semibold bg-[#ffffff38] border border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
+        <button onClick={() => setIsApptOpen(true)} className='text-white font-semibold bg-[#ffffff38] border border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
           Save Contact
-        </a>
+        </button>
         </div>
       </div>
       <AppointmentModal isOpen={isApptOpen} onClose={() => setIsApptOpen(false)} cardId={effectiveCardId} />

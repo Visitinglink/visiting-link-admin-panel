@@ -525,7 +525,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         return (
           <div key={fieldName} className={`space-y-2 ${isHidden ? 'opacity-50 bg-gray-50 p-3 rounded-lg border border-gray-200' : ''}`}>
             <div className="flex items-center justify-between">
-              <label className={`block text-sm font-medium ${isHidden ? 'text-gray-500' : 'text-gray-700'}`}>
+              <label className={`block text-lg font-medium ${isHidden ? 'text-gray-500' : 'text-gray-700'}`}>
                 {fieldConfig.label}
                 {fieldConfig.required && <span className="text-red-500 ml-1">*</span>}
                 {isHidden && <span className="ml-2 text-xs text-gray-400">(Hidden from card)</span>}
@@ -599,7 +599,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         return (
           <div key={fieldName} className={`space-y-2 ${isHidden ? 'opacity-50 bg-gray-50 p-3 rounded-lg border border-gray-200' : ''}`}>
             <div className="flex items-center justify-between">
-              <label className={`block text-sm font-medium ${isHidden ? 'text-gray-500' : 'text-gray-700'}`}>
+              <label className={`block text-lg font-medium ${isHidden ? 'text-gray-500' : 'text-gray-700'}`}>
                 {fieldConfig.label}
                 {fieldConfig.required && <span className="text-red-500 ml-1">*</span>}
                 {isHidden && <span className="ml-2 text-xs text-gray-400">(Hidden from card)</span>}
@@ -650,7 +650,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         return (
           <div key={fieldName} className={`space-y-2 ${isHidden ? 'opacity-50 bg-gray-50 p-3 rounded-lg border border-gray-200' : ''}`}>
             <div className="flex items-center justify-between">
-              <label className={`block text-sm font-medium ${isHidden ? 'text-gray-500' : 'text-gray-700'}`}>
+              <label className={`block text-lg font-medium ${isHidden ? 'text-gray-500' : 'text-gray-700'}`}>
                 {fieldConfig.label}
                 {fieldConfig.required && <span className="text-red-500 ml-1">*</span>}
                 {isHidden && <span className="ml-2 text-xs text-gray-400">(Hidden from card)</span>}
@@ -691,7 +691,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           return (
             <div key={fieldName} className={`space-y-2 ${isHidden ? 'opacity-50 bg-gray-50 p-3 rounded-lg border border-gray-200' : ''}`}>
               <div className="flex items-center justify-between">
-                <label className={`block text-sm font-medium ${isHidden ? 'text-gray-500' : 'text-gray-700'}`}>
+                <label className={`block text-lg font-medium ${isHidden ? 'text-gray-500' : 'text-gray-700'}`}>
                   {fieldConfig.label}
                   {fieldConfig.required && <span className="text-red-500 ml-1">*</span>}
                   {isHidden && <span className="ml-2 text-xs text-gray-400">(Hidden from card)</span>}
@@ -754,7 +754,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           return (
             <div key={fieldName} className={`space-y-2 ${isHidden ? 'opacity-50 bg-gray-50 p-3 rounded-lg border border-gray-200' : ''}`}>
               <div className="flex items-center justify-between">
-                <label className={`block text-sm font-medium ${isHidden ? 'text-gray-500' : 'text-gray-700'}`}>
+                <label className={`block text-lg font-medium ${isHidden ? 'text-gray-500' : 'text-gray-700'}`}>
                   {fieldConfig.label}
                   {fieldConfig.required && <span className="text-red-500 ml-1">*</span>}
                   {isHidden && <span className="ml-2 text-xs text-gray-400">(Hidden from card)</span>}
@@ -810,7 +810,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           return (
             <div key={fieldName} className={`space-y-2 ${isHidden ? 'opacity-50 bg-gray-50 p-3 rounded-lg border border-gray-200' : ''}`}>
               <div className="flex items-center justify-between">
-                <label className={`block text-sm font-medium ${isHidden ? 'text-gray-500' : 'text-gray-700'}`}>
+                <label className={`block text-lg font-medium ${isHidden ? 'text-gray-500' : 'text-gray-700'}`}>
                   {fieldConfig.label}
                   {fieldConfig.required && <span className="text-red-500 ml-1">*</span>}
                   {isHidden && <span className="ml-2 text-xs text-gray-400">(Hidden from card)</span>}
@@ -936,7 +936,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         return (
           <div key={fieldName} className={`space-y-2 ${isHidden ? 'opacity-50 bg-gray-50 p-3 rounded-lg border border-gray-200' : ''}`}>
             <div className="flex items-center justify-between">
-              <label className={`block text-sm font-medium ${isHidden ? 'text-gray-500' : 'text-gray-700'}`}>
+              <label className={`block text-lg font-medium ${isHidden ? 'text-gray-500' : 'text-gray-700'}`}>
                 {fieldConfig.label}
                 {fieldConfig.required && <span className="text-red-500 ml-1">*</span>}
                 {isHidden && <span className="ml-2 text-xs text-gray-400">(Hidden from card)</span>}

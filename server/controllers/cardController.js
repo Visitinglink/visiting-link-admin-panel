@@ -27,12 +27,7 @@ export const getCardById = async (req, res) => {
     const card = await Card.findById(req.params.id);
     if (!card) return res.status(404).json({ error: "Card not found" });
 
-    // Increment view count for public cards
-    if (card.isPublic) {
-      card.views += 1;
-      card.lastViewed = new Date();
-      await card.save();
-    }
+    // Note: view count is handled exclusively by the /:id/view endpoint to avoid race conditions
 
     // Generate shareable link and QR dynamically
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
@@ -395,22 +390,23 @@ export const updatePaymentStatus = async (req, res) => {
 // @access  Public
 export const updateViewCount = async (req, res) => {
   try {
-    const card = await Card.findById(req.params.id);
-    
-    if (!card) {
+    const updated = await Card.findByIdAndUpdate(
+      req.params.id,
+      { 
+        $inc: { views: 1 },
+        $set: { lastViewed: new Date() }
+      },
+      { new: true, projection: { views: 1, lastViewed: 1 } }
+    );
+
+    if (!updated) {
       return res.status(404).json({ error: 'Card not found' });
     }
 
-    // Increment view count
-    card.views = (card.views || 0) + 1;
-    card.lastViewed = new Date();
-    
-    await card.save();
-
     res.json({
       success: true,
-      views: card.views,
-      lastViewed: card.lastViewed
+      views: updated.views || 0,
+      lastViewed: updated.lastViewed
     });
   } catch (err) {
     console.error('Update view count error:', err);

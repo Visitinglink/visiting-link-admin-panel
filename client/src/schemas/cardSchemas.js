@@ -8,11 +8,7 @@ export const cardSchemas = {
       companyName: { type: 'text', label: 'Company Name', required: true },
       tagline: { type: 'text', label: 'Tagline', required: false },
       aboutUs: { type: 'textarea', label: 'About Us', required: false },
-      
-      // Certifications
-      certifications: { type: 'array', label: 'Certifications', itemType: 'text', required: false },
-      certificationsText: { type: 'text', label: 'Certification Description', required: false },
-      
+
       // Features
       features: {
         type: 'array',
@@ -24,7 +20,11 @@ export const cardSchemas = {
         },
         required: false
       },
-      
+
+      // Certifications
+      certifications: { type: 'array', label: 'Certifications', itemType: 'text', required: false },
+      certificationsText: { type: 'text', label: 'Certification Description', required: false },
+            
       // Work & Services
       workImages: { type: 'array', label: 'Work Images', itemType: 'image', required: false },
       services: { 
@@ -51,19 +51,7 @@ export const cardSchemas = {
         required: false
       },
       clientLogos: { type: 'array', label: 'Client Logos', itemType: 'image', required: false },
-      
-      // Testimonials
-      testimonials: {
-        type: 'array',
-        label: 'Testimonials',
-        itemSchema: {
-          name: { type: 'text', label: 'Customer Name', required: true },
-          reviewText: { type: 'textarea', label: 'Review Text', required: true },
-          rating: { type: 'select', label: 'Rating', options: ['1', '2', '3', '4', '5'], required: false },
-          image: { type: 'image', label: 'Customer Image', required: false }
-        },
-        required: false
-      },
+
       
       // Contact Info
       email: { type: 'email', label: 'Email', required: false },
@@ -71,6 +59,8 @@ export const cardSchemas = {
       website: { type: 'url', label: 'Website', required: false },
       address: { type: 'textarea', label: 'Address', required: false },
       mapEmbedLink: { type: 'url', label: 'Map Embed Link', required: false },
+      appStoreUrl: { type: 'url', label: 'App Store URL', required: false },
+      playStoreUrl: { type: 'url', label: 'Play Store URL', required: false },
       
       // Founder & Team
       founderImage: { type: 'image', label: 'Founder Image', required: false },
@@ -87,6 +77,18 @@ export const cardSchemas = {
         required: false
       },
       
+      // Testimonials
+      testimonials: {
+        type: 'array',
+        label: 'Testimonials',
+        itemSchema: {
+          name: { type: 'text', label: 'Customer Name', required: true },
+          reviewText: { type: 'textarea', label: 'Review Text', required: true },
+          rating: { type: 'select', label: 'Rating', options: ['1', '2', '3', '4', '5'], required: false },
+          image: { type: 'image', label: 'Customer Image', required: false }
+        },
+        required: false
+      },      
       // CTA
       ctaTitle: { type: 'text', label: 'CTA Title', required: false },
       ctaSubtitle: { type: 'text', label: 'CTA Subtitle', required: false },
@@ -111,10 +113,6 @@ export const cardSchemas = {
       tagline: { type: 'text', label: 'Tagline', required: false },
       aboutUs: { type: 'textarea', label: 'About Us', required: false },
       
-      // Certifications
-      certifications: { type: 'array', label: 'Certifications', itemType: 'text', required: false },
-      certificationsText: { type: 'text', label: 'Certification Description', required: false },
-      
       // Features
       features: {
         type: 'array',
@@ -126,7 +124,11 @@ export const cardSchemas = {
         },
         required: false
       },
-      
+
+      // Certifications
+      certifications: { type: 'array', label: 'Certifications', itemType: 'text', required: false },
+      certificationsText: { type: 'text', label: 'Certification Description', required: false },
+            
       // Work & Services
       workImages: { type: 'array', label: 'Work Images', itemType: 'image', required: false },
       services: { 
@@ -139,19 +141,6 @@ export const cardSchemas = {
           price: { type: 'text', label: 'Price', required: false }
         },
         required: false 
-      },
-      
-      // Testimonials
-      testimonials: {
-        type: 'array',
-        label: 'Testimonials',
-        itemSchema: {
-          name: { type: 'text', label: 'Customer Name', required: true },
-          reviewText: { type: 'textarea', label: 'Review Text', required: true },
-          rating: { type: 'select', label: 'Rating', options: ['1', '2', '3', '4', '5'], required: false },
-          image: { type: 'image', label: 'Customer Image', required: false }
-        },
-        required: false
       },
       
       // Social & Clients
@@ -173,6 +162,8 @@ export const cardSchemas = {
       website: { type: 'url', label: 'Website', required: false },
       address: { type: 'textarea', label: 'Address', required: false },
       mapEmbedLink: { type: 'url', label: 'Map Embed Link', required: false },
+      appStoreUrl: { type: 'url', label: 'App Store URL', required: false },
+      playStoreUrl: { type: 'url', label: 'Play Store URL', required: false },
       
       // Founder & Team
       founderImage: { type: 'image', label: 'Founder Image', required: false },
@@ -185,6 +176,19 @@ export const cardSchemas = {
           name: { type: 'text', label: 'Name', required: true },
           post: { type: 'text', label: 'Post/Position', required: false },
           image: { type: 'image', label: 'Profile Image', required: false }
+        },
+        required: false
+      },
+
+      // Testimonials
+      testimonials: {
+        type: 'array',
+        label: 'Testimonials',
+        itemSchema: {
+          name: { type: 'text', label: 'Customer Name', required: true },
+          reviewText: { type: 'textarea', label: 'Review Text', required: true },
+          rating: { type: 'select', label: 'Rating', options: ['1', '2', '3', '4', '5'], required: false },
+          image: { type: 'image', label: 'Customer Image', required: false }
         },
         required: false
       },
@@ -252,7 +256,7 @@ export const cardSchemas = {
         },
         required: false 
       },
-      galleryImages: { type: 'array', label: 'Gallery Images', itemType: 'image', required: false },
+      
       
       // Testimonials
       testimonials: {
@@ -286,6 +290,8 @@ export const cardSchemas = {
       website: { type: 'url', label: 'Website', required: false },
       address: { type: 'textarea', label: 'Address', required: false },
       mapEmbedLink: { type: 'url', label: 'Map Embed Link', required: false },
+      appStoreUrl: { type: 'url', label: 'App Store URL', required: false },
+      playStoreUrl: { type: 'url', label: 'Play Store URL', required: false },
       
       // Founder & Team
       founderImage: { type: 'image', label: 'Founder Image', required: false },
@@ -302,6 +308,7 @@ export const cardSchemas = {
         required: false
       },
       
+      galleryImages: { type: 'array', label: 'Gallery Images', itemType: 'image', required: false },
       // CTA
       ctaTitle: { type: 'text', label: 'CTA Title', required: false },
       ctaSubtitle: { type: 'text', label: 'CTA Subtitle', required: false },
@@ -326,9 +333,6 @@ export const cardSchemas = {
       tagline: { type: 'text', label: 'Tagline', required: false },
       aboutUs: { type: 'textarea', label: 'About Us', required: false },
       
-      // Certifications
-      certifications: { type: 'array', label: 'Certifications', itemType: 'text', required: false },
-      certificationsText: { type: 'text', label: 'Certification Description', required: false },
       
       // Features
       features: {
@@ -341,7 +345,13 @@ export const cardSchemas = {
         },
         required: false
       },
+            
       
+      // Certifications
+      certifications: { type: 'array', label: 'Certifications', itemType: 'text', required: false },
+      certificationsText: { type: 'text', label: 'Certification Description', required: false },
+
+
       // Products & Categories
       categories: {
         type: 'array',
@@ -380,18 +390,6 @@ export const cardSchemas = {
         required: false
       },
       
-      // Testimonials
-      testimonials: {
-        type: 'array',
-        label: 'Testimonials',
-        itemSchema: {
-          name: { type: 'text', label: 'Customer Name', required: true },
-          reviewText: { type: 'textarea', label: 'Review Text', required: true },
-          rating: { type: 'select', label: 'Rating', options: ['1', '2', '3', '4', '5'], required: false },
-          image: { type: 'image', label: 'Customer Image', required: false }
-        },
-        required: false
-      },
       
       // Social Links
       socialLinks: {
@@ -411,6 +409,8 @@ export const cardSchemas = {
       website: { type: 'url', label: 'Website', required: false },
       address: { type: 'textarea', label: 'Address', required: false },
       mapEmbedLink: { type: 'url', label: 'Map Embed Link', required: false },
+      appStoreUrl: { type: 'url', label: 'App Store URL', required: false },
+      playStoreUrl: { type: 'url', label: 'Play Store URL', required: false },
       
       // Founder & Team
       founderImage: { type: 'image', label: 'Founder Image', required: false },
@@ -426,6 +426,19 @@ export const cardSchemas = {
         },
         required: false
       },
+
+        // Testimonials
+        testimonials: {
+          type: 'array',
+          label: 'Testimonials',
+          itemSchema: {
+            name: { type: 'text', label: 'Customer Name', required: true },
+            reviewText: { type: 'textarea', label: 'Review Text', required: true },
+            rating: { type: 'select', label: 'Rating', options: ['1', '2', '3', '4', '5'], required: false },
+            image: { type: 'image', label: 'Customer Image', required: false }
+          },
+          required: false
+        },
       
       // CTA
       ctaTitle: { type: 'text', label: 'CTA Title', required: false },

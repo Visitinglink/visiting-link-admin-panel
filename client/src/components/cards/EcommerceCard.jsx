@@ -62,7 +62,7 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
   return (
     <div className="bg-white border border-black rounded-3xl p-6 w-[24rem] mx-auto">
       {/* Hero Section */}
-      <div className="flex items-center gap-4 mb-4">
+      <div className="flex items-center gap-4 mb-6">
         <div>
         {!isFieldHidden('logo') && cardData.logo && (
           <div className="w-20 h-20 mx-auto rounded-full overflow-hidden border-2 border-purple-300 bg-white flex items-center justify-center">
@@ -71,7 +71,7 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
         )}
         </div>
         <div>
-        <h3 className="text-xl font-bold text-gray-900 mb-1">
+        <h3 className="text-[22px] font-bold text-gray-900 mb-1">
           {getFieldValue('storeName', 'Store Name')}
         </h3>
         {!isFieldHidden('tagline') && (
@@ -84,7 +84,7 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
 
       {/* About Us Section */}
       {!isFieldHidden('aboutUs') && (
-        <div className="mb-0 pt-4">
+        <div className="py-4">
           <h4 className="text-xl font-bold text-black mb-2 flex items-center justify-start gap-2 leading-[1]">
             <img height={16} width={16} src="/e-commerce/about-us.svg" alt="About Us" className="h-7 w-7" />
             About US
@@ -95,8 +95,41 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
         </div>
       )}
 
+            {/* Features */}
+      {!isFieldHidden('features') && Array.isArray(cardData.features) && cardData.features.length > 0 && (
+        <div className="mb-6">
+          {/* <div className='flex items-center justify-between mb-4'>
+            <h4 className="text-xl font-bold text-black flex items-center justify-start gap-2">
+              <img height={16} width={16} src="/services-icon.svg" alt="Features" className="h-8 w-8" />
+              Features
+            </h4>
+          </div> */}
+          {Array.isArray(cardData.features) && cardData.features.length > 0 ? (
+            <div className="grid grid-cols-4 gap-3">
+              {cardData.features.map((feature, idx) => (
+                <div key={idx} className="flex flex-col items-center gap-2">
+                  {feature.image && (
+                    <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
+                      <img src={feature.image} alt={feature.title} className="w-full h-full object-cover" />
+                    </div>
+                  )}
+                  <div className="min-w-0">
+                    <p className="text-[11px] leading-[1.15] font-medium text-gray-900 text-center">{feature.title || 'Feature'}</p>
+                    {feature.description && (
+                      <p className="text-[10px] text-gray-700 whitespace-pre-wrap break-words text-center leading-[1.15] mt-1">{feature.description}</p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-gray-400 italic">No features added yet</p>
+          )}
+        </div>
+      )}
+
       {/* Certifications */}
-      {!isFieldHidden('certifications') && cardData.certificationsText && (
+      {!isFieldHidden('certifications') && (cardData.certificationsText || cardData.certifications.length > 0) && (
         <div className="mb-6 pt-4 border-t border-purple-200">
           <div className="flex items-center mb-2">
             <h4 className="text-xl font-bold text-black flex items-center">
@@ -114,7 +147,7 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
           {Array.isArray(cardData.certifications) && cardData.certifications.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {cardData.certifications.map((cert, idx) => (
-                <div key={idx} className="text-sm text-gray-600 bg-white rounded-full py-1 px-2 border border-purple-200">
+                <div key={idx} className="text-xs text-gray-800 bg-white rounded-full py-0.5 px-2 border border-purple-200">
                   {cert}
                 </div>
               ))}
@@ -125,44 +158,12 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
         </div>
       )}
 
-      {/* Features */}
-      {!isFieldHidden('features') && Array.isArray(cardData.features) && cardData.features.length > 0 && (
-        <div className="mb-6">
-          <div className='flex items-center justify-between mb-4'>
-            {/* <h4 className="text-xl font-bold text-black flex items-center justify-start gap-2">
-              <img height={16} width={16} src="/services-icon.svg" alt="Features" className="h-8 w-8" />
-              Features
-            </h4> */}
-          </div>
-          {Array.isArray(cardData.features) && cardData.features.length > 0 ? (
-            <div className="grid grid-cols-3 gap-4">
-              {cardData.features.map((feature, idx) => (
-                <div key={idx} className="flex flex-col items-center gap-2">
-                  {feature.image && (
-                    <div className="w-10 h-10 rounded-full overflow-hidden flex-shrink-0">
-                      <img src={feature.image} alt={feature.title} className="w-full h-full object-cover" />
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium text-gray-900 text-center">{feature.title || 'Feature'}</p>
-                    {feature.description && (
-                      <p className="text-xs text-gray-700 whitespace-pre-wrap break-words text-center leading-[1.15] mt-1">{feature.description}</p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-gray-400 italic">No features added yet</p>
-          )}
-        </div>
-      )}
 
       {/* Shopping Categories */}
       {!isFieldHidden('categories') && (
         <div className="mb-6 pt-4 border-t border-purple-200">
           <div className='flex items-center justify-between mb-4'>
-          <h4 className="text-xl font-bold text-black flex items-center justify-start gap-1 leading-[1]">
+          <h4 className="text-lg font-bold text-black flex items-center justify-start gap-1 leading-[1]">
             <img height={16} width={16} src="/e-commerce/shopping-catagories.svg" alt="Shopping Categories" className="mr-1 h-6 w-6" />
             Shopping Categories
           </h4>
@@ -294,7 +295,7 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
 
 
       {/* Contact Us Section */}
-      <div className="mb-6 pt-4 border-t border-pink-200">
+      <div className="mb-4 pt-4 border-t border-pink-200">
         <h4 className="text-xl font-bold text-black mb-3 flex items-center">
           <img height={16} width={16} src="/e-commerce/contact-us.svg" alt="Contact Us" className="mr-1 h-6 w-6" />
           Contact Us
@@ -304,7 +305,7 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
             <div className="flex items-center space-x-2 text-base border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
               <Mail className="h-4 w-4 text-pink-100" />
               <span className={`${isFieldEmpty('email') ? 'text-gray-400 italic' : 'text-white'}`}>
-                <a href={`mailto:${getFieldValue('email', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">{getFieldValue('email', 'Not provided')}</a>
+                <a href={`mailto:${getFieldValue('email', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">Email</a>
               </span>
             </div>
           )}
@@ -313,7 +314,7 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
             <div className="flex items-center space-x-2 text-base  border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
               <Phone className="h-4 w-4 text-pink-100" />
               <span className={`${isFieldEmpty('phoneNumber') ? 'text-gray-400 italic' : 'text-white'}`}>
-                <a href={`tel:${getFieldValue('phoneNumber', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">{getFieldValue('phoneNumber', 'Not provided')}</a>
+                <a href={`tel:${getFieldValue('phoneNumber', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">Phone</a>
               </span>
             </div>
           )}
@@ -322,7 +323,7 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
             <div className="flex items-center space-x-2 text-base  border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
               <Globe className="h-4 w-4 text-pink-100" />
               <span className={`${isFieldEmpty('website') ? 'text-gray-400 italic' : 'text-white'}`}>
-                <a href={`${getFieldValue('website', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">{getFieldValue('website', 'Not provided')}</a>
+                <a href={`${getFieldValue('website', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">Website</a>
               </span>
             </div>
           )}
@@ -331,7 +332,7 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
             <div className="flex items-center space-x-2 text-base  border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
               <MapPin className="h-4 w-4 text-pink-100" />
               <span className={`${isFieldEmpty('address') ? 'text-gray-400 italic' : 'text-white'}`}>
-                {getFieldValue('address', 'Not provided')}
+                Address
               </span>
             </div>
           )}
@@ -350,15 +351,31 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
 
         {/* Map Section */}
         {!isFieldHidden('mapEmbedLink') && cardData.mapEmbedLink && (
-          <div className="mt-2 flex gap-4">
+          <div className="mt-4 flex gap-4">
             <img height={16} width={16} src="/map-img.png" alt="Map" className="w-[7.5rem]" />
             <div className="">
               <p className="text-black font-bold text-lg">Your Landmark</p>
-              <p className="text-black text-xs">{getFieldValue('address', 'Not provided')}</p>
-              <a href={cardData.mapEmbedLink} target="_blank" rel="noopener noreferrer" className="text-white text-sm font-medium bg-[#0157AD] rounded-full px-4 py-1 flex items-center gap-1 mt-3">
+              <p className="text-black text-xs pr-2">{getFieldValue('address', 'Not provided')}</p>
+              <a href={cardData.mapEmbedLink} target="_blank" rel="noopener noreferrer" className="text-white text-sm font-medium bg-[#0157AD] rounded-full px-4 py-1 flex items-center gap-1 mt-3 w-fit">
                 <img height={16} width={16} src="/map-pin.svg" alt="Location" className="h-4 w-4 mt-[1px]" />
                 Get Direction</a>
             </div>
+          </div>
+        )}
+
+        {/* App Download Section */}
+        {!isFieldHidden('appDownloadLink') && (cardData.appStoreUrl || cardData.playStoreUrl) && (
+          <div className="flex gap-4 w-[90%] mx-auto mt-3 items-end justify-center">
+            {cardData.appStoreUrl && (
+              <a href={cardData.appStoreUrl} target="_blank" rel="noopener noreferrer" className=" cursor-pointer">
+              <img height={16} width={16} src="/apple-download.svg" alt="App Download" className="w-36" />
+              </a>
+            )}
+            {cardData.playStoreUrl && (
+              <a href={cardData.playStoreUrl} target="_blank" rel="noopener noreferrer" className="cursor-pointer">
+              <img height={16} width={16} src="/g-play-download.svg" alt="App Download" className="w-36" />
+              </a>
+            )}
           </div>
         )}
       </div>
@@ -371,9 +388,9 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
             Founder
           </h4> */}
           <div className="bg-transparent rounded-lg">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-4 mb-4">
               {cardData.founderImage && (
-                <div className="w-20 h-20 mb-2 rounded-full overflow-hidden">
+                <div className="w-20 h-20 rounded-full overflow-hidden">
                   <img src={cardData.founderImage} alt="Founder" className="w-full h-full object-cover" />
                 </div>
               )}
@@ -381,11 +398,11 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
                 {getFieldValue('founderName', 'Not provided')}
               </p>
             </div>
-            <p className="text-base font-medium text-black">
+            <p className="text-sm font-medium text-black">
               Founder Message
             </p>
             {!isFieldHidden('founderDescription') && (
-              <p className={`text-sm mt-1 ${isFieldEmpty('founderDescription') ? 'text-gray-400 italic' : 'text-black'}`}>
+              <p className={`text-xs mt-1 ${isFieldEmpty('founderDescription') ? 'text-gray-400 italic' : 'text-black'}`}>
                 {getFieldValue('founderDescription', 'Not provided')}
               </p>
             )}
@@ -396,22 +413,22 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
       {/* Team Section */}
       {!isFieldHidden('teamMembers') && (
         <div className="mb-6">
-          <h4 className="text-lg font-semibold text-black mb-3 flex items-center">
+          <h4 className="text-base font-semibold text-black mb-4 flex items-center">
             {/* <Users className="h-4 w-4 mr-1" /> */}
             Our Team of Experts
           </h4>
           {Array.isArray(cardData.teamMembers) && cardData.teamMembers.length > 0 ? (
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-3">
               {cardData.teamMembers.map((member, idx) => (
-                <div key={idx} className="rounded-lg p-2 space-y-2 flex flex-col items-center">
+                <div key={idx} className="rounded-lg py-0.5 space-y-2 flex flex-col items-center">
                   {member.image && (
                     <div className="w-16 h-16 rounded-full overflow-hidden">
                       <img src={member.image} alt={member.name} className="w-full h-full object-cover" />
                     </div>
                   )}
                   <div className='space-y-0.5'>
-                    <p className="text-sm font-medium text-black text-center">{member.name || 'Team Member'}</p>
-                    <p className="text-xs text-gray-800 text-center">{member.post || 'Position'}</p>
+                    <p className="text-xs font-medium text-black text-center px-2">{member.name || 'Team Member'}</p>
+                    <p className="text-[10px] text-gray-800 text-center">{member.post || 'Position'}</p>
                   </div>
                 </div>
               ))}
@@ -433,9 +450,9 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
           {Array.isArray(cardData.testimonials) && cardData.testimonials.length > 0 ? (
             <div className="space-y-3 mt-2">
               {cardData.testimonials.map((testimonial, idx) => (
-                <div key={idx} className="bg-transparent">
+                <div key={idx} className="bg-transparent w-[85%] mx-auto">
                   <img src="/e-commerce/t-upper.svg" alt="Testimonial" className="w-full" />
-                  <p className="text-base text-black italic mt-2">"{testimonial.reviewText || 'Great service!'}"</p>
+                  <p className="text-xs text-black italic mt-2">"{testimonial.reviewText || 'Great service!'}"</p>
 
                   <div className="flex items-center space-x-2 my-2 w-full">
                     {testimonial.image && (
@@ -444,13 +461,13 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
                       </div>
                     )}
                     <div className='flex items-center gap-2'>
-                      <p className="text-sm font-medium text-black">- {testimonial.name || 'Customer'}</p>
+                      <p className="text-xs font-medium text-black">- {testimonial.name || 'Customer'}</p>
                       {testimonial.rating && (
                         <div className="flex items-center">
                           {[...Array(5)].map((_, i) => (
                             <Star
                               key={i}
-                              className={`h-3 w-3 ${i < testimonial.rating ? 'text-yellow-400 fill-current' : 'text-gray-300'}`}
+                              className={`h-2 w-2 ${i < testimonial.rating ? 'text-yellow-400 fill-current' : 'text-gray-300'}`}
                             />
                           ))}
                         </div>
@@ -508,12 +525,12 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
         <a href={`${cardData.website}`} className='text-blue-600 font-semibold bg-white text-center rounded-lg px-4 py-2 inline-block w-full mb-2'>
           Visit Website
         </a>
-        <a href={`mailto:${cardData.email}`} className='text-white font-semibold bg-[#ffffff38] border-2 border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
-          Free Strategy Call
+        <a href={`tel:${cardData.phoneNumber}`} className='text-white font-semibold bg-[#ffffff38] border-2 border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
+          Urgent ? Call Now
         </a>
-        <a href="#" className='text-white font-semibold bg-[#ffffff38] border border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
+        <button onClick={() => setIsApptOpen(true)} className='text-white font-semibold bg-[#ffffff38] border border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
           Save Contact
-        </a>
+        </button>
         </div>
       </div>
       <AppointmentModal isOpen={isApptOpen} onClose={() => setIsApptOpen(false)} cardId={effectiveCardId} />
