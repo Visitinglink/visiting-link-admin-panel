@@ -24,7 +24,7 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image' }) => {
   useEffect(() => { load(); }, [activeTab]);
 
   return (
-    <div className="bg-white p-4 rounded-xl border border-gray-200 space-y-3">
+    <div className="bg-gray-300 p-4 rounded-xl border border-gray-200 space-y-3">
       <div className="flex items-center space-x-2">
         <button className={`px-3 py-1 rounded ${activeTab==='icon'?'bg-blue-600 text-white':'bg-gray-100'}`} onClick={() => setActiveTab('icon')}>Icons</button>
         <button className={`px-3 py-1 rounded ${activeTab==='image'?'bg-blue-600 text-white':'bg-gray-100'}`} onClick={() => setActiveTab('image')}>Images</button>

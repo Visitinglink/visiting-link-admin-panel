@@ -21,9 +21,9 @@ app.get("/", (req, res) => {
 });
 
 // Set default environment variables if not provided
-process.env.ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin';
-process.env.ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
-process.env.JWT_SECRET = process.env.JWT_SECRET || 'your_jwt_secret_key_here_change_this_in_production';
+process.env.ADMIN_USERNAME = process.env.ADMIN_USERNAME;
+process.env.ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+process.env.JWT_SECRET = process.env.JWT_SECRET;
 
 // MongoDB Connection
 const connectDB = async () => {
@@ -34,11 +34,11 @@ const connectDB = async () => {
       useNewUrlParser: true,
       useUnifiedTopology: true,
     });
-    console.log("✅ MongoDB Atlas Connected Successfully");
-    console.log("🔐 Admin credentials:", process.env.ADMIN_USERNAME, ":", process.env.ADMIN_PASSWORD);
+    // console.log("✅ MongoDB Atlas Connected Successfully");
+    // console.log("🔐 Admin credentials:", process.env.ADMIN_USERNAME, ":", process.env.ADMIN_PASSWORD);
   } catch (err) {
-    console.error("❌ MongoDB connection failed:", err.message);
-    console.error("🔍 Full error:", err);
+    // console.error("❌ MongoDB connection failed:", err.message);
+    // console.error("🔍 Full error:", err);
     process.exit(1);
   }
 };

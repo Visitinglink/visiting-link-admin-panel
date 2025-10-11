@@ -574,14 +574,16 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             </div>
             <div className="grid grid-cols-3 gap-2">
               {team.slice(0, 3).map((member, index) => (
-                <div key={index} className="flex items-center flex-col space-x-3 bg-white/80 rounded-lg p-2">
+                <div key={index} className="flex items-center flex-col space-y-3 mt-4 mb-6">
                   {member.photo ? (
-                    <img src={member.photo} alt={member.name} className="w-10 h-10 object-cover rounded-full" />
+                    <img src={member.photo} alt={member.name} className="w-16 h-16 object-cover rounded-full" />
                   ) : (
-                    <div className="w-10 h-10 rounded-full bg-white/60" />
+                    <div className="w-16 h-16 rounded-full bg-white/60" />
                   )}       
+                    <div className="space-y-0.5 text-center">
                     <p className="text-sm font-medium" style={{ color: textColors.heading }}>{member.name}</p>
                     <p className="text-xs" style={{ color: textColors.paragraph }}>{member.role}</p>
+                    </div>
                 </div>
               ))}
             </div>
@@ -843,19 +845,19 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
           <div className="grid grid-cols-2 gap-2">
             <a href={`mailto:${normalized.email}`} className="px-3 py-2 rounded-lg bg-white/30 border text-xs flex items-center justify-start hover:bg-blue-300 transition-colors duration-300">
               <span className="text-gray-800"><Mail className="w-4 h-4 mr-2" /></span>
-              <span className="text-gray-800">{normalized.email || 'email@example.com'}</span>
+              <span className="text-gray-800">Email</span>
             </a>
             <a href={`tel:${normalized.phone}`} className="px-3 py-2 rounded-lg bg-white/30 border text-xs flex items-center justify-start hover:bg-blue-300 transition-colors duration-300">
               <span className="text-gray-600"><Phone className="w-4 h-4 mr-2" /></span>
-              <span className="text-gray-800">{normalized.phone || '+91 9000000000'}</span>
+              <span className="text-gray-800">Phone</span>
             </a>
             <a href={normalized.website} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-white/30 border text-xs flex items-center justify-start hover:bg-blue-300 transition-colors duration-300">
               <span className="text-gray-600"><Globe className="w-4 h-4 mr-2" /></span>
-              <span className="text-gray-800">{normalized.website || 'example.com'}</span>
+              <span className="text-gray-800">Website</span>
             </a>
             <div className="px-3 py-2 rounded-lg bg-white/30 border text-xs flex items-center justify-start">
               <span className="text-gray-600"><MapPinIcon className="w-4 h-4 mr-2" /></span>
-              <span className="text-gray-800 truncate max-w-[8rem]">{normalized.address || 'City, Country'}</span>
+              <span className="text-gray-800 truncate max-w-[8rem]">Address</span>
             </div>
           </div>
         </div>
@@ -894,22 +896,23 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         {/* Founder */}
         {/* Founder - always render */}
         {shouldShowSection('founder') && (
-        <div className="space-y-3">
-          <div className="flex items-center space-x-2">
+        <div className="">
+          {/* <div className="flex items-center space-x-2">
             {getSectionIcon('founder') && <img src={getSectionIcon('founder')} alt="Founder" className="h-7 w-7" />}
-            <div className="text-sm font-semibold" style={{ color: textColors.heading }}>Founder</div>
-          </div>
+            <div className="text-lg mb-4 font-semibold" style={{ color: textColors.heading }}>Founder</div>
+          </div> */}
           <div className="flex items-center space-x-3">
             {normalized.founderPhoto ? (
-              <img src={normalized.founderPhoto} alt={normalized.founderName} className="w-12 h-12 rounded-full object-cover" />
+              <img src={normalized.founderPhoto} alt={normalized.founderName} className="w-24 h-24 rounded-full object-cover" />
             ) : (
-              <div className="w-12 h-12 rounded-full bg-gray-200" />
+              <div className="w-24 h-24 rounded-full bg-gray-200" />
             )}
             <div>
-              <div className="text-sm font-medium" style={{ color: textColors.heading }}>{normalized.founderName || 'Founder name'}</div>
-              <div className="text-[11px] text-gray-500">{normalized.founderTitle || 'Post of Founder'} · {normalized.company || 'Company name'}</div>
+              <div className="text-xl font-medium" style={{ color: textColors.heading }}>{normalized.founderName || 'Founder name'}</div>
+              <div className="text-[12px] text-gray-800">{normalized.founderTitle || 'Post of Founder'} · {normalized.company || 'Company name'}</div>
             </div>
           </div>
+          <p className="text-sm font-medium mt-4" style={{ color: textColors.heading }}>Founder Message</p>
           <p className="text-xs leading-5" style={{ color: textColors.paragraph }}>{normalized.founderMessage || 'Founder message placeholder...'}</p>
         </div>
         )}
@@ -919,7 +922,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
 
         {/* Final CTAs */}
         {/* Final CTAs - always render with sensible defaults */}
-        {shouldShowSection('finalCTA') && (
+        {/* {shouldShowSection('finalCTA') && (
         <div className="space-y-2">
           <a href={normalized.cta1Link || '#'} target="_blank" rel="noreferrer" className="block">
             <div className="px-4 py-3 rounded-lg bg-blue-600 text-white text-sm font-medium text-center">{normalized.cta1Text || 'Start Your Growth Journey'}</div>
@@ -931,7 +934,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             <div className="px-4 py-3 rounded-lg bg-white text-gray-700 text-sm font-medium text-center border">{normalized.cta3Text || 'Save Contact'}</div>
           </a>
         </div>
-        )}
+        )} */}
 
         {/* Static Business Growth Section */}
         <div className='mt-4 rounded-xl overflow-hidden'>
@@ -946,7 +949,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
               Visit Website
             </a>
             <a href={`mailto:${normalized.email || '#'}`} className='text-white font-semibold bg-[#ffffff38] border-2 border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
-              Free Strategy Call
+              Urgent ? Call Now
             </a>
             <button 
               onClick={handleSaveCard}
