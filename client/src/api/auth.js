@@ -59,7 +59,17 @@ export async function adminLogin(username, password) {
 // Store auth data in localStorage
 export function setAuthData(authData, isAdmin = false) {
   const authPayload = {
-    ...authData,
+    isAuthenticated: true,
+    token: authData.token,
+    user: {
+      _id: authData._id || authData.user?._id,
+      name: authData.name || authData.user?.name,
+      email: authData.email || authData.user?.email,
+      phone: authData.phone || authData.user?.phone,
+      businessType: authData.businessType || authData.user?.businessType,
+      role: authData.role || authData.user?.role,
+      username: authData.username || authData.user?.username
+    },
     isAdmin,
     timestamp: Date.now()
   };
@@ -159,8 +169,8 @@ export async function saveCard(cardId) {
     throw new Error('User authentication required');
   }
 
-  // Block admin users from saving cards (they should only manage, not save)
-  if (authData.isAdmin) {
+  // Block admin users (including superadmin) from saving cards (they should only manage, not save)
+  if (authData.isAdmin || authData.user?.role === 'superadmin' || authData.user?.role === 'admin') {
     throw new Error('Admin users cannot save cards. Please login as a regular user.');
   }
 
@@ -189,8 +199,8 @@ export async function getSavedCards() {
     throw new Error('User authentication required');
   }
 
-  // Block admin users from accessing user saved cards
-  if (authData.isAdmin) {
+  // Block admin users (including superadmin) from accessing user saved cards
+  if (authData.isAdmin || authData.user?.role === 'superadmin' || authData.user?.role === 'admin') {
     throw new Error('Admin users cannot access saved cards. Please login as a regular user.');
   }
 

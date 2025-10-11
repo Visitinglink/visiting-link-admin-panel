@@ -1,17 +1,15 @@
-# Complete API Documentation
+# API Documentation
 
-This document provides comprehensive documentation for all API endpoints in the card generation system, including user management, authentication, inquiries, appointments, and more.
+Complete API documentation for the Card Generator application, including all endpoints, data models, and integration examples.
 
-## Overview
+## 🌐 Base URL
 
-The system provides a complete user management and card generation platform with:
-- User authentication (signup/login)
-- Inquiry submission and management
-- Appointment booking system
-- Card saving and management
-- Admin panel functionality
+All API endpoints are prefixed with:
+```
+http://localhost:5000/api
+```
 
-## Data Models
+## 📊 Data Models
 
 ### User Model Schema
 ```javascript
@@ -25,6 +23,21 @@ The system provides a complete user management and card generation platform with
   appointments: [ObjectId], // References to appointments made by this user
   businessType: String (enum: ['E-commerce', 'Interior Designer', 'Makeup Artist', 'Travel Agent', 'Other']),
   isActive: Boolean (default: true),
+  createdAt: Date,
+  updatedAt: Date
+}
+```
+
+### Card Model Schema
+```javascript
+{
+  name: String (required),
+  categoryId: String (required),
+  templateId: String (required),
+  data: Object (required), // Card data
+  customizations: Object (optional), // Customizations
+  isPublic: Boolean (default: false),
+  createdBy: ObjectId (ref: 'User'),
   createdAt: Date,
   updatedAt: Date
 }
@@ -69,13 +82,24 @@ The system provides a complete user management and card generation platform with
 }
 ```
 
-## API Endpoints
+### Media Model Schema
+```javascript
+{
+  filename: String (required),
+  originalName: String (required),
+  mimeType: String (required),
+  size: Number (required),
+  url: String (required),
+  uploadedBy: ObjectId (ref: 'User'),
+  createdAt: Date
+}
+```
 
 ## 🔐 Authentication Endpoints
 
-### 1. User Signup
+### 1. User Registration
 - **POST** `/api/auth/register`
-- **Description**: Create a new user account with password
+- **Description**: Create a new user account
 - **Body**:
   ```json
   {
@@ -128,7 +152,7 @@ The system provides a complete user management and card generation platform with
 
 ### 3. Set Password
 - **POST** `/api/auth/set-password`
-- **Description**: Set password for existing user without password
+- **Description**: Set password for existing user
 - **Body**:
   ```json
   {
@@ -140,7 +164,7 @@ The system provides a complete user management and card generation platform with
 ### 4. Get User Profile
 - **GET** `/api/auth/profile`
 - **Headers**: `Authorization: Bearer <token>`
-- **Description**: Get complete user profile with all related data
+- **Description**: Get complete user profile
 - **Response**:
   ```json
   {
@@ -201,20 +225,6 @@ The system provides a complete user management and card generation platform with
 - **GET** `/api/users/:id`
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Get specific user with populated data
-- **Response**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "_id": "user_id",
-      "name": "John Doe",
-      "email": "john@example.com",
-      "inquiries": [/* populated inquiries */],
-      "savedCards": [/* populated saved cards */],
-      "appointments": [/* populated appointments */]
-    }
-  }
-  ```
 
 ### 3. Update User
 - **PUT** `/api/users/:id`
@@ -236,24 +246,12 @@ The system provides a complete user management and card generation platform with
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Delete user (cannot delete users with existing inquiries)
 
-### 5. Get User's Inquiries
-- **GET** `/api/users/:id/inquiries`
-- **Headers**: `Authorization: Bearer <token>`
-- **Description**: Get all inquiries for a specific user
-- **Query Parameters**:
-  - `page`: Page number (default: 1)
-  - `limit`: Items per page (default: 10)
-  - `status`: Filter by inquiry status
-
-### 6. Get User's Saved Cards
+### 5. Get User's Saved Cards
 - **GET** `/api/users/:id/saved-cards`
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Get all cards saved by a specific user
-- **Query Parameters**:
-  - `page`: Page number (default: 1)
-  - `limit`: Items per page (default: 10)
 
-### 7. Save Card for User
+### 6. Save Card for User
 - **POST** `/api/users/:id/save-card`
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Save a card for a specific user
@@ -264,42 +262,10 @@ The system provides a complete user management and card generation platform with
   }
   ```
 
-### 8. Remove Saved Card
+### 7. Remove Saved Card
 - **DELETE** `/api/users/:id/saved-cards/:cardId`
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Remove a card from user's saved cards
-
-### 9. Get User's Appointments
-- **GET** `/api/users/:id/appointments`
-- **Headers**: `Authorization: Bearer <token>`
-- **Description**: Get all appointments for a specific user
-- **Query Parameters**:
-  - `page`: Page number (default: 1)
-  - `limit`: Items per page (default: 10)
-  - `status`: Filter by appointment status
-
-### 10. Get User Statistics
-- **GET** `/api/users/:id/stats`
-- **Headers**: `Authorization: Bearer <token>`
-- **Description**: Get comprehensive statistics for a user
-- **Response**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "user": { /* user basic info */ },
-      "stats": {
-        "totalInquiries": 10,
-        "newInquiries": 2,
-        "inProgressInquiries": 3,
-        "completedInquiries": 5,
-        "resolvedInquiries": 4,
-        "cardGeneratedInquiries": 3
-      },
-      "recentInquiries": [/* last 5 inquiries */]
-    }
-  }
-  ```
 
 ## 📝 Inquiry Management Endpoints
 
@@ -336,10 +302,6 @@ The system provides a complete user management and card generation platform with
     }
   }
   ```
-- **Note**: 
-  - User must be logged in to submit inquiries
-  - Name and email are automatically taken from the logged-in user's account
-  - Phone and businessType can be updated if different from user's current info
 
 ### 2. Get All Inquiries
 - **GET** `/api/inquiries`
@@ -351,22 +313,6 @@ The system provides a complete user management and card generation platform with
   - `status`: Filter by status
   - `businessType`: Filter by business type
   - `resolved`: Filter by resolved status
-- **Response**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "inquiries": [/* array of inquiries with user data */],
-      "pagination": {
-        "currentPage": 1,
-        "totalPages": 5,
-        "totalInquiries": 50,
-        "hasNext": true,
-        "hasPrev": false
-      }
-    }
-  }
-  ```
 
 ### 3. Get Inquiry by ID
 - **GET** `/api/inquiries/:id`
@@ -448,22 +394,6 @@ The system provides a complete user management and card generation platform with
   - `status`: Filter by status
   - `userId`: Filter by user ID
   - `cardId`: Filter by card ID
-- **Response**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "appointments": [/* array of appointments with user and card data */],
-      "pagination": {
-        "currentPage": 1,
-        "totalPages": 5,
-        "totalAppointments": 50,
-        "hasNext": true,
-        "hasPrev": false
-      }
-    }
-  }
-  ```
 
 ### 3. Get Appointment by ID
 - **GET** `/api/appointments/:id`
@@ -491,17 +421,7 @@ The system provides a complete user management and card generation platform with
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Delete appointment
 
-### 6. Get Appointments by User
-- **GET** `/api/appointments/user/:userId`
-- **Headers**: `Authorization: Bearer <token>`
-- **Description**: Get all appointments for a specific user
-
-### 7. Get Appointments by Card
-- **GET** `/api/appointments/card/:cardId`
-- **Headers**: `Authorization: Bearer <token>`
-- **Description**: Get all appointments for a specific card
-
-### 8. Get Appointment Statistics
+### 6. Get Appointment Statistics
 - **GET** `/api/appointments/stats`
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Get appointment statistics
@@ -517,24 +437,6 @@ The system provides a complete user management and card generation platform with
       "completedAppointments": 20,
       "respondedAppointments": 70,
       "unrespondedAppointments": 30
-    }
-  }
-  ```
-
-### 9. Get User Appointment Summary
-- **GET** `/api/appointments/user/:userId/summary`
-- **Headers**: `Authorization: Bearer <token>`
-- **Description**: Get lightweight appointment summary for a user
-- **Response**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "totalAppointments": 10,
-      "pendingAppointments": 2,
-      "confirmedAppointments": 5,
-      "completedAppointments": 3,
-      "recentAppointments": [/* last 3 appointments */]
     }
   }
   ```
@@ -564,12 +466,16 @@ The system provides a complete user management and card generation platform with
   ```json
   {
     "name": "My Business Card",
-    "category": "E-commerce",
+    "categoryId": "ecommerce",
     "templateId": "ecommerce-default",
     "data": {
       "storeName": "My Store",
       "email": "contact@mystore.com",
       "phone": "+1234567890"
+    },
+    "customizations": {
+      "background": "#ffffff",
+      "primaryColor": "#3B82F6"
     }
   }
   ```
@@ -598,7 +504,7 @@ The system provides a complete user management and card generation platform with
         "categoryId": "ecommerce",
         "categoryName": "E-commerce",
         "description": "Digital visiting card for e-commerce businesses",
-        "icon": "🛍️",
+        "icon": "🛒",
         "templates": [/* array of templates */]
       }
     ]
@@ -609,6 +515,14 @@ The system provides a complete user management and card generation platform with
 - **GET** `/api/categories/:id`
 - **Description**: Get specific category with templates
 
+### 3. Get Templates by Category
+- **GET** `/api/categories/:categoryId/templates`
+- **Description**: Get templates for a specific category
+
+### 4. Get Specific Template
+- **GET** `/api/categories/:categoryId/templates/:templateId`
+- **Description**: Get specific template details
+
 ## 📊 Media Management Endpoints
 
 ### 1. Upload Media
@@ -616,13 +530,38 @@ The system provides a complete user management and card generation platform with
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Upload media files
 - **Body**: FormData with file
+- **Response**:
+  ```json
+  {
+    "success": true,
+    "data": {
+      "_id": "media_id",
+      "filename": "image.jpg",
+      "originalName": "my-image.jpg",
+      "mimeType": "image/jpeg",
+      "size": 1024000,
+      "url": "https://cloudinary.com/image.jpg",
+      "uploadedBy": "user_id",
+      "createdAt": "2024-01-01T00:00:00.000Z"
+    }
+  }
+  ```
 
 ### 2. Get All Media
 - **GET** `/api/media`
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Get paginated list of media files
+- **Query Parameters**:
+  - `page`: Page number (default: 1)
+  - `limit`: Items per page (default: 10)
+  - `search`: Search by filename
 
-### 3. Delete Media
+### 3. Get Media by ID
+- **GET** `/api/media/:id`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Get specific media file details
+
+### 4. Delete Media
 - **DELETE** `/api/media/:id`
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Delete media file
@@ -696,13 +635,6 @@ Authorization: Bearer <your_jwt_token>
 - Authenticated endpoints: 1000 requests per hour
 - Admin endpoints: 5000 requests per hour
 
-## 🌐 Base URL
-
-All API endpoints are prefixed with:
-```
-http://localhost:5000/api
-```
-
 ## 📱 Frontend Integration Examples
 
 ### User Registration Flow
@@ -742,6 +674,59 @@ const submitInquiry = async (inquiryData) => {
       'Authorization': `Bearer ${token}`
     },
     body: JSON.stringify(inquiryData)
+  });
+  return response.json();
+};
+```
+
+### Card Management
+```javascript
+// Create a new card
+const createCard = async (cardData) => {
+  const token = localStorage.getItem('token');
+  
+  const response = await fetch('/api/cards', {
+    method: 'POST',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    },
+    body: JSON.stringify(cardData)
+  });
+  return response.json();
+};
+
+// Save card for user
+const saveCard = async (cardId) => {
+  const token = localStorage.getItem('token');
+  const user = JSON.parse(localStorage.getItem('auth'));
+  
+  const response = await fetch(`/api/users/${user.user._id}/save-card`, {
+    method: 'POST',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    },
+    body: JSON.stringify({ cardId })
+  });
+  return response.json();
+};
+```
+
+### Media Upload
+```javascript
+// Upload media file
+const uploadMedia = async (file) => {
+  const token = localStorage.getItem('token');
+  const formData = new FormData();
+  formData.append('file', file);
+  
+  const response = await fetch('/api/media/upload', {
+    method: 'POST',
+    headers: { 
+      'Authorization': `Bearer ${token}`
+    },
+    body: formData
   });
   return response.json();
 };

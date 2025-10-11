@@ -25,7 +25,7 @@ const AdminManagement = () => {
       setAdmins(response);
     } catch (error) {
       showToast('Failed to fetch admins', 'error');
-      console.error('Error fetching admins:', error);
+      // console.error('Error fetching admins:', error);
     } finally {
       setLoading(false);
     }
@@ -83,7 +83,7 @@ const AdminManagement = () => {
       fetchAdmins();
     } catch (error) {
       showToast(error.error || 'Operation failed', 'error');
-      console.error('Error saving admin:', error);
+      // console.error('Error saving admin:', error);
     }
   };
 
@@ -108,7 +108,7 @@ const AdminManagement = () => {
       fetchAdmins();
     } catch (error) {
       showToast(error.error || 'Failed to delete admin', 'error');
-      console.error('Error deleting admin:', error);
+      // console.error('Error deleting admin:', error);
     }
   };
 

@@ -81,7 +81,7 @@ const BusinessDirectory = ({ onEditCard }) => {
       const data = await getAllInquiries();
       setInquiries(data);
     } catch (err) {
-      console.error('Error fetching inquiries:', err);
+      // console.error('Error fetching inquiries:', err);
       setError('Failed to load inquiries');
       showError('Failed to load inquiries');
       } finally {
@@ -95,7 +95,7 @@ const BusinessDirectory = ({ onEditCard }) => {
       const categoriesData = response.data || response;
       setCategories(categoriesData);
     } catch (err) {
-      console.error('Error fetching categories:', err);
+      // console.error('Error fetching categories:', err);
       showError('Failed to load categories');
     }
   };
@@ -105,7 +105,7 @@ const BusinessDirectory = ({ onEditCard }) => {
       const response = await adminAPI.getAllAdmins();
       setAdmins(response);
     } catch (err) {
-      console.error('Error fetching admins:', err);
+      // console.error('Error fetching admins:', err);
       // Don't show error for admins as it's optional
     }
   };
@@ -117,7 +117,7 @@ const BusinessDirectory = ({ onEditCard }) => {
       fetchInquiries(); // Refresh the list
     } catch (err) {
       showError('Failed to assign inquiry');
-      console.error('Error assigning inquiry:', err);
+      // console.error('Error assigning inquiry:', err);
     }
   };
 
@@ -230,8 +230,8 @@ const BusinessDirectory = ({ onEditCard }) => {
       }
       
       if (!categoryId) {
-        console.log('Available business types:', Object.keys(businessTypeToCategoryId));
-        console.log('Inquiry business type:', inquiry.businessType);
+        // console.log('Available business types:', Object.keys(businessTypeToCategoryId));
+        // console.log('Inquiry business type:', inquiry.businessType);
         showError(`Unknown business type: '${inquiry.businessType}'. Available: ${Object.keys(businessTypeToCategoryId).join(', ')}`);
         return;
       }
@@ -246,21 +246,21 @@ const BusinessDirectory = ({ onEditCard }) => {
       try {
         const updatedInquiry = await getInquiryById(inquiry._id);
         if (updatedInquiry) {
-          console.log('Updated inquiry data:', updatedInquiry);
-          console.log('Card ID:', updatedInquiry.cardId);
+          // console.log('Updated inquiry data:', updatedInquiry);
+          // console.log('Card ID:', updatedInquiry.cardId);
           setPreviewInquiry(updatedInquiry);
         } else {
-          console.log('Using cached inquiry data:', inquiry);
+          // console.log('Using cached inquiry data:', inquiry);
           setPreviewInquiry(inquiry);
         }
       } catch (fetchError) {
-        console.warn('Could not fetch updated inquiry data, using cached data:', fetchError);
+        // console.warn('Could not fetch updated inquiry data, using cached data:', fetchError);
         setPreviewInquiry(inquiry);
       }
 
       setShowPreview(true);
     } catch (err) {
-      console.error('Error opening preview:', err);
+      // console.error('Error opening preview:', err);
       showError('Failed to open preview');
     }
   };
@@ -279,7 +279,7 @@ const BusinessDirectory = ({ onEditCard }) => {
           showSuccess('Preview data refreshed');
         }
       } catch (error) {
-        console.error('Error refreshing preview data:', error);
+        // console.error('Error refreshing preview data:', error);
         showError('Failed to refresh preview data');
       }
     }
@@ -306,7 +306,7 @@ const BusinessDirectory = ({ onEditCard }) => {
         showSuccess(`Payment status updated to ${newStatus}`);
       }
     } catch (err) {
-      console.error('Error updating payment status:', err);
+      // console.error('Error updating payment status:', err);
       showError('Failed to update payment status');
     }
   };

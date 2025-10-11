@@ -7,27 +7,27 @@ import CustomisedCardRenderer from './CustomisedCardRenderer';
 
 const CardRenderer = ({ cardData, category, template, hiddenFields = [], customisations = {}, isCustom = false }) => {
   // Debug logging
-  console.log('CardRenderer props:', {
-    cardData,
-    category,
-    template,
-    hiddenFields,
-    customisations
-  });
-  console.log('CardRenderer - cardData._id:', cardData?._id);
-  console.log('CardRenderer - cardData.cardId:', cardData?.cardId);
+  // console.log('CardRenderer props:', {
+  //   cardData,
+  //   category,
+  //   template,
+  //   hiddenFields,
+  //   customisations
+  // });
+  // console.log('CardRenderer - cardData._id:', cardData?._id);
+  // console.log('CardRenderer - cardData.cardId:', cardData?.cardId);
   
   // Check for problematic data types
   if (cardData) {
     Object.entries(cardData).forEach(([key, value]) => {
       if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-        console.log(`Warning: Field '${key}' is an object:`, value);
+        // console.log(`Warning: Field '${key}' is an object:`, value);
       }
     });
   }
 
   if (!cardData || !category) {
-    console.log('CardRenderer: Missing cardData or category');
+    // console.log('CardRenderer: Missing cardData or category');
     return (
       <div className="bg-gray-100 p-8 rounded-lg text-center text-gray-500">
         <p>No card data available</p>
@@ -48,8 +48,8 @@ const CardRenderer = ({ cardData, category, template, hiddenFields = [], customi
   const hasCustomisations = !!isCustom;
   
   // Debug: Log customization detection
-  console.log('CardRenderer - Customizations:', safeCustomisations);
-  console.log('CardRenderer - Has customizations:', hasCustomisations);
+  // console.log('CardRenderer - Customizations:', safeCustomisations);
+  // console.log('CardRenderer - Has customizations:', hasCustomisations);
   
   // Skip deep customization diagnostics; isCustom flag solely controls custom render
 
@@ -91,7 +91,7 @@ const CardRenderer = ({ cardData, category, template, hiddenFields = [], customi
   try {
     return renderCardByCategory();
   } catch (error) {
-    console.error('Error rendering card:', error);
+    // console.error('Error rendering card:', error);
     return (
       <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
         <p className="font-semibold">Error rendering card</p>

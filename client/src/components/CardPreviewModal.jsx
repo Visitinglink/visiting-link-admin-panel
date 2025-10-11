@@ -26,26 +26,26 @@ const CardPreviewModal = ({
       
       setLoading(true);
       try {
-        console.log('Fetching card data for cardId:', cardId);
+        // console.log('Fetching card data for cardId:', cardId);
         const response = await getCardById(cardId);
-        console.log('Fetched card response:', response);
+        // console.log('Fetched card response:', response);
         // The API returns { card: {...}, shareableLink: "...", qrCode: "...", publicUrl: "..." }
         const card = response.card || response;
-        console.log('Extracted card data:', card);
-        console.log('Card data field:', card.data);
-        console.log('Card data type:', typeof card.data);
+        // console.log('Extracted card data:', card);
+        // console.log('Card data field:', card.data);
+        // console.log('Card data type:', typeof card.data);
         
         // Check for problematic data in the card data
         if (card.data && typeof card.data === 'object') {
           Object.entries(card.data).forEach(([key, value]) => {
             if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-              console.log(`Warning: Card data field '${key}' is an object:`, value);
+              // console.log(`Warning: Card data field '${key}' is an object:`, value);
             }
           });
         }
         setActualCardData(card);
       } catch (error) {
-        console.error('Error fetching card data:', error);
+        // console.error('Error fetching card data:', error);
         showError('Failed to load card data');
       } finally {
         setLoading(false);
@@ -56,22 +56,22 @@ const CardPreviewModal = ({
   }, [cardId, isOpen, showError]);
 
   // Debug logging
-  console.log('CardPreviewModal props:', {
-    isOpen,
-    inquiry,
-    cardData,
-    category,
-    template,
-    hiddenFields,
-    cardId,
-    actualCardData
-  });
+  // console.log('CardPreviewModal props:', {
+  //   isOpen,
+  //   inquiry,
+  //   cardData,
+  //   category,
+  //   template,
+  //   hiddenFields,
+  //   cardId,
+  //   actualCardData
+  // });
   
   // Check for problematic data types in cardData
   if (cardData && typeof cardData === 'object') {
     Object.entries(cardData).forEach(([key, value]) => {
       if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-        console.log(`Warning: CardPreviewModal cardData field '${key}' is an object:`, value);
+        // console.log(`Warning: CardPreviewModal cardData field '${key}' is an object:`, value);
       }
     });
   }
@@ -80,7 +80,7 @@ const CardPreviewModal = ({
   if (actualCardData?.data && typeof actualCardData.data === 'object') {
     Object.entries(actualCardData.data).forEach(([key, value]) => {
       if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-        console.log(`Warning: CardPreviewModal actualCardData.data field '${key}' is an object:`, value);
+        // console.log(`Warning: CardPreviewModal actualCardData.data field '${key}' is an object:`, value);
       }
     });
   }

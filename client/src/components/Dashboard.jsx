@@ -36,7 +36,7 @@ const Dashboard = ({ onNavigate }) => {
       setLoading(true);
       
       // Load categories and count templates
-      console.log('Dashboard: Loading categories...');
+      // console.log('Dashboard: Loading categories...');
       try {
         const [categoriesResponse, cardsResponse, inquiriesResponse, usersResponse] = await Promise.all([
           getCategories(),
@@ -92,7 +92,7 @@ const Dashboard = ({ onNavigate }) => {
           .slice(0, 12);
         setActivity(combined);
       } catch (apiError) {
-        console.warn('Dashboard: API not available, using mock data:', apiError);
+        // console.warn('Dashboard: API not available, using mock data:', apiError);
         // Fallback to mock data if API is not available
         setStats({
           categories: 5, // Mock data
@@ -103,7 +103,7 @@ const Dashboard = ({ onNavigate }) => {
         });
       }
     } catch (error) {
-      console.error('Dashboard: Error loading stats:', error);
+      // console.error('Dashboard: Error loading stats:', error);
     } finally {
       setLoading(false);
     }

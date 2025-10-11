@@ -58,20 +58,20 @@ const PublicCardViewer = () => {
       }
       
       const data = await response.json();
-      console.log('Card data received:', data);
-      console.log('Card structure:', {
-        hasCard: !!data.card,
-        hasData: !!data.data,
-        cardData: data.card?.data,
-        categoryId: data.card?.categoryId,
-        customizations: data.card?.customizations
-      });
+      // console.log('Card data received:', data);
+      // console.log('Card structure:', {
+      //   hasCard: !!data.card,
+      //   hasData: !!data.data,
+      //   cardData: data.card?.data,
+      //   categoryId: data.card?.categoryId,
+      //   customizations: data.card?.customizations
+      // });
       setCard(data);
       
       // Update view count
       await updateViewCount();
     } catch (err) {
-      console.error('Error fetching card:', err);
+      // console.error('Error fetching card:', err);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -89,7 +89,7 @@ const PublicCardViewer = () => {
       
       if (response.ok) {
         const result = await response.json();
-        console.log('View count updated:', result);
+        // console.log('View count updated:', result);
         // Update the local card state with new view count
         setCard(prevCard => ({
           ...prevCard,
@@ -99,10 +99,10 @@ const PublicCardViewer = () => {
           }
         }));
       } else {
-        console.error('Failed to update view count');
+        // console.error('Failed to update view count');
       }
     } catch (err) {
-      console.error('Error updating view count:', err);
+      // console.error('Error updating view count:', err);
     }
   };
 
@@ -118,7 +118,7 @@ const PublicCardViewer = () => {
           url: window.location.href,
         });
       } catch (err) {
-        console.log('Error sharing:', err);
+        // console.log('Error sharing:', err);
       }
     } else {
       // Fallback: copy to clipboard
@@ -126,7 +126,7 @@ const PublicCardViewer = () => {
         await navigator.clipboard.writeText(window.location.href);
         alert('Link copied to clipboard!');
       } catch (err) {
-        console.log('Error copying to clipboard:', err);
+        // console.log('Error copying to clipboard:', err);
       }
     }
   };
@@ -145,7 +145,7 @@ const PublicCardViewer = () => {
       setIsCardSaved(isSaved);
       setSavedCards(userSavedCards);
     } catch (error) {
-      console.error('Error checking saved cards:', error);
+      // console.error('Error checking saved cards:', error);
       // If it's an admin user error, just set as not saved
       if (error.message.includes('Admin users cannot access saved cards')) {
         setIsCardSaved(false);
@@ -178,7 +178,7 @@ const PublicCardViewer = () => {
       setIsCardSaved(true);
       alert('Card saved successfully!');
     } catch (error) {
-      console.error('Error saving card:', error);
+      // console.error('Error saving card:', error);
       if (error.message.includes('Admin users cannot save cards')) {
         setShowAdminModal(true);
       } else {
@@ -198,7 +198,7 @@ const PublicCardViewer = () => {
       setIsCardSaved(false);
       alert('Card removed from saved cards!');
     } catch (error) {
-      console.error('Error removing card:', error);
+      // console.error('Error removing card:', error);
       alert('Failed to remove card. Please try again.');
     } finally {
       setSaving(false);
@@ -212,7 +212,7 @@ const PublicCardViewer = () => {
       setIsCardSaved(true);
       alert('Card saved successfully!');
     } catch (error) {
-      console.error('Error saving card after auth:', error);
+      // console.error('Error saving card after auth:', error);
       alert('Failed to save card. Please try again.');
     }
   };
@@ -263,8 +263,8 @@ const PublicCardViewer = () => {
   const hiddenFields = card.card?.hiddenFields || card.hiddenFields || [];
   
   // Debug: Log what customizations are being detected
-  console.log('PublicCardViewer - Customizations detected:', customizations);
-  console.log('PublicCardViewer - Customizations keys:', Object.keys(customizations));
+  // console.log('PublicCardViewer - Customizations detected:', customizations);
+  // console.log('PublicCardViewer - Customizations keys:', Object.keys(customizations));
   
   // Get category name from categoryId
   const getCategoryName = (categoryId) => {

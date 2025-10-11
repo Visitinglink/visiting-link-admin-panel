@@ -1,14 +1,17 @@
 # Card Generator Application
 
-A dynamic business card generator with admin panel, supporting multiple categories and customizable templates.
+A comprehensive digital business card generation platform with admin panel, supporting multiple categories and customizable templates.
 
 ## 🚀 Features
 
 - **Dynamic Card Generation**: Create cards based on configurable templates
-- **Multiple Categories**: Business, Events, E-commerce, Creative categories
+- **Multiple Categories**: E-commerce, Interior Designer, Makeup Artist, Travel Agent
 - **Template Types**: Static and Custom templates with different customization options
-- **Admin Panel**: Dashboard with statistics and management tools
+- **Admin Panel**: Complete dashboard with statistics and management tools
 - **Public Access**: Public card generator and card viewing
+- **User Management**: Registration, authentication, and user profiles
+- **Card Saving**: Users can save and manage their favorite cards
+- **Appointment System**: Book consultations and appointments
 - **MongoDB Integration**: Scalable data storage with Mongoose ODM
 
 ## 📁 Project Structure
@@ -20,68 +23,101 @@ client/
 │   ├── api/                    # API service functions
 │   │   ├── auth.js            # Authentication API calls
 │   │   ├── cards.js           # Card management API calls
-│   │   └── categories.js      # Category and template API calls
+│   │   ├── categories.js      # Category and template API calls
+│   │   ├── inquiries.js       # Inquiry management API calls
+│   │   ├── appointments.js    # Appointment booking API calls
+│   │   ├── media.js           # Media upload API calls
+│   │   └── users.js           # User management API calls
 │   ├── components/            # React components
 │   │   ├── cards/             # Card template components
-│   │   │   ├── CorporateCard.jsx
-│   │   │   ├── CreativeCard.jsx
 │   │   │   ├── EcommerceCard.jsx
-│   │   │   ├── EventCard.jsx
-│   │   │   └── HealthcareCard.jsx
-│   │   ├── AuthScreen.jsx     # Login/authentication screen
-│   │   ├── BusinessCardPreview.jsx  # Card preview component
-│   │   ├── BusinessDirectory.jsx    # Business directory listing
-│   │   ├── CardGenerator.jsx        # Legacy card generator
-│   │   ├── CardGeneratorLanding.jsx # Public landing page
-│   │   ├── CardSelector.jsx         # Template selection
-│   │   ├── Dashboard.jsx            # Admin dashboard
-│   │   ├── DynamicCardGenerator.jsx # Main dynamic generator
-│   │   ├── LoginForm.jsx            # Login form component
-│   │   ├── PublicCardViewer.jsx     # Public card display
-│   │   └── Sidebar.jsx              # Navigation sidebar
-│   ├── types/                 # Type definitions
-│   │   ├── cardLayouts.js     # Card layout configurations
-│   │   └── cardTemplates.js   # Template definitions
-│   ├── App.jsx               # Main application component
-│   ├── main.jsx              # Application entry point
-│   └── index.css             # Global styles
-├── index.html                # HTML template
-├── package.json              # Frontend dependencies
-├── tailwind.config.js        # Tailwind CSS configuration
-└── vite.config.js           # Vite build configuration
+│   │   │   ├── InteriorDesignerCard.jsx
+│   │   │   ├── MakeupArtistCard.jsx
+│   │   │   └── TravelAgentCard.jsx
+│   │   ├── AdminApp.jsx       # Admin panel application
+│   │   ├── AppointmentModal.jsx # Appointment booking modal
+│   │   ├── BusinessDirectory.jsx # Business directory listing
+│   │   ├── CardGenerator.jsx  # Legacy card generator
+│   │   ├── CustomisedCardBuilder.jsx # Custom card builder
+│   │   ├── CustomisedCardRenderer.jsx # Custom card renderer
+│   │   ├── Dashboard.jsx       # Admin dashboard
+│   │   ├── LoginForm.jsx      # Login form component
+│   │   ├── MediaLibrary.jsx   # Media management
+│   │   ├── MediaManager.jsx   # Media upload/management
+│   │   ├── PublicCardViewer.jsx # Public card display
+│   │   ├── SimpleCardGenerator.jsx # Main card generator
+│   │   ├── Sidebar.jsx        # Navigation sidebar
+│   │   ├── Toast.jsx          # Toast notifications
+│   │   ├── UnsaveConfirmModal.jsx # Unsave confirmation
+│   │   └── UserAuthModal.jsx  # User authentication modal
+│   ├── contexts/              # React contexts
+│   │   ├── AuthContext.jsx    # Authentication context
+│   │   └── ToastContext.jsx   # Toast notification context
+│   ├── schemas/               # Data schemas
+│   │   └── cardSchemas.js     # Card schema definitions
+│   ├── App.jsx                # Main application component
+│   ├── main.jsx               # Application entry point
+│   └── index.css              # Global styles
+├── public/                    # Static assets
+│   ├── e-commerce/           # E-commerce card icons
+│   ├── interior-designer/    # Interior designer card icons
+│   ├── travel-agent/         # Travel agent card icons
+│   └── testimonials.png      # Testimonial images
+├── index.html                 # HTML template
+├── package.json               # Frontend dependencies
+├── tailwind.config.js         # Tailwind CSS configuration
+└── vite.config.js            # Vite build configuration
 ```
 
 ### Backend (`/server`)
 ```
 server/
 ├── config/
-│   └── db.js                 # Database connection configuration
-├── controllers/              # Request handlers
-│   ├── authController.js     # Authentication logic
-│   ├── cardController.js     # Card CRUD operations
-│   └── submissionController.js # Form submission handling
+│   └── db.js                  # Database connection configuration
+├── controllers/               # Request handlers
+│   ├── adminController.js     # Admin panel logic
+│   ├── appointmentController.js # Appointment management
+│   ├── authController.js      # Authentication logic
+│   ├── cardController.js      # Card CRUD operations
+│   ├── categoryController.js  # Category and template management
+│   ├── inquiryController.js   # Inquiry management
+│   ├── mediaController.js     # Media upload/management
+│   ├── submissionController.js # Form submission handling
+│   └── userController.js      # User management
 ├── middleware/
-│   └── authMiddleware.js     # Authentication middleware
-├── models/                   # Mongoose schemas
-│   ├── Card.js              # Card data model
-│   ├── Category.js          # Category and template model
-│   ├── Submission.js        # Form submission model
-│   ├── Template.js          # Legacy template model
-│   └── User.js              # User authentication model
-├── routes/                   # API routes
-│   ├── authRoutes.js        # Authentication endpoints
-│   ├── cardRoutes.js        # Card management endpoints
-│   ├── index.js             # Main router configuration
-│   └── submissionRoutes.js  # Form submission endpoints
-├── services/
-│   └── emailService.js      # Email notification service
-├── utils/                    # Utility functions
-│   ├── exportCSV.js         # CSV export functionality
-│   └── generateQR.js        # QR code generation
-├── scripts/
-│   └── seedCategories.js    # Database seeding script
-├── package.json             # Backend dependencies
-└── server.js                # Express server entry point
+│   └── authMiddleware.js      # Authentication middleware
+├── models/                    # Mongoose schemas
+│   ├── Admin.js               # Admin user model
+│   ├── Appointment.js         # Appointment model
+│   ├── Card.js                # Card data model
+│   ├── Category.js            # Category and template model
+│   ├── Inquiry.js             # Inquiry model
+│   ├── Media.js             # Media model
+│   ├── Submission.js          # Form submission model
+│   ├── Template.js            # Legacy template model
+│   └── User.js                # User authentication model
+├── routes/                    # API routes
+│   ├── adminRoutes.js         # Admin panel endpoints
+│   ├── appointmentRoutes.js  # Appointment endpoints
+│   ├── authRoutes.js          # Authentication endpoints
+│   ├── cardRoutes.js          # Card management endpoints
+│   ├── categoryRoutes.js      # Category endpoints
+│   ├── inquiryRoutes.js       # Inquiry endpoints
+│   ├── index.js               # Main router configuration
+│   ├── mediaRoutes.js         # Media endpoints
+│   ├── submissionRoutes.js    # Form submission endpoints
+│   └── userRoutes.js          # User management endpoints
+├── services/                  # External services
+│   ├── cloudinary.js          # Cloudinary integration
+│   └── emailService.js        # Email notification service
+├── utils/                     # Utility functions
+│   ├── dataValidation.js      # Data validation utilities
+│   ├── exportCSV.js           # CSV export functionality
+│   └── generateQR.js          # QR code generation
+├── scripts/                   # Database scripts
+│   └── seedCategories.js      # Database seeding script
+├── package.json               # Backend dependencies
+└── server.js                  # Express server entry point
 ```
 
 ## 🛠️ Installation & Setup
@@ -108,13 +144,13 @@ npm install
 ### 2. Environment Configuration
 Create a `.env` file in the server directory:
 ```env
-MONGO_URI=mongodb://localhost:27017/card-gen
-# OR for MongoDB Atlas:
-# MONGO_URI=mongodb+srv://username:password@cluster.mongodb.net/cardgen
-
+MONGO_URI=mongodb+srv://username:password@cluster.mongodb.net/cardgen
 PORT=5000
 JWT_SECRET=your-jwt-secret-key
 NODE_ENV=development
+CLOUDINARY_CLOUD_NAME=your-cloudinary-cloud-name
+CLOUDINARY_API_KEY=your-cloudinary-api-key
+CLOUDINARY_API_SECRET=your-cloudinary-api-secret
 ```
 
 Create a `.env` file in the client directory:
@@ -139,204 +175,160 @@ cd client
 npm run dev
 ```
 
+## 🔄 Application Flow
+
+### 1. User Registration & Authentication
+- Users can register with email, password, and business type
+- Login system with JWT token authentication
+- Admin panel with separate authentication
+
+### 2. Card Generation Process
+- **Category Selection**: Choose from 4 available categories
+- **Template Selection**: Static or custom templates
+- **Data Input**: Fill in business information
+- **Customization**: Customize colors, layouts, and content
+- **Preview**: Real-time card preview
+- **Save/Share**: Save cards and share with others
+
+### 3. Admin Panel Workflow
+- **Dashboard**: Overview of users, inquiries, and appointments
+- **User Management**: View and manage user accounts
+- **Inquiry Management**: Handle user inquiries and requests
+- **Appointment Management**: Manage consultation bookings
+- **Card Management**: View and manage generated cards
+- **Media Management**: Upload and manage media files
+
+### 4. Public Features
+- **Public Card Generator**: Generate cards without registration
+- **Public Card Viewer**: View and share generated cards
+- **Appointment Booking**: Book consultations directly from cards
+
 ## 📊 Database Schema
 
-### Category Model
+### User Model
 ```javascript
 {
-  categoryId: String,        // Unique identifier (e.g., 'business')
-  categoryName: String,      // Display name (e.g., 'Business')
-  description: String,       // Category description
-  icon: String,              // Emoji or icon identifier
-  order: Number,             // Display order
-  isActive: Boolean,         // Whether category is active
-  templates: [TemplateSchema] // Array of templates
+  name: String (required),
+  email: String (required, unique),
+  password: String (required),
+  phone: String (optional),
+  businessType: String (enum: ['E-commerce', 'Interior Designer', 'Makeup Artist', 'Travel Agent', 'Other']),
+  inquiries: [ObjectId], // References to user's inquiries
+  savedCards: [ObjectId], // References to saved cards
+  appointments: [ObjectId], // References to appointments
+  isActive: Boolean (default: true),
+  createdAt: Date,
+  updatedAt: Date
 }
 ```
 
-### Template Schema
+### Card Model
 ```javascript
 {
-  templateId: String,        // Unique template ID
-  type: String,              // 'static' or 'custom'
-  name: String,              // Template display name
-  description: String,       // Template description
-  icon: String,              // Template icon
-  preview: String,           // Preview description
-  fields: [FieldSchema],     // Form field definitions
-  customizableOptions: {     // Only for 'custom' type
-    background: {
-      type: String,          // 'color', 'image', 'gradient'
-      default: String,       // Default value
-      options: [String]      // Available options
-    },
-    icons: {
-      type: String,          // 'select', 'upload'
-      options: [Object],     // Available icon options
-      default: String        // Default selection
-    }
-  },
-  sampleData: Object,        // Sample data for preview
-  isActive: Boolean,         // Whether template is active
-  isDefault: Boolean         // Whether it's the default template
+  name: String (required),
+  categoryId: String (required),
+  templateId: String (required),
+  data: Object (required), // Card data
+  customizations: Object (optional), // Customizations
+  isPublic: Boolean (default: false),
+  createdBy: ObjectId (ref: 'User'),
+  createdAt: Date,
+  updatedAt: Date
 }
 ```
 
-### Field Schema
+### Inquiry Model
 ```javascript
 {
-  name: String,              // Field name (e.g., 'email')
-  type: String,              // Field type (text, email, tel, etc.)
-  label: String,             // Display label
-  required: Boolean,         // Whether field is required
-  placeholder: String,       // Placeholder text
-  options: [Object],         // For select fields
-  validation: {              // Validation rules
-    minLength: Number,
-    maxLength: Number,
-    pattern: String,
-    min: Number,
-    max: Number
-  }
+  userId: ObjectId (ref: 'User'),
+  name: String (required),
+  email: String (required),
+  phone: String (required),
+  message: String (required, 10-500 characters),
+  businessType: String (required),
+  status: String (enum: ['New', 'In Progress', 'Completed', 'Archived']),
+  resolved: Boolean (default: false),
+  cardGenerated: Boolean (default: false),
+  cardId: ObjectId (ref: 'Card'),
+  adminNotes: String (optional),
+  createdAt: Date,
+  updatedAt: Date
 }
 ```
 
-## 🆕 Adding a New Category
+### Appointment Model
+```javascript
+{
+  userId: ObjectId (ref: 'User'),
+  cardId: ObjectId (ref: 'Card'),
+  name: String (required),
+  email: String (required),
+  phone: String (required),
+  message: String (required, 10-500 characters),
+  status: String (enum: ['Pending', 'Confirmed', 'Cancelled', 'Completed']),
+  appointmentDate: Date (optional),
+  appointmentTime: String (optional),
+  adminNotes: String (optional),
+  responded: Boolean (default: false),
+  response: String (optional),
+  createdAt: Date,
+  updatedAt: Date
+}
+```
 
-### Step 1: Create Category Data
+## 🎨 Available Categories
+
+### 1. E-commerce 🛒
+- **Purpose**: Online stores and retail businesses
+- **Features**: Product showcase, shopping categories, featured products
+- **Templates**: Static and custom templates available
+
+### 2. Interior Designer 🏠
+- **Purpose**: Home and commercial design professionals
+- **Features**: Portfolio showcase, design services, work gallery
+- **Templates**: Static and custom templates available
+
+### 3. Makeup Artist 💄
+- **Purpose**: Beauty and cosmetic professionals
+- **Features**: Work gallery, services, certifications
+- **Templates**: Static and custom templates available
+
+### 4. Travel Agent ✈️
+- **Purpose**: Tourism and travel professionals
+- **Features**: Destinations, travel packages, booking options
+- **Templates**: Static and custom templates available
+
+## 🔧 Adding New Categories
+
+### Step 1: Update Seed Data
 Add your new category to `server/scripts/seedCategories.js`:
 
 ```javascript
-const categoriesData = [
-  // ... existing categories
-  {
-    categoryId: 'healthcare',
-    categoryName: 'Healthcare',
-    description: 'Medical and healthcare professional cards',
-    icon: '🏥',
-    order: 5,
-    isActive: true,
-    templates: [
-      {
-        templateId: 'healthcare-doctor',
-        type: 'static',
-        name: 'Doctor Card',
-        description: 'Professional medical practitioner card',
-        icon: '👨‍⚕️',
-        preview: 'Clean medical professional layout',
-        fields: [
-          { 
-            name: 'name', 
-            type: 'text', 
-            label: 'Full Name', 
-            required: true, 
-            placeholder: 'Dr. John Smith' 
-          },
-          { 
-            name: 'specialty', 
-            type: 'text', 
-            label: 'Medical Specialty', 
-            required: true, 
-            placeholder: 'Cardiology' 
-          },
-          { 
-            name: 'hospital', 
-            type: 'text', 
-            label: 'Hospital/Clinic', 
-            required: true, 
-            placeholder: 'City General Hospital' 
-          },
-          { 
-            name: 'email', 
-            type: 'email', 
-            label: 'Email', 
-            required: true, 
-            placeholder: 'dr.smith@hospital.com' 
-          },
-          { 
-            name: 'phone', 
-            type: 'tel', 
-            label: 'Phone', 
-            placeholder: '+1-555-0123' 
-          },
-          { 
-            name: 'license', 
-            type: 'text', 
-            label: 'Medical License', 
-            placeholder: 'MD-12345' 
-          }
-        ],
-        sampleData: {
-          name: 'Dr. Sarah Johnson',
-          specialty: 'Pediatrics',
-          hospital: 'Children\'s Medical Center',
-          email: 'sarah.johnson@childrensmedical.com',
-          phone: '+1-555-0123',
-          license: 'MD-67890'
-        },
-        isActive: true,
-        isDefault: true
-      },
-      {
-        templateId: 'healthcare-custom',
-        type: 'custom',
-        name: 'Customizable Healthcare Card',
-        description: 'Fully customizable medical professional card',
-        icon: '🎨',
-        preview: 'Modern medical card with customization options',
-        fields: [
-          // ... same fields as above
-        ],
-        customizableOptions: {
-          background: { 
-            type: 'color', 
-            options: ['#ffffff', '#f0f9ff', '#ecfdf5', '#fef2f2', '#f8fafc'], 
-            default: '#ffffff' 
-          },
-          icons: { 
-            type: 'select', 
-            options: [
-              { value: 'medical', label: 'Medical' },
-              { value: 'modern', label: 'Modern' },
-              { value: 'minimal', label: 'Minimal' }
-            ],
-            default: 'medical'
-          }
-        },
-        sampleData: {
-          // ... same sample data
-        },
-        isActive: true
-      }
-    ]
-  }
-];
+{
+  "categoryId": "healthcare",
+  "categoryName": "Healthcare",
+  "description": "Medical and healthcare professional cards",
+  "icon": "🏥",
+  "order": 5,
+  "isActive": true,
+  "templates": [
+    // Template definitions
+  ]
+}
 ```
 
-### Step 2: Update the Seeding Script
-The seeding script will automatically include your new category when you run it.
-
-### Step 3: Run the Seeding Script
-```bash
-cd server
-node scripts/seedCategories.js
-```
-
-### Step 4: Create Card Component (Optional)
-If you want a custom card component for your category, create it in `client/src/components/cards/`:
+### Step 2: Create Card Component
+Create a new card component in `client/src/components/cards/`:
 
 ```javascript
-// client/src/components/cards/HealthcareCard.jsx
+// HealthcareCard.jsx
 import React from 'react';
 
-const HealthcareCard = ({ data, customizations = {} }) => {
+const HealthcareCard = ({ cardData, hiddenFields = [], cardId }) => {
+  // Your custom card design
   return (
     <div className="healthcare-card">
-      {/* Your custom card design */}
-      <h2>{data.name}</h2>
-      <p>{data.specialty}</p>
-      <p>{data.hospital}</p>
-      {/* ... other fields */}
+      {/* Card content */}
     </div>
   );
 };
@@ -344,39 +336,14 @@ const HealthcareCard = ({ data, customizations = {} }) => {
 export default HealthcareCard;
 ```
 
-### Step 5: Update Card Generator (If Needed)
-The `DynamicCardGenerator` component automatically handles new categories and templates, so no changes are needed unless you want custom validation or UI behavior.
+### Step 3: Update Card Renderer
+Add the new card to the card rendering logic in `CustomisedCardRenderer.jsx`.
 
-## 🔧 API Endpoints
-
-### Categories
-- `GET /api/categories` - Get all active categories
-- `GET /api/categories/:categoryId` - Get specific category
-- `GET /api/categories/:categoryId/templates` - Get templates for category
-
-### Cards
-- `GET /api/cards` - Get all cards
-- `POST /api/cards` - Create new card
-- `GET /api/cards/:cardId` - Get specific card
-- `PUT /api/cards/:cardId` - Update card
-- `DELETE /api/cards/:cardId` - Delete card
-
-### Authentication
-- `POST /api/auth/login` - User login
-- `POST /api/auth/register` - User registration
-- `GET /api/auth/profile` - Get user profile
-
-## 🎨 Customization
-
-### Adding New Field Types
-1. Update the `FieldSchema` enum in `server/models/Category.js`
-2. Add validation logic in the `validateTemplateData` method
-3. Update the form rendering logic in `DynamicCardGenerator.jsx`
-
-### Adding New Customization Options
-1. Update the `CustomizableOptionsSchema` in `server/models/Category.js`
-2. Add UI controls in `DynamicCardGenerator.jsx`
-3. Apply customizations in the card preview components
+### Step 4: Run Seed Script
+```bash
+cd server
+node scripts/seedCategories.js
+```
 
 ## 🚀 Deployment
 
@@ -396,11 +363,12 @@ cd server
 
 ## 📝 Development Notes
 
-- The application uses React Router for client-side navigation
-- MongoDB is used for data persistence with Mongoose ODM
-- Tailwind CSS provides styling
-- Vite is used for frontend build tooling
-- Express.js powers the backend API
+- **Frontend**: React with Vite, Tailwind CSS, Lucide React icons
+- **Backend**: Express.js with MongoDB and Mongoose
+- **Authentication**: JWT tokens with role-based access
+- **File Upload**: Cloudinary integration for media management
+- **Email**: Email service for notifications
+- **Database**: MongoDB with comprehensive data models
 
 ## 🤝 Contributing
 

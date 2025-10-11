@@ -42,7 +42,7 @@ const AppointmentModal = ({ isOpen, onClose, cardId, defaultName = '', defaultEm
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('AppointmentModal - cardId:', cardId);
+    // console.log('AppointmentModal - cardId:', cardId);
     if (!cardId) {
       alert('Card ID not found. This might be a preview mode. Please save the card first or try again later.');
       return;

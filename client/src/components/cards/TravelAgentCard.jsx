@@ -1,5 +1,10 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import AppointmentModal from '../AppointmentModal.jsx';
+import UserAuthModal from '../UserAuthModal.jsx';
+import AdminNotificationModal from '../AdminNotificationModal.jsx';
+import UnsaveConfirmModal from '../UnsaveConfirmModal.jsx';
+import { useAuth } from '../../contexts/AuthContext';
+import { saveCard, getSavedCards, removeSavedCard } from '../../api/auth';
 import { 
   User, 
   Mail, 
@@ -23,10 +28,19 @@ import {
   Image as ImageIcon,
   Quote,
   MapPin as LocationIcon,
+  Loader2,
+  Check,
 //   Gallery
 } from 'lucide-react';
 
 const TravelAgentCard = ({ cardData, hiddenFields = [], cardId }) => {
+  const { user, isAuthenticated } = useAuth();
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showAdminModal, setShowAdminModal] = useState(false);
+  const [showUnsaveModal, setShowUnsaveModal] = useState(false);
+  const [isCardSaved, setIsCardSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [savedCards, setSavedCards] = useState([]);
   const getFieldValue = (fieldName, fallback = 'Not provided') => {
     const value = cardData[fieldName];
     // If the value is an object, return the fallback instead of the object
@@ -55,7 +69,102 @@ const TravelAgentCard = ({ cardData, hiddenFields = [], cardId }) => {
     );
   };
 
-  const [isApptOpen, setIsApptOpen] = React.useState(false);
+  const [isApptOpen, setIsApptOpen] = useState(false);
+
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      // Only check saved cards for regular users, not admin users
+      if (!user?.isAdmin && user?.role !== 'admin' && user?.role !== 'superadmin') {
+        checkIfCardSaved();
+      }
+    }
+  }, [isAuthenticated, user, cardId]);
+
+  const checkIfCardSaved = async () => {
+    try {
+      // Skip checking saved cards for admin users
+      if (user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin') {
+        setIsCardSaved(false);
+        return;
+      }
+
+      const response = await getSavedCards();
+      const userSavedCards = response.data.savedCards || [];
+      const isSaved = userSavedCards.some(savedCard => savedCard._id === cardId);
+      setIsCardSaved(isSaved);
+      setSavedCards(userSavedCards);
+    } catch (error) {
+      console.error('Error checking saved cards:', error);
+      // If it's an admin user error, just set as not saved
+      if (error.message.includes('Admin users cannot access saved cards')) {
+        setIsCardSaved(false);
+      }
+    }
+  };
+
+  const handleSaveCard = async () => {
+    if (!isAuthenticated) {
+      setShowAuthModal(true);
+      return;
+    }
+
+    // Check if user is admin/superadmin
+    if (user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin') {
+      setShowAdminModal(true);
+      return;
+    }
+
+    if (isCardSaved) {
+      // Show confirmation modal for unsaving
+      setShowUnsaveModal(true);
+      return;
+    }
+
+    setSaving(true);
+    try {
+      // Save the card
+      await saveCard(cardId);
+      setIsCardSaved(true);
+      alert('Card saved successfully!');
+    } catch (error) {
+      console.error('Error saving card:', error);
+      if (error.message.includes('Admin users cannot save cards')) {
+        setShowAdminModal(true);
+      } else {
+        alert('Failed to save card. Please try again.');
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleUnsaveConfirm = async () => {
+    setSaving(true);
+    setShowUnsaveModal(false);
+    
+    try {
+      await removeSavedCard(cardId);
+      setIsCardSaved(false);
+      alert('Card removed from saved cards!');
+    } catch (error) {
+      console.error('Error removing card:', error);
+      alert('Failed to remove card. Please try again.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAuthSuccess = async (userData, cardIdToSave) => {
+    // After successful login/registration, save the card
+    try {
+      await saveCard(cardIdToSave);
+      setIsCardSaved(true);
+      alert('Card saved successfully!');
+    } catch (error) {
+      console.error('Error saving card after auth:', error);
+      alert('Failed to save card. Please try again.');
+    }
+  };
   const effectiveCardId = cardId || cardData?._id || cardData?.cardId;
 
   return (
@@ -572,12 +681,57 @@ const TravelAgentCard = ({ cardData, hiddenFields = [], cardId }) => {
         <a href={`tel:${cardData.phoneNumber}`} className='text-white font-semibold bg-[#ffffff38] border-2 border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
           Urgent ? Call Now
         </a>
-        <button onClick={() => setIsApptOpen(true)} className='text-white font-semibold bg-[#ffffff38] border border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
-          Save Contact
+        <button 
+          onClick={handleSaveCard}
+          disabled={saving || (user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin')}
+          className={`text-white font-semibold border text-center rounded-lg px-4 py-1 inline-block w-full mb-2 transition-colors ${
+            (user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin')
+              ? 'bg-gray-400 border-gray-400 cursor-not-allowed'
+              : isCardSaved 
+                ? 'bg-green-600 border-green-600 hover:bg-green-700' 
+                : 'bg-[#ffffff38] border-white hover:bg-[#ffffff50]'
+          } ${saving ? 'opacity-50 cursor-not-allowed' : ''}`}
+        >
+          <div className='flex items-center justify-center gap-2'>
+            {saving ? (
+              <Loader2 className='h-4 w-4 animate-spin' />
+            ) : isCardSaved ? (
+              <Check className='h-4 w-4' />
+            ) : (
+              <Heart className='h-4 w-4' />
+            )}
+            <span>
+              {saving ? (isCardSaved ? 'Removing...' : 'Saving...') : 
+               (user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin') ? 'Admin' :
+               isCardSaved ? 'Remove' : 'Save Contact'}
+            </span>
+          </div>
         </button>
         </div>
       </div>
       <AppointmentModal isOpen={isApptOpen} onClose={() => setIsApptOpen(false)} cardId={effectiveCardId} />
+
+      {/* User Authentication Modal */}
+      <UserAuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        onSuccess={handleAuthSuccess}
+        cardId={cardId}
+      />
+
+      {/* Admin Notification Modal */}
+      <AdminNotificationModal
+        isOpen={showAdminModal}
+        onClose={() => setShowAdminModal(false)}
+      />
+
+      {/* Unsave Confirmation Modal */}
+      <UnsaveConfirmModal
+        isOpen={showUnsaveModal}
+        onClose={() => setShowUnsaveModal(false)}
+        onConfirm={handleUnsaveConfirm}
+        cardTitle={cardData?.companyName || 'Business Card'}
+      />
 
     </div>
   );

@@ -67,9 +67,9 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
   useEffect(() => {
     const hasCustomData = hasMeaningfulCustomData(cardData?.customCardData);
     const hasMeaningfulCustomizations = hasMeaningfulCustomizationsObject(customizations);
-    console.log('[Custom Debug] isCustom =', isCustom);
-    console.log('[Custom Debug] hasCustomData(customCardData) =', hasCustomData, 'customCardData keys =', cardData?.customCardData ? Object.keys(cardData.customCardData) : []);
-    console.log('[Custom Debug] hasMeaningfulCustomizations(customizations) =', hasMeaningfulCustomizations, 'customizations keys =', Object.keys(customizations || {}));
+    // console.log('[Custom Debug] isCustom =', isCustom);
+    // console.log('[Custom Debug] hasCustomData(customCardData) =', hasCustomData, 'customCardData keys =', cardData?.customCardData ? Object.keys(cardData.customCardData) : []);
+    // console.log('[Custom Debug] hasMeaningfulCustomizations(customizations) =', hasMeaningfulCustomizations, 'customizations keys =', Object.keys(customizations || {}));
   }, [isCustom, cardData?.customCardData, customizations]);
 
   // Helper function to parse stringified arrays in card data
@@ -82,7 +82,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         try {
           parsed[field] = JSON.parse(parsed[field]);
         } catch (e) {
-          console.error(`Failed to parse ${field}:`, e);
+          // console.error(`Failed to parse ${field}:`, e);
           parsed[field] = [];
         }
       }
@@ -146,7 +146,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
               throw new Error('No card data found');
             }
           } catch (cardError) {
-            console.error('Error loading card data:', cardError);
+            // console.error('Error loading card data:', cardError);
             // Fallback to default data
             const firstCategory = categories[0];
             if (firstCategory) {
@@ -186,7 +186,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
               }
             }
           } catch (err) {
-            console.error('Error loading generated card data:', err);
+            // console.error('Error loading generated card data:', err);
             // Reset to standard mode on error
             setCustomizations({});
           }
@@ -205,7 +205,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           setCustomizations({});
         }
       } catch (err) {
-        console.error('Error fetching data:', err);
+        // console.error('Error fetching data:', err);
         setError('Failed to load data');
       } finally {
         setLoading(false);
@@ -401,9 +401,9 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
       setError(null);
       
       // Debug: Log the cardData structure
-      console.log('Original cardData:', cardData);
-      console.log('Services field type:', typeof cardData.services);
-      console.log('Services field value:', cardData.services);
+      // console.log('Original cardData:', cardData);
+      // console.log('Services field type:', typeof cardData.services);
+      // console.log('Services field value:', cardData.services);
       
       // Fix any stringified arrays in the data
       let fixedCardData = parseCardDataArrays(cardData);
@@ -414,7 +414,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         fixedCardData = rest;
       }
       
-      console.log('Fixed cardData:', fixedCardData);
+      // console.log('Fixed cardData:', fixedCardData);
       
       // Resolve categoryId: map businessType display names to actual category IDs
       const businessTypeToCategoryId = {
@@ -457,14 +457,14 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         isCustom: !!isCustom
       };
 
-      console.log('Final cardPayload:', cardPayload);
+      // console.log('Final cardPayload:', cardPayload);
 
       let response;
       if (inquiry?.cardId) {
-        console.log('Updating existing card with ID:', inquiry.cardId);
+        // console.log('Updating existing card with ID:', inquiry.cardId);
         response = await updateCard(inquiry.cardId, cardPayload);
       } else {
-        console.log('Creating new card');
+        // console.log('Creating new card');
         response = await createCard(cardPayload);
       }
 
@@ -473,24 +473,24 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         
         // Update local inquiry state if this was a new card creation
         if (!inquiry?.cardId && response.card) {
-          console.log('Updating inquiry with card ID:', response.card._id);
+          // console.log('Updating inquiry with card ID:', response.card._id);
           setInquiry(prev => {
             const updated = {
               ...prev,
               cardId: response.card._id,
               cardGenerated: true
             };
-            console.log('Updated inquiry state:', updated);
+            // console.log('Updated inquiry state:', updated);
             return updated;
           });
           
           // Also refresh the inquiry data from the server to ensure consistency
           try {
             const refreshedInquiry = await getInquiryById(inquiryId);
-            console.log('Refreshed inquiry from server:', refreshedInquiry);
+            // console.log('Refreshed inquiry from server:', refreshedInquiry);
             setInquiry(refreshedInquiry);
           } catch (refreshErr) {
-            console.warn('Failed to refresh inquiry data:', refreshErr);
+            // console.warn('Failed to refresh inquiry data:', refreshErr);
           }
         }
         
@@ -501,7 +501,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         throw new Error(response.message || 'Failed to save card');
       }
     } catch (err) {
-      console.error('Error saving card:', err);
+      // console.error('Error saving card:', err);
       setError(err.message || 'Failed to save card');
       showError(err.message || 'Failed to save card');
     } finally {
