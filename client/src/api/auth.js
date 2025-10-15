@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env?.VITE_API_URL || 'http://93.127.195.110/api';
+const API_BASE = import.meta.env?.VITE_API_URL;
 
 // Interfaces removed - using JavaScript
 
