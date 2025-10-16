@@ -9,7 +9,11 @@ dotenv.config();
 const app = express();
 
 // Middlewares
-app.use(cors());
+app.use(cors({
+  origin: ["https://teamserver.cloud", "https://visitinglinks.com","https://visitinglink.com", "http://localhost:5173","https://card-gen-landing-page.vercel.app"], // allowed domains
+  methods: ["GET", "POST", "PUT", "DELETE"],
+  credentials: true,  // if you're using cookies or tokens
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

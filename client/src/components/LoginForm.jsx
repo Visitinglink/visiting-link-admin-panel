@@ -84,11 +84,11 @@ const LoginForm = ({ onLogin }) => {
             </button>
           </div>
 
-          <div className="text-center text-sm text-gray-600">
+          {/* <div className="text-center text-sm text-gray-600">
             <p>Default credentials:</p>
             <p><strong>Username:</strong> admin</p>
             <p><strong>Password:</strong> admin123</p>
-          </div>
+          </div> */}
         </form>
       </div>
     </div>

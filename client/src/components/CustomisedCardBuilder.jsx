@@ -486,7 +486,7 @@ const CustomisedCardBuilder = ({
               <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr = cc.clients?.logos ? [...cc.clients.logos] : []; arr.push(''); cc.clients={...(cc.clients||{}), logos: arr}; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-1 bg-gray-800 text-white rounded">Add Logo</button>
             </div>
           </div>
-          <div>
+          {/* <div>
             <h4 className="text-sm font-medium mb-2">Gallery</h4>
             <div className="space-y-2">
               {(cardData?.customCardData?.clients?.gallery || []).map((url, idx) => (
@@ -498,7 +498,7 @@ const CustomisedCardBuilder = ({
               ))}
               <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr = cc.clients?.gallery ? [...cc.clients.gallery] : []; arr.push(''); cc.clients={...(cc.clients||{}), gallery: arr}; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-1 bg-gray-800 text-white rounded">Add Image</button>
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
 
@@ -578,7 +578,7 @@ const CustomisedCardBuilder = ({
       </div>
 
       {/* Final CTA */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+      {/* <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Final CTA</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
           <div>
@@ -600,7 +600,7 @@ const CustomisedCardBuilder = ({
           ))}
           <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr = Array.isArray(cc.finalCTA?.secondaryButtons)?[...cc.finalCTA.secondaryButtons]:[]; arr.push({ text:'', url:'' }); cc.finalCTA = { ...(cc.finalCTA||{}), secondaryButtons: arr }; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-1 bg-gray-800 text-white rounded">Add Button</button>
         </div>
-      </div>
+      </div> */}
 
       {/* Affiliation (image + text) */}
       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
@@ -723,7 +723,7 @@ const CustomisedCardBuilder = ({
       </div>
 
       {/* Portfolio */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+      {/* <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Portfolio</h3>
         <div className="space-y-4">
           {(cardData?.customCardData?.portfolio || []).map((item, idx) => (
@@ -796,7 +796,7 @@ const CustomisedCardBuilder = ({
             Add Portfolio Item
           </button>
         </div>
-      </div>
+      </div> */}
 
       {/* Section Headings */}
       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
