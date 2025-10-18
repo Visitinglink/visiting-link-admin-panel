@@ -469,6 +469,93 @@ const CustomisedCardBuilder = ({
         </div>
       </div>
 
+      
+      {/* Services */}
+      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Services</h3>
+        <div className="space-y-4">
+          {(cardData?.customCardData?.services || []).map((service, idx) => (
+            <div key={`srv-${idx}`} className="border border-gray-200 rounded-lg p-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Service Name</label>
+                  <input 
+                    className="w-full px-3 py-2 border rounded" 
+                    placeholder="Service Name" 
+                    value={service?.name || ''}
+                    onChange={(e)=> onCardDataChange(prev => { 
+                      const cc = { ...(prev?.customCardData||{}) }; 
+                      const arr = Array.isArray(cc.services)?[...cc.services]:[]; 
+                      arr[idx] = { ...(arr[idx]||{}), name: e.target.value }; 
+                      cc.services = arr; 
+                      return { ...(prev||{}), customCardData: cc }; 
+                    })}
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Price</label>
+                  <input 
+                    className="w-full px-3 py-2 border rounded" 
+                    placeholder="Price" 
+                    value={service?.price || ''}
+                    onChange={(e)=> onCardDataChange(prev => { 
+                      const cc = { ...(prev?.customCardData||{}) }; 
+                      const arr = Array.isArray(cc.services)?[...cc.services]:[]; 
+                      arr[idx] = { ...(arr[idx]||{}), price: e.target.value }; 
+                      cc.services = arr; 
+                      return { ...(prev||{}), customCardData: cc }; 
+                    })}
+                  />
+                </div>
+                <div className="flex items-end">
+                  <button 
+                    type="button" 
+                    onClick={()=> onCardDataChange(prev => { 
+                      const cc = { ...(prev?.customCardData||{}) }; 
+                      const arr = (cc.services||[]).filter((_,i)=>i!==idx); 
+                      cc.services = arr; 
+                      return { ...(prev||{}), customCardData: cc }; 
+                    })} 
+                    className="w-full px-3 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                <textarea 
+                  className="w-full px-3 py-2 border rounded" 
+                  placeholder="Service description" 
+                  rows="2"
+                  value={service?.description || ''}
+                  onChange={(e)=> onCardDataChange(prev => { 
+                    const cc = { ...(prev?.customCardData||{}) }; 
+                    const arr = Array.isArray(cc.services)?[...cc.services]:[]; 
+                    arr[idx] = { ...(arr[idx]||{}), description: e.target.value }; 
+                    cc.services = arr; 
+                    return { ...(prev||{}), customCardData: cc }; 
+                  })}
+                />
+              </div>
+            </div>
+          ))}
+          <button 
+            type="button" 
+            onClick={()=> onCardDataChange(prev => { 
+              const cc = { ...(prev?.customCardData||{}) }; 
+              const arr = Array.isArray(cc.services)?[...cc.services]:[]; 
+              arr.push({ name: '', description: '', price: '' }); 
+              cc.services = arr; 
+              return { ...(prev||{}), customCardData: cc }; 
+            })} 
+            className="px-4 py-2 bg-gray-800 text-white rounded hover:bg-gray-900"
+          >
+            Add Service
+          </button>
+        </div>
+      </div>
+
       {/* Clients */}
       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Clients</h3>
@@ -499,6 +586,41 @@ const CustomisedCardBuilder = ({
               <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr = cc.clients?.gallery ? [...cc.clients.gallery] : []; arr.push(''); cc.clients={...(cc.clients||{}), gallery: arr}; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-1 bg-gray-800 text-white rounded">Add Image</button>
             </div>
           </div> */}
+        </div>
+      </div>
+
+      
+      {/* Affiliation (image + text) */}
+      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Affiliation</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Affiliation Image</label>
+            <div className="flex items-center space-x-3">
+              <button type="button" onClick={()=> openMediaForCustomization('affiliation')} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center space-x-2">
+                <Upload className="h-4 w-4" />
+                <span>Select Image</span>
+              </button>
+              {cardData?.customCardData?.affiliation?.image && (
+                <img src={cardData.customCardData.affiliation.image} alt="affiliation" className="h-12 w-16 object-cover border rounded" />
+              )}
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Affiliation Text</label>
+            <textarea
+              rows={3}
+              className="w-full px-3 py-2 border rounded"
+              value={cardData?.customCardData?.affiliation?.text || ''}
+              onChange={(e)=> onCardDataChange(prev => ({
+                ...(prev||{}),
+                customCardData: {
+                  ...(prev?.customCardData||{}),
+                  affiliation: { ...(prev?.customCardData?.affiliation||{}), text: e.target.value }
+                }
+              }))}
+            />
+          </div>
         </div>
       </div>
 
@@ -602,125 +724,7 @@ const CustomisedCardBuilder = ({
         </div>
       </div> */}
 
-      {/* Affiliation (image + text) */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Affiliation</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Affiliation Image</label>
-            <div className="flex items-center space-x-3">
-              <button type="button" onClick={()=> openMediaForCustomization('affiliation')} className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center space-x-2">
-                <Upload className="h-4 w-4" />
-                <span>Select Image</span>
-              </button>
-              {cardData?.customCardData?.affiliation?.image && (
-                <img src={cardData.customCardData.affiliation.image} alt="affiliation" className="h-12 w-16 object-cover border rounded" />
-              )}
-            </div>
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Affiliation Text</label>
-            <textarea
-              rows={3}
-              className="w-full px-3 py-2 border rounded"
-              value={cardData?.customCardData?.affiliation?.text || ''}
-              onChange={(e)=> onCardDataChange(prev => ({
-                ...(prev||{}),
-                customCardData: {
-                  ...(prev?.customCardData||{}),
-                  affiliation: { ...(prev?.customCardData?.affiliation||{}), text: e.target.value }
-                }
-              }))}
-            />
-          </div>
-        </div>
-      </div>
 
-      {/* Services */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Services</h3>
-        <div className="space-y-4">
-          {(cardData?.customCardData?.services || []).map((service, idx) => (
-            <div key={`srv-${idx}`} className="border border-gray-200 rounded-lg p-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Service Name</label>
-                  <input 
-                    className="w-full px-3 py-2 border rounded" 
-                    placeholder="Service Name" 
-                    value={service?.name || ''}
-                    onChange={(e)=> onCardDataChange(prev => { 
-                      const cc = { ...(prev?.customCardData||{}) }; 
-                      const arr = Array.isArray(cc.services)?[...cc.services]:[]; 
-                      arr[idx] = { ...(arr[idx]||{}), name: e.target.value }; 
-                      cc.services = arr; 
-                      return { ...(prev||{}), customCardData: cc }; 
-                    })}
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Price</label>
-                  <input 
-                    className="w-full px-3 py-2 border rounded" 
-                    placeholder="Price" 
-                    value={service?.price || ''}
-                    onChange={(e)=> onCardDataChange(prev => { 
-                      const cc = { ...(prev?.customCardData||{}) }; 
-                      const arr = Array.isArray(cc.services)?[...cc.services]:[]; 
-                      arr[idx] = { ...(arr[idx]||{}), price: e.target.value }; 
-                      cc.services = arr; 
-                      return { ...(prev||{}), customCardData: cc }; 
-                    })}
-                  />
-                </div>
-                <div className="flex items-end">
-                  <button 
-                    type="button" 
-                    onClick={()=> onCardDataChange(prev => { 
-                      const cc = { ...(prev?.customCardData||{}) }; 
-                      const arr = (cc.services||[]).filter((_,i)=>i!==idx); 
-                      cc.services = arr; 
-                      return { ...(prev||{}), customCardData: cc }; 
-                    })} 
-                    className="w-full px-3 py-2 bg-red-600 text-white rounded hover:bg-red-700"
-                  >
-                    Remove
-                  </button>
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                <textarea 
-                  className="w-full px-3 py-2 border rounded" 
-                  placeholder="Service description" 
-                  rows="2"
-                  value={service?.description || ''}
-                  onChange={(e)=> onCardDataChange(prev => { 
-                    const cc = { ...(prev?.customCardData||{}) }; 
-                    const arr = Array.isArray(cc.services)?[...cc.services]:[]; 
-                    arr[idx] = { ...(arr[idx]||{}), description: e.target.value }; 
-                    cc.services = arr; 
-                    return { ...(prev||{}), customCardData: cc }; 
-                  })}
-                />
-              </div>
-            </div>
-          ))}
-          <button 
-            type="button" 
-            onClick={()=> onCardDataChange(prev => { 
-              const cc = { ...(prev?.customCardData||{}) }; 
-              const arr = Array.isArray(cc.services)?[...cc.services]:[]; 
-              arr.push({ name: '', description: '', price: '' }); 
-              cc.services = arr; 
-              return { ...(prev||{}), customCardData: cc }; 
-            })} 
-            className="px-4 py-2 bg-gray-800 text-white rounded hover:bg-gray-900"
-          >
-            Add Service
-          </button>
-        </div>
-      </div>
 
       {/* Portfolio */}
       {/* <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">

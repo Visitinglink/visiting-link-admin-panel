@@ -42,24 +42,40 @@ export const uploadMedia = async (req, res) => {
       }
     }
 
-    // Use upload_stream with proper promise handling
-    const result = await new Promise((resolve, reject) => {
-      const uploadStream = cloudinary.uploader.upload_stream(
-        { folder, public_id: publicId, resource_type: 'image' },
-        (error, result) => {
-          if (error) {
-            reject(error);
-          } else {
-            resolve(result);
-          }
-        }
-      );
-      
-      // Write the file buffer into the upload stream
-      uploadStream.end(req.file.buffer);
-    });
+    // Check if file exists in Cloudinary but not in database (was previously deleted)
+    // If so, we'll create a new database entry for it
+    let existingCloudinaryResource = null;
+    try {
+      existingCloudinaryResource = await cloudinary.api.resource(publicId);
+    } catch (e) {
+      // File doesn't exist in Cloudinary, proceed with upload
+    }
 
-    // Save to database
+    let result;
+    
+    if (existingCloudinaryResource) {
+      // File already exists in Cloudinary, use existing resource
+      result = existingCloudinaryResource;
+    } else {
+      // Upload new file to Cloudinary
+      result = await new Promise((resolve, reject) => {
+        const uploadStream = cloudinary.uploader.upload_stream(
+          { folder, public_id: publicId, resource_type: 'image' },
+          (error, result) => {
+            if (error) {
+              reject(error);
+            } else {
+              resolve(result);
+            }
+          }
+        );
+        
+        // Write the file buffer into the upload stream
+        uploadStream.end(req.file.buffer);
+      });
+    }
+
+    // Save to database (creates new entry even if file existed in Cloudinary)
     const media = await Media.create({
       type,
       name: baseName,
@@ -98,7 +114,9 @@ export const deleteMedia = async (req, res) => {
     const { id } = req.params;
     const media = await Media.findById(id);
     if (!media) return res.status(404).json({ error: 'Not found' });
-    await cloudinary.uploader.destroy(media.publicId);
+    
+    // Only delete from database, keep the file in Cloudinary
+    // This prevents 404 errors for existing cards that use this media
     await media.deleteOne();
     return res.json({ success: true });
   } catch (err) {

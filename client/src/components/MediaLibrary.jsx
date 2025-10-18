@@ -8,6 +8,8 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image' }) => {
   const [items, setItems] = useState([]);
   const [q, setQ] = useState('');
   const [loading, setLoading] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
 
   const load = async () => {
     try {
@@ -18,6 +20,20 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image' }) => {
       showError(err.message || 'Load error');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDelete = async (item) => {
+    try {
+      setDeletingId(item._id);
+      await deleteMedia(item._id);
+      showSuccess('Media deleted successfully');
+      setDeleteConfirm(null);
+      load(); // Refresh the list
+    } catch (err) {
+      showError(err.message || 'Failed to delete media');
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -40,12 +56,55 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image' }) => {
             <div key={item._id} className="border rounded-lg p-2 flex flex-col items-center space-y-2">
               <img src={item.url} alt={item.name} className="w-full h-24 object-contain" />
               <div className="text-xs truncate w-full" title={item.name}>{item.name}</div>
-              <div className="flex space-x-2">
-                <button onClick={() => { navigator.clipboard.writeText(item.url); showSuccess('URL copied'); }} className="px-2 py-1 text-xs bg-gray-100 rounded">Copy URL</button>
-                <button onClick={() => onSelect && onSelect(item)} className="px-2 py-1 text-xs bg-blue-600 text-white rounded">Select</button>
-              </div>
+                <div className="flex space-x-1">
+                  {/* <button onClick={() => { navigator.clipboard.writeText(item.url); showSuccess('URL copied'); }} className="px-2 py-1 text-xs bg-gray-100 rounded">Copy</button> */}
+                  <button onClick={() => onSelect && onSelect(item)} className="px-2 py-1 text-xs bg-blue-600 text-white rounded">Select</button>
+                  <button 
+                    onClick={() => setDeleteConfirm(item)} 
+                    disabled={deletingId === item._id}
+                    className={`px-2 py-1 text-xs rounded ${
+                      deletingId === item._id 
+                        ? 'bg-gray-400 text-gray-200 cursor-not-allowed' 
+                        : 'bg-red-600 text-white hover:bg-red-700'
+                    }`}
+                  >
+                    {deletingId === item._id ? 'Deleting...' : 'Delete'}
+                  </button>
+                </div>
             </div>
           ))}
+        </div>
+      )}
+      
+      {/* Delete Confirmation Modal */}
+      {deleteConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setDeleteConfirm(null)} />
+          <div className="bg-white rounded-lg p-6 max-w-md mx-4 relative">
+            <h3 className="text-lg font-semibold mb-4">Confirm Delete</h3>
+            <p className="text-gray-600 mb-4">
+              Are you sure you want to delete "{deleteConfirm.name}"? This action cannot be undone.
+            </p>
+            <div className="flex space-x-3 justify-end">
+              <button 
+                onClick={() => setDeleteConfirm(null)} 
+                className="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300"
+              >
+                Cancel
+              </button>
+              <button 
+                onClick={() => handleDelete(deleteConfirm)} 
+                disabled={deletingId === deleteConfirm._id}
+                className={`px-4 py-2 rounded ${
+                  deletingId === deleteConfirm._id 
+                    ? 'bg-gray-400 text-gray-200 cursor-not-allowed' 
+                    : 'bg-red-600 text-white hover:bg-red-700'
+                }`}
+              >
+                {deletingId === deleteConfirm._id ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
