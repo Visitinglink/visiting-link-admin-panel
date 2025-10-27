@@ -31,6 +31,16 @@ export const adminAPI = {
     }
   },
 
+  // Get admin by ID
+  getAdminById: async (id) => {
+    try {
+      const response = await api.get(`/admins/${id}`);
+      return response.data;
+    } catch (error) {
+      throw error.response?.data || error.message;
+    }
+  },
+
   // Create new admin
   createAdmin: async (adminData) => {
     try {

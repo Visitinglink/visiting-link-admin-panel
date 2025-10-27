@@ -5,8 +5,24 @@ import Card from '../models/Card.js';
 // Get all admins (superadmin only)
 export const getAllAdmins = async (req, res) => {
   try {
-    const admins = await Admin.find({ isActive: true }).select('-password');
+    const admins = await Admin.find({ isActive: true });
     res.json(admins);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// Get admin by ID (superadmin only)
+export const getAdminById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const admin = await Admin.findById(id);
+    
+    if (!admin) {
+      return res.status(404).json({ error: 'Admin not found' });
+    }
+    
+    res.json(admin);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -31,7 +47,7 @@ export const createAdmin = async (req, res) => {
     await newAdmin.save();
     
     // Return admin without password
-    const adminResponse = await Admin.findById(newAdmin._id).select('-password');
+    const adminResponse = await Admin.findById(newAdmin._id);
     res.status(201).json({
       success: true,
       message: 'Admin created successfully',
@@ -53,7 +69,7 @@ export const updateAdmin = async (req, res) => {
     if (password) updateData.password = password;
     if (typeof isActive === 'boolean') updateData.isActive = isActive;
     
-    const admin = await Admin.findByIdAndUpdate(id, updateData, { new: true }).select('-password');
+    const admin = await Admin.findByIdAndUpdate(id, updateData, { new: true });
     
     if (!admin) {
       return res.status(404).json({ error: 'Admin not found' });

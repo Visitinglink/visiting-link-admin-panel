@@ -1,6 +1,7 @@
 import express from 'express';
 import {
   getAllAdmins,
+  getAdminById,
   createAdmin,
   updateAdmin,
   deleteAdmin,
@@ -17,6 +18,7 @@ router.use(authenticateToken);
 
 // Admin management routes (superadmin only)
 router.get('/', requireSuperAdmin, getAllAdmins);
+router.get('/:id', requireSuperAdmin, getAdminById);
 router.post('/', requireSuperAdmin, createAdmin);
 router.put('/:id', requireSuperAdmin, updateAdmin);
 router.delete('/:id', requireSuperAdmin, deleteAdmin);

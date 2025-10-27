@@ -1,5 +1,4 @@
 import mongoose from 'mongoose';
-import bcrypt from 'bcryptjs';
 
 const adminSchema = new mongoose.Schema({
   name: {
@@ -36,22 +35,9 @@ const adminSchema = new mongoose.Schema({
   collection: 'admins'
 });
 
-// Hash password before saving
-adminSchema.pre('save', async function(next) {
-  if (!this.isModified('password')) return next();
-  
-  try {
-    const salt = await bcrypt.genSalt(10);
-    this.password = await bcrypt.hash(this.password, salt);
-    next();
-  } catch (error) {
-    next(error);
-  }
-});
-
-// Compare password method
-adminSchema.methods.comparePassword = async function(candidatePassword) {
-  return bcrypt.compare(candidatePassword, this.password);
+// Compare password method (plain text comparison)
+adminSchema.methods.comparePassword = function(candidatePassword) {
+  return this.password === candidatePassword;
 };
 
 // Static method to find by name
