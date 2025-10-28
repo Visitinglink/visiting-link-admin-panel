@@ -37,6 +37,7 @@ const TravelAgentCard = ({ cardData, hiddenFields = [], cardId }) => {
   const { user, isAuthenticated } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showAdminModal, setShowAdminModal] = useState(false);
+  const [selectedDestinationIndex, setSelectedDestinationIndex] = useState(0);
   const [showUnsaveModal, setShowUnsaveModal] = useState(false);
   const [isCardSaved, setIsCardSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -277,33 +278,67 @@ const TravelAgentCard = ({ cardData, hiddenFields = [], cardId }) => {
           </h4>
           <a href={getFieldValue('website', 'Not provided')} className="text-xs text-white hover:text-pink-300 duration-300 hover:underline">View All</a>     {/* Client's Website link will be added*/}
           </div>
-          <div className="space-y-3">
-            {cardData.destinations.map((destination, idx) => (
-              <div key={idx} className="">
-                {destination.destinationImage && (
-                  <div className="w-full h-38 mb-2 rounded-xl overflow-hidden">
-                    <img src={destination.destinationImage} alt={destination.destinationName} className="w-full h-full object-cover" />
-                  </div>
-                )}
-                <div className="flex justify-between items-start">
-                  <div className="w-full">
-                    <div className="flex justify-between items-start pb-1">
-                      <p className="text-lg font-medium text-white">{destination.destinationName}</p>
-                      {destination.price && (
-                      <span className="text-sm text-white font-semibold flex flex-col items-end">
-                        From Rs. {destination.price}
-                        <span className="text-[11px] text-[#FFDE00] leading-[1]">7 Days</span>
-                      </span>
-                      )}
-                    </div>
-                    {destination.description && (
-                      <p className="text-sm text-gray-100 mt-1">{destination.description}</p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
+          {/* Destination Slider */}
+          <div className="mb-4">
+            <div className="flex space-x-2 overflow-x-auto pb-2">
+              {cardData.destinations.map((destination, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setSelectedDestinationIndex(idx)}
+                  className={`flex-shrink-0 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    selectedDestinationIndex === idx
+                      ? 'bg-white text-green-600'
+                      : 'bg-green-600 text-white hover:bg-green-500'
+                  }`}
+                >
+                  {destination.destinationName}
+                </button>
+              ))}
+            </div>
           </div>
+
+          {/* Selected Destination Packages */}
+          {cardData.destinations[selectedDestinationIndex] && (
+            <div className="space-y-3">
+
+              
+              {cardData.destinations[selectedDestinationIndex].packages && 
+               Array.isArray(cardData.destinations[selectedDestinationIndex].packages) && 
+               cardData.destinations[selectedDestinationIndex].packages.length > 0 ? (
+                <div className="space-y-6">
+                  {cardData.destinations[selectedDestinationIndex].packages.map((pkg, pkgIdx) => (
+                    <div key={pkgIdx} className="">
+                      {pkg.packageImage && (
+                        <div className="w-full h-36 mb-2 rounded-xl overflow-hidden">
+                          <img src={pkg.packageImage} alt={pkg.packageName} className="w-full h-full object-cover" />
+                        </div>
+                      )}
+                      <div className="flex justify-between items-start">
+                        <div className="w-full">
+                          <div className="flex justify-between items-start">
+                            <p className="text-lg font-medium text-white">{pkg.packageName}</p>
+                            {pkg.price && (
+                              <span className="text-sm text-[#FFDE00] font-semibold flex flex-col items-end">
+                                Rs. {pkg.price}
+                                {/* <span className="text-[11px] text-[#FFDE00] leading-[1]">Package</span> */}
+                              </span>
+                            )}
+                          </div>
+                          {pkg.description && (
+                            <p className="text-sm text-gray-100">{pkg.description}</p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8">
+                  <p className="text-gray-300 text-sm">No packages available for this destination</p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -420,7 +455,7 @@ const TravelAgentCard = ({ cardData, hiddenFields = [], cardId }) => {
         <div className="grid grid-cols-2 gap-2 mb-4 border-b border-pink-200 pb-4">
           {!isFieldHidden('email') && (
             <div className="flex items-center space-x-2 text-base border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
-              <Mail className="h-4 w-4 text-pink-100" />
+              <Mail className="h-4 w-4 text-pink-100 duration-300" />
               <span className={`${isFieldEmpty('email') ? 'text-gray-400 italic' : 'text-white'}`}>
                 <a href={`mailto:${getFieldValue('email', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">Email</a>
               </span>
@@ -623,6 +658,33 @@ const TravelAgentCard = ({ cardData, hiddenFields = [], cardId }) => {
           )}
         </div>
       )}
+
+      {/* YouTube Video Section */}
+      {!isFieldHidden('youtubeVideo') && getFieldValue('youtubeVideo') && (() => {
+        const youtubeUrl = getFieldValue('youtubeVideo');
+        const getYouTubeVideoId = (url) => {
+          if (!url) return null;
+          const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+          const match = url.match(regExp);
+          return (match && match[2].length === 11) ? match[2] : null;
+        };
+        const videoId = getYouTubeVideoId(youtubeUrl);
+        
+        return videoId ? (
+          <div className="mb-6 mt-8">
+            <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
+              <iframe
+                className="absolute top-0 left-0 w-full h-full rounded-lg"
+                src={`https://www.youtube.com/embed/${videoId}`}
+                title="YouTube video player"
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+              />
+            </div>
+          </div>
+        ) : null;
+      })()}
 
       {/* Call to Action Section */}
       {!isFieldHidden('ctaTitle') && (

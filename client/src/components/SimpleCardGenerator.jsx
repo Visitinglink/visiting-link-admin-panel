@@ -240,10 +240,36 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
       if (!newArray[index]) {
         newArray[index] = {};
       }
-      newArray[index] = {
-        ...newArray[index],
-        [subField]: value
-      };
+      // Support nested array editing like destinations[idx].packages
+      if (subField.includes('.')) {
+        const [parentKey, childKey] = subField.split('.');
+        const parentVal = newArray[index][parentKey];
+        if (Array.isArray(parentVal)) {
+          // value here should be a full array replacement for nested array
+          newArray[index] = {
+            ...newArray[index],
+            [parentKey]: value
+          };
+        } else if (typeof parentVal === 'object') {
+          newArray[index] = {
+            ...newArray[index],
+            [parentKey]: {
+              ...(parentVal || {}),
+              [childKey]: value
+            }
+          };
+        } else {
+          newArray[index] = {
+            ...newArray[index],
+            [parentKey]: value
+          };
+        }
+      } else {
+        newArray[index] = {
+          ...newArray[index],
+          [subField]: value
+        };
+      }
       newData[fieldName] = newArray;
       return newData;
     });
@@ -274,6 +300,50 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
       ...prev,
       [fieldName]: prev[fieldName].filter((_, i) => i !== index)
     }));
+  };
+
+  // Nested array helpers: e.g., destinations[idx].packages
+  const addNestedArrayItem = (fieldName, index, nestedKey, defaultItem) => {
+    setCardData(prev => {
+      const newData = { ...prev };
+      const arr = Array.isArray(newData[fieldName]) ? [...newData[fieldName]] : [];
+      const parent = { ...(arr[index] || {}) };
+      const nestedArr = Array.isArray(parent[nestedKey]) ? [...parent[nestedKey]] : [];
+      nestedArr.push(defaultItem);
+      parent[nestedKey] = nestedArr;
+      arr[index] = parent;
+      newData[fieldName] = arr;
+      return newData;
+    });
+  };
+
+  const updateNestedArrayItem = (fieldName, index, nestedKey, nestedIndex, subField, value) => {
+    setCardData(prev => {
+      const newData = { ...prev };
+      const arr = Array.isArray(newData[fieldName]) ? [...newData[fieldName]] : [];
+      const parent = { ...(arr[index] || {}) };
+      const nestedArr = Array.isArray(parent[nestedKey]) ? [...parent[nestedKey]] : [];
+      const item = { ...(nestedArr[nestedIndex] || {}) };
+      item[subField] = value;
+      nestedArr[nestedIndex] = item;
+      parent[nestedKey] = nestedArr;
+      arr[index] = parent;
+      newData[fieldName] = arr;
+      return newData;
+    });
+  };
+
+  const removeNestedArrayItem = (fieldName, index, nestedKey, nestedIndex) => {
+    setCardData(prev => {
+      const newData = { ...prev };
+      const arr = Array.isArray(newData[fieldName]) ? [...newData[fieldName]] : [];
+      const parent = { ...(arr[index] || {}) };
+      const nestedArr = Array.isArray(parent[nestedKey]) ? [...parent[nestedKey]] : [];
+      parent[nestedKey] = nestedArr.filter((_, i) => i !== nestedIndex);
+      arr[index] = parent;
+      newData[fieldName] = arr;
+      return newData;
+    });
   };
 
   const toggleFieldVisibility = (fieldName) => {
@@ -373,11 +443,20 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
 
       // Check if this is a nested field (contains brackets)
       if (mediaTargetField.includes('[') && mediaTargetField.includes(']')) {
-        // Parse the nested field path like "services[0].serviceImage"
-        const match = mediaTargetField.match(/^(.+)\[(\d+)\]\.(.+)$/);
-        if (match) {
-          const [, fieldName, index, subField] = match;
-          handleArrayItemChange(fieldName, parseInt(index), subField, media.url);
+        // First try deep nested pattern: field[0].subArray[1].leaf
+        const deepMatch = mediaTargetField.match(/^([^\[]+)\[(\d+)\]\.([^\[]+)\[(\d+)\]\.([^\.]+)$/);
+        if (deepMatch) {
+          const [, fieldName, indexStr, nestedKey, nestedIndexStr, leafKey] = deepMatch;
+          const index = parseInt(indexStr);
+          const nestedIndex = parseInt(nestedIndexStr);
+          updateNestedArrayItem(fieldName, index, nestedKey, nestedIndex, leafKey, media.url);
+        } else {
+          // Fallback to simple pattern like "services[0].serviceImage"
+          const match = mediaTargetField.match(/^(.+)\[(\d+)\]\.([^\.]+)$/);
+          if (match) {
+            const [, fieldName, index, subField] = match;
+            handleArrayItemChange(fieldName, parseInt(index), subField, media.url);
+          }
         }
       } else {
         // Check if this is an array field (like clientLogos, workImages)
@@ -853,7 +932,86 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                             {subConfig.label}
                             {subConfig.required && <span className="text-red-500 ml-1">*</span>}
                           </label>
-                          {subConfig.type === 'textarea' ? (
+                          {subConfig.type === 'array' && subConfig.itemSchema ? (
+                            <div className="space-y-3">
+                              <div className="space-y-2">
+                                {(item[subField] || []).map((nestedItem, nIdx) => (
+                                  <div key={nIdx} className="border border-gray-200 rounded-lg p-3 bg-white">
+                                    <div className="flex justify-between items-center mb-2">
+                                      <h5 className="text-xs font-medium text-gray-700">{subConfig.label} {nIdx + 1}</h5>
+                                      <button
+                                        type="button"
+                                        onClick={() => removeNestedArrayItem(fieldName, idx, subField, nIdx)}
+                                        className="text-red-600 hover:text-red-800 text-xs"
+                                      >
+                                        Remove
+                                      </button>
+                                    </div>
+                                    <div className="grid grid-cols-1 gap-2">
+                                      {Object.entries(subConfig.itemSchema).map(([pSubField, pSubConfig]) => (
+                                        <div key={pSubField}>
+                                          <label className="block text-[11px] font-medium text-gray-600 mb-1">{pSubConfig.label}</label>
+                                          {pSubConfig.type === 'textarea' ? (
+                                            <textarea
+                                              value={nestedItem[pSubField] || ''}
+                                              onChange={(e) => updateNestedArrayItem(fieldName, idx, subField, nIdx, pSubField, e.target.value)}
+                                              rows={2}
+                                              placeholder={pSubConfig.label}
+                                              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                            />
+                                          ) : pSubConfig.type === 'image' ? (
+                                            <div className="flex items-center gap-2">
+                                              <button
+                                                type="button"
+                                                onClick={() => {
+                                                  setMediaTargetField(`${fieldName}[${idx}].${subField}[${nIdx}].${pSubField}`);
+                                                  setMediaOpen(true);
+                                                }}
+                                                className="px-3 py-1 text-xs bg-purple-600 text-white rounded hover:bg-purple-700"
+                                              >
+                                                Select Image
+                                              </button>
+                                              {nestedItem[pSubField] && (
+                                                <div className="flex items-center gap-2">
+                                                  <img src={nestedItem[pSubField]} alt={pSubConfig.label} className="h-8 w-8 object-cover rounded border" />
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => updateNestedArrayItem(fieldName, idx, subField, nIdx, pSubField, '')}
+                                                    className="text-red-600 text-xs"
+                                                  >
+                                                    Remove
+                                                  </button>
+                                                </div>
+                                              )}
+                                            </div>
+                                          ) : (
+                                            <input
+                                              type={pSubConfig.type}
+                                              value={nestedItem[pSubField] || ''}
+                                              onChange={(e) => updateNestedArrayItem(fieldName, idx, subField, nIdx, pSubField, e.target.value)}
+                                              placeholder={pSubConfig.label}
+                                              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                            />
+                                          )}
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const defaultNested = {};
+                                  Object.keys(subConfig.itemSchema).forEach(k => { defaultNested[k] = ''; });
+                                  addNestedArrayItem(fieldName, idx, subField, defaultNested);
+                                }}
+                                className={`px-3 py-1 rounded text-xs ${isHidden ? 'bg-gray-400 text-gray-600' : 'bg-blue-600 text-white hover:bg-blue-700'}`}
+                              >
+                                Add {subConfig.label}
+                              </button>
+                            </div>
+                          ) : subConfig.type === 'textarea' ? (
                             <textarea
                               value={item[subField] || ''}
                               onChange={(e) => handleArrayItemChange(fieldName, idx, subField, e.target.value)}

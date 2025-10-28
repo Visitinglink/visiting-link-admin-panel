@@ -1,4 +1,4 @@
-import { Globe, Mail, MapPinIcon, Phone, X, Heart, Loader2, Check } from 'lucide-react';
+import { Globe, Mail, MapPinIcon, Phone, X, Heart, Loader2, Check, InstagramIcon, LinkedinIcon, FacebookIcon, YoutubeIcon } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import { createAppointment } from '../api/appointments.js';
 import UserAuthModal from './UserAuthModal.jsx';
@@ -211,6 +211,13 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
     const primaryCtaText = (structured.finalCTA && structured.finalCTA.bookAppointment && structured.finalCTA.bookAppointment.text) || cardData?.primaryCtaText || '';
     const primaryCtaLink = (structured.finalCTA && structured.finalCTA.bookAppointment && structured.finalCTA.bookAppointment.url) || cardData?.primaryCtaLink || '';
 
+    // CTA Title and Subtitle
+    const ctaTitle = (structured.finalCTA && structured.finalCTA.ctaTitle) || cardData?.ctaTitle || 'Ready for Your Next Adventure?';
+    const ctaSubtitle = (structured.finalCTA && structured.finalCTA.ctaSubtitle) || cardData?.ctaSubtitle || 'Contact Us Today!!';
+
+    // YouTube Video
+    const youtubeVideoUrl = (structured.youtubeVideo && structured.youtubeVideo.url) || cardData?.youtubeVideo?.url || '';
+
     // Secondary buttons from new API
     const secondaryButtons = (structured.finalCTA && Array.isArray(structured.finalCTA.secondaryButtons)) ? structured.finalCTA.secondaryButtons : [];
     const cta1Text = cardData?.cta1Text || (secondaryButtons[0]?.text || '');
@@ -255,6 +262,9 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       founderMessage,
       primaryCtaText,
       primaryCtaLink,
+      ctaTitle,
+      ctaSubtitle,
+      youtubeVideoUrl,
       cta1Text,
       cta1Link,
       cta2Text,
@@ -275,6 +285,14 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
   const [apptMessage, setApptMessage] = React.useState('');
 
   const effectiveCardId = cardId || cardData?._id || cardData?.cardId;
+
+  // Helper function to extract YouTube video ID from URL
+  const getYouTubeVideoId = (url) => {
+    if (!url) return null;
+    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
+    const match = url.match(regExp);
+    return (match && match[2].length === 11) ? match[2] : null;
+  };
 
   useEffect(() => {
     if (isAuthenticated && user) {
@@ -453,13 +471,13 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             </div>
             <div className="space-y-3">
               {services.map((service, index) => (
-                <div key={index} className="border border-gray-200 rounded-lg p-3">
+                <div key={index} className="border border-gray-200 rounded-lg p-3 hover:bg-[#ffffff3d] duration-300">
                   <div className="flex justify-between items-start mb-2">
                     <h4 className="font-medium text-sm" style={{ color: textColors.heading }}>
                       {typeof service === 'string' ? service : service.name || `Service ${index + 1}`}
                     </h4>
                     {typeof service === 'object' && service.price && (
-                      <span className="text-sm font-semibold text-green-600">{service.price}</span>
+                      <span className="text-sm font-semibold" style={{ color: textColors.heading }}>{service.price}</span>
                     )}
                   </div>
                   {typeof service === 'object' && service.description && (
@@ -672,7 +690,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       }}
     >
       {/* Top cover */}
-      <div className="relative h-48 w-full">
+      <div className="relative h-60 w-full">
         {normalized.coverImage ? (
           <img src={normalized.coverImage} alt="Cover" className="absolute inset-0 w-full h-full object-cover" />
         ) : (
@@ -685,11 +703,17 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       <div className="px-5">
         <div className="rounded-2xl p-4 relative -mt-[4.25rem]">
           <div className="mb-2 flex justify-center">
-            {normalized.profilePic ? (
-              <img src={normalized.profilePic} alt={normalized.name} className="w-24 h-24 rounded-full object-cover border-2 border-white" />
-            ) : (
-              <div className="w-24 h-24 rounded-full border-4 border-white shadow bg-gray-200" />
-            )}
+            <div className="relative">
+              {normalized.profilePic ? (
+                <img src={normalized.profilePic} alt={normalized.name} className="w-24 h-24 rounded-full object-cover border-2 border-white relative z-10" />
+              ) : (
+                <div className="w-24 h-24 rounded-full border-4 border-white shadow bg-gray-200 relative z-10" />
+              )}
+              {/* Ripple animation circles */}
+              <div className="absolute inset-0 rounded-full border-2 border-white/50 animate-ping" style={{ animationDuration: '2s', animationTimingFunction: 'ease-out', animationDelay: '2s' }}></div>
+              <div className="absolute inset-0 rounded-full border-2 border-white/40 animate-ping" style={{ animationDuration: '2s',animationTimingFunction: 'ease-out', animationDelay: '2.5s' }}></div>
+              <div className="absolute inset-0 rounded-full border-2 border-white/30 animate-ping" style={{ animationDuration: '2s',animationTimingFunction: 'ease-out', animationDelay: '3s' }}></div>
+            </div>
           </div>
           <div className="text-center">
             <div className="text-lg font-semibold" style={{ color: textColors.heading }}>{normalized.company || 'Company Name'}</div>
@@ -807,7 +831,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
               <p className="text-xs leading-[1.25]" style={{ color: textColors.paragraph }}>{normalized.affiliationText}</p>
             )}
             {normalized.affiliationImage && (
-              <img src={normalized.affiliationImage} alt="Affiliation" className="w-full h-24 object-cover rounded mt-3" />
+              <img src={normalized.affiliationImage} alt="Affiliation" className="w-full h-32 object-cover rounded mt-3" />
             )}
             
           </div>
@@ -824,8 +848,12 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
           </div>
           <div className="grid grid-cols-2 gap-2">
             {['instagram','linkedin','facebook','youtube'].map((key) => (
-              <a key={key} href={(normalized.social && normalized.social[key]) || '#'} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-full text-sm font-medium bg-white/80 border flex items-center justify-start">
-                <img src={`/social-icons/${key}.svg`} alt={key} className="w-4 h-4 mr-2" />
+              <a key={key} href={(normalized.social && normalized.social[key]) || '#'} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-full text-sm font-medium bg-white/80 border flex items-center justify-start hover:bg-[#ffffff3d] duration-300">
+                {/* <img src={`/social-icons/${key}.svg`} alt={key} className="w-4 h-4 mr-2" /> */}
+                {key === 'instagram' && <InstagramIcon className="w-4 h-4 mr-2" />}
+                {key === 'linkedin' && <LinkedinIcon className="w-4 h-4 mr-2" />}
+                {key === 'facebook' && <FacebookIcon className="w-4 h-4 mr-2" />}
+                {key === 'youtube' && <YoutubeIcon className="w-4 h-4 mr-2" />}
                 <span>{key.charAt(0).toUpperCase()+key.slice(1)}</span>
               </a>
             ))}
@@ -909,7 +937,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             )}
             <div>
               <div className="text-xl font-medium" style={{ color: textColors.heading }}>{normalized.founderName || 'Founder name'}</div>
-              <div className="text-[12px] text-gray-800">{normalized.founderTitle || 'Post of Founder'} · {normalized.company || 'Company name'}</div>
+              <div className="text-[12px]" style={{ color: textColors.paragraph }}>{normalized.founderTitle || 'Post of Founder'} · {normalized.company || 'Company name'}</div>
             </div>
           </div>
           <p className="text-sm font-medium mt-4" style={{ color: textColors.heading }}>Founder Message</p>
@@ -920,21 +948,37 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         {/* Team */}
         {renderSection('team')}
 
-        {/* Final CTAs */}
-        {/* Final CTAs - always render with sensible defaults */}
-        {/* {shouldShowSection('finalCTA') && (
-        <div className="space-y-2">
-          <a href={normalized.cta1Link || '#'} target="_blank" rel="noreferrer" className="block">
-            <div className="px-4 py-3 rounded-lg bg-blue-600 text-white text-sm font-medium text-center">{normalized.cta1Text || 'Start Your Growth Journey'}</div>
-          </a>
-          <a href={normalized.cta2Link || '#'} target="_blank" rel="noreferrer" className="block">
-            <div className="px-4 py-3 rounded-lg bg-blue-50 text-blue-700 text-sm font-medium text-center border border-blue-200">{normalized.cta2Text || 'Free Strategy Call'}</div>
-          </a>
-          <a href={normalized.cta3Link || '#'} target="_blank" rel="noreferrer" className="block">
-            <div className="px-4 py-3 rounded-lg bg-white text-gray-700 text-sm font-medium text-center border">{normalized.cta3Text || 'Save Contact'}</div>
-          </a>
-        </div>
-        )} */}
+        {/* YouTube Video Section */}
+        {normalized.youtubeVideoUrl && getYouTubeVideoId(normalized.youtubeVideoUrl) && (
+          <div className="mt-4 rounded-xl overflow-hidden pb-4">
+            <div className="">
+              <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
+                <iframe
+                  className="absolute top-0 left-0 w-full h-full rounded-lg"
+                  src={`https://www.youtube.com/embed/${getYouTubeVideoId(normalized.youtubeVideoUrl)}`}
+                  title="YouTube video player"
+                  frameBorder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Call to Action Section */}
+        {(normalized.ctaTitle || normalized.ctaSubtitle) && (
+          <div className="rounded-xl overflow-hidden">
+            <div className="pb-4 px-6">
+              {normalized.ctaTitle && (
+                <p className="text-lg font-medium italic text-center mb-1" style={{ color: textColors.heading }}>{normalized.ctaTitle}</p>
+              )}
+              {normalized.ctaSubtitle && (
+                <p className="text-5xl font-bold leading-[1.1] text-center" style={{ color: textColors.paragraph }}>{normalized.ctaSubtitle}</p>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Static Business Growth Section */}
         <div className='mt-4 rounded-xl overflow-hidden'>

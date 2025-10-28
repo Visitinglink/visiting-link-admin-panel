@@ -89,6 +89,8 @@ export const cardSchemas = {
         },
         required: false
       },      
+      // YouTube Video
+      youtubeVideo: { type: 'url', label: 'YouTube Video URL', required: false },
       // CTA
       ctaTitle: { type: 'text', label: 'CTA Title', required: false },
       ctaSubtitle: { type: 'text', label: 'CTA Subtitle', required: false },
@@ -193,6 +195,8 @@ export const cardSchemas = {
         required: false
       },
       
+      // YouTube Video
+      youtubeVideo: { type: 'url', label: 'YouTube Video URL', required: false },
       // CTA
       ctaTitle: { type: 'text', label: 'CTA Title', required: false },
       ctaSubtitle: { type: 'text', label: 'CTA Subtitle', required: false },
@@ -239,9 +243,17 @@ export const cardSchemas = {
         label: 'Destinations',
         itemSchema: {
           destinationName: { type: 'text', label: 'Destination Name', required: true },
-          description: { type: 'textarea', label: 'Description', required: false },
-          price: { type: 'text', label: 'Price', required: false },
-          destinationImage: { type: 'image', label: 'Destination Image', required: false }
+          packages: {
+            type: 'array',
+            label: 'Packages',
+            itemSchema: {
+              packageName: { type: 'text', label: 'Package Name', required: true },
+              description: { type: 'textarea', label: 'Description', required: false },
+              price: { type: 'text', label: 'Price', required: false },
+              packageImage: { type: 'image', label: 'Package Image', required: false }
+            },
+            required: false
+          }
         },
         required: false
       },
@@ -309,6 +321,9 @@ export const cardSchemas = {
       },
       
       galleryImages: { type: 'array', label: 'Gallery Images', itemType: 'image', required: false },
+      
+      // YouTube Video
+      youtubeVideo: { type: 'url', label: 'YouTube Video URL', required: false },
       // CTA
       ctaTitle: { type: 'text', label: 'CTA Title', required: false },
       ctaSubtitle: { type: 'text', label: 'CTA Subtitle', required: false },
@@ -440,6 +455,8 @@ export const cardSchemas = {
           required: false
         },
       
+      // YouTube Video
+      youtubeVideo: { type: 'url', label: 'YouTube Video URL', required: false },
       // CTA
       ctaTitle: { type: 'text', label: 'CTA Title', required: false },
       ctaSubtitle: { type: 'text', label: 'CTA Subtitle', required: false },

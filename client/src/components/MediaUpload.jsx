@@ -2,16 +2,18 @@ import React, { useState } from 'react';
 import { uploadMedia } from '../api/media';
 import { useToast } from '../contexts/ToastContext';
 
-const MediaUpload = ({ onUploaded, defaultType = 'image' }) => {
+const MediaUpload = ({ onUploaded, defaultType = 'image', currentFolder = '' }) => {
   const { success: showSuccess, error: showError } = useToast();
   const [type, setType] = useState(defaultType);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [uploadFolder, setUploadFolder] = useState(currentFolder);
 
   React.useEffect(() => {
     setType(defaultType);
-  }, [defaultType]);
+    setUploadFolder(currentFolder);
+  }, [defaultType, currentFolder]);
 
   const handleFileChange = (e) => {
     const f = e.target.files?.[0];
@@ -23,7 +25,7 @@ const MediaUpload = ({ onUploaded, defaultType = 'image' }) => {
     try {
       if (!file) return showError('Select a file');
       setLoading(true);
-      const res = await uploadMedia({ file, type });
+      const res = await uploadMedia({ file, type, customFolder: uploadFolder });
       if (res.duplicate) {
         showSuccess('Duplicate detected. Using existing media.');
         onUploaded && onUploaded(res.media);
@@ -50,6 +52,13 @@ const MediaUpload = ({ onUploaded, defaultType = 'image' }) => {
           <option value="image">Image</option>
           <option value="background">Background</option>
         </select>
+        <input 
+          type="text" 
+          value={uploadFolder} 
+          onChange={(e) => setUploadFolder(e.target.value)}
+          placeholder="Folder name (optional)"
+          className="px-2 py-1 border rounded"
+        />
         <input type="file" accept="image/*" onChange={handleFileChange} />
         <button onClick={handleUpload} disabled={loading || !file} className="px-3 py-1 bg-blue-600 text-white rounded disabled:opacity-50">
           {loading ? 'Uploading...' : 'Upload'}

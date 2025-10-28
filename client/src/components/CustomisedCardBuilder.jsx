@@ -165,7 +165,7 @@ const CustomisedCardBuilder = ({
     { id: 'clients', name: 'Clients', label: 'Clients Section', icon: '👥' },
     { id: 'team', name: 'Team', label: 'Team Section', icon: '👨‍💼' },
     { id: 'contact', name: 'Contact', label: 'Contact Section', icon: '📞' },
-    { id: 'social', name: 'Social', label: 'Social Links Section', icon: '🔗' }
+    { id: 'social', name: 'Social', label: 'Follow Us Section', icon: '🔗' }
   ];
 
   // Initialize customizations with defaults
@@ -383,6 +383,8 @@ const CustomisedCardBuilder = ({
   };
 
   return (
+
+    // Custom card Feilds Section Start
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center space-x-2 text-lg font-semibold text-gray-900">
@@ -699,30 +701,72 @@ const CustomisedCardBuilder = ({
         </div>
       </div>
 
-      {/* Final CTA */}
-      {/* <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Final CTA</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+      {/* YouTube Video */}
+      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">YouTube Video</h3>
+        <div>
+          <label className="block text-sm font-medium text-gray-700">YouTube Video URL</label>
+          <input 
+            className="w-full px-3 py-2 border rounded" 
+            placeholder="https://www.youtube.com/watch?v=VIDEO_ID"
+            value={cardData?.customCardData?.youtubeVideo?.url || ''} 
+            onChange={(e)=> onCardDataChange(prev => ({ 
+              ...(prev||{}), 
+              customCardData: { 
+                ...(prev?.customCardData||{}), 
+                youtubeVideo: { 
+                  ...(prev?.customCardData?.youtubeVideo||{}), 
+                  url: e.target.value 
+                } 
+              } 
+            }))} 
+          />
+          <p className="text-xs text-gray-500 mt-1">Enter the full YouTube URL (e.g., https://www.youtube.com/watch?v=VIDEO_ID)</p>
+        </div>
+      </div>
+
+      {/* Call to Action */}
+      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Call to Action</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Appointment Text</label>
-            <input className="w-full px-3 py-2 border rounded" value={cardData?.customCardData?.finalCTA?.bookAppointment?.text || ''} onChange={(e)=> onCardDataChange(prev => ({ ...(prev||{}), customCardData: { ...(prev?.customCardData||{}), finalCTA: { ...(prev?.customCardData?.finalCTA||{}), bookAppointment: { ...(prev?.customCardData?.finalCTA?.bookAppointment||{}), text: e.target.value } } } }))} />
+            <label className="block text-sm font-medium text-gray-700">CTA Title</label>
+            <input 
+              className="w-full px-3 py-2 border rounded" 
+              placeholder="Ready for Your Next Adventure?"
+              value={cardData?.customCardData?.finalCTA?.ctaTitle || ''} 
+              onChange={(e)=> onCardDataChange(prev => ({ 
+                ...(prev||{}), 
+                customCardData: { 
+                  ...(prev?.customCardData||{}), 
+                  finalCTA: { 
+                    ...(prev?.customCardData?.finalCTA||{}), 
+                    ctaTitle: e.target.value 
+                  } 
+                } 
+              }))} 
+            />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Appointment URL</label>
-            <input className="w-full px-3 py-2 border rounded" value={cardData?.customCardData?.finalCTA?.bookAppointment?.url || ''} onChange={(e)=> onCardDataChange(prev => ({ ...(prev||{}), customCardData: { ...(prev?.customCardData||{}), finalCTA: { ...(prev?.customCardData?.finalCTA||{}), bookAppointment: { ...(prev?.customCardData?.finalCTA?.bookAppointment||{}), url: e.target.value } } } }))} />
+            <label className="block text-sm font-medium text-gray-700">CTA Subtitle</label>
+            <input 
+              className="w-full px-3 py-2 border rounded" 
+              placeholder="Contact Us Today!!"
+              value={cardData?.customCardData?.finalCTA?.ctaSubtitle || ''} 
+              onChange={(e)=> onCardDataChange(prev => ({ 
+                ...(prev||{}), 
+                customCardData: { 
+                  ...(prev?.customCardData||{}), 
+                  finalCTA: { 
+                    ...(prev?.customCardData?.finalCTA||{}), 
+                    ctaSubtitle: e.target.value 
+                  } 
+                } 
+              }))} 
+            />
           </div>
         </div>
-        <div className="space-y-3">
-          {(cardData?.customCardData?.finalCTA?.secondaryButtons || []).map((b, idx) => (
-            <div key={`cta-${idx}`} className="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
-              <input className="px-3 py-2 border rounded" placeholder="Text" value={b?.text || ''} onChange={(e)=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr = Array.isArray(cc.finalCTA?.secondaryButtons)?[...cc.finalCTA.secondaryButtons]:[]; arr[idx] = { ...(arr[idx]||{}), text: e.target.value }; cc.finalCTA = { ...(cc.finalCTA||{}), secondaryButtons: arr }; return { ...(prev||{}), customCardData: cc}; })} />
-              <input className="px-3 py-2 border rounded" placeholder="URL" value={b?.url || ''} onChange={(e)=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr = Array.isArray(cc.finalCTA?.secondaryButtons)?[...cc.finalCTA.secondaryButtons]:[]; arr[idx] = { ...(arr[idx]||{}), url: e.target.value }; cc.finalCTA = { ...(cc.finalCTA||{}), secondaryButtons: arr }; return { ...(prev||{}), customCardData: cc}; })} />
-              <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=(cc.finalCTA?.secondaryButtons||[]).filter((_,i)=>i!==idx); cc.finalCTA = { ...(cc.finalCTA||{}), secondaryButtons: arr }; return { ...(prev||{}), customCardData: cc}; })} className="px-2 py-1 bg-red-600 text-white rounded">Remove</button>
-            </div>
-          ))}
-          <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr = Array.isArray(cc.finalCTA?.secondaryButtons)?[...cc.finalCTA.secondaryButtons]:[]; arr.push({ text:'', url:'' }); cc.finalCTA = { ...(cc.finalCTA||{}), secondaryButtons: arr }; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-1 bg-gray-800 text-white rounded">Add Button</button>
-        </div>
-      </div> */}
+      </div>
 
 
 

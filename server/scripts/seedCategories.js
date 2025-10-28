@@ -42,6 +42,7 @@ const categoriesData = [
           { "name": "founderName", "type": "text", "label": "Founder Name" },
           { "name": "founderDescription", "type": "textarea", "label": "Founder Description" },
           { "name": "teamMembers", "type": "text", "label": "Team Members", "multiple": true, "itemSchema": { "name": "", "post": "", "image": "" } },
+          { "name": "youtubeVideo", "type": "url", "label": "YouTube Video URL" },
           { "name": "ctaTitle", "type": "text", "label": "CTA Title" },
           { "name": "ctaSubtitle", "type": "text", "label": "CTA Subtitle" },
           { "name": "buttons", "type": "text", "label": "Buttons", "multiple": true, "itemSchema": { "label": "", "link": "" } }
@@ -117,6 +118,7 @@ const categoriesData = [
           { "name": "founderName", "type": "text", "label": "Founder Name" },
           { "name": "founderDescription", "type": "textarea", "label": "Founder Description" },
           { "name": "teamMembers", "type": "text", "label": "Team Members", "multiple": true, "itemSchema": { "name": "", "post": "", "image": "" } },
+          { "name": "youtubeVideo", "type": "url", "label": "YouTube Video URL" },
           { "name": "ctaTitle", "type": "text", "label": "CTA Title" },
           { "name": "ctaSubtitle", "type": "text", "label": "CTA Subtitle" },
           { "name": "buttons", "type": "text", "label": "Buttons", "multiple": true, "itemSchema": { "label": "", "link": "" } }
@@ -192,6 +194,7 @@ const categoriesData = [
           { "name": "founderName", "type": "text", "label": "Founder Name" },
           { "name": "founderDescription", "type": "textarea", "label": "Founder Description" },
           { "name": "teamMembers", "type": "text", "label": "Team Members", "multiple": true, "itemSchema": { "name": "", "post": "", "image": "" } },
+          { "name": "youtubeVideo", "type": "url", "label": "YouTube Video URL" },
           { "name": "ctaTitle", "type": "text", "label": "CTA Title" },
           { "name": "ctaSubtitle", "type": "text", "label": "CTA Subtitle" },
           { "name": "buttons", "type": "text", "label": "Buttons", "multiple": true, "itemSchema": { "label": "", "link": "" } }
@@ -278,6 +281,7 @@ const categoriesData = [
           { "name": "founderName", "type": "text", "label": "Founder Name" },
           { "name": "founderDescription", "type": "textarea", "label": "Founder Description" },
           { "name": "teamMembers", "type": "text", "label": "Team Members", "multiple": true, "itemSchema": { "name": "", "post": "", "image": "" } },
+          { "name": "youtubeVideo", "type": "url", "label": "YouTube Video URL" },
           { "name": "ctaTitle", "type": "text", "label": "CTA Title" },
           { "name": "ctaSubtitle", "type": "text", "label": "CTA Subtitle" },
           { "name": "buttons", "type": "text", "label": "Buttons", "multiple": true, "itemSchema": { "label": "", "link": "" } }

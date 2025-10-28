@@ -14,7 +14,7 @@ function fileBufferHash(buffer) {
 
 export const uploadMedia = async (req, res) => {
   try {
-    const { type } = req.body;
+    const { type, customFolder } = req.body;
     if (!type || !['icon', 'image', 'background'].includes(type)) {
       return res.status(400).json({ error: 'Invalid type. Use icon, image, or background.' });
     }
@@ -22,11 +22,14 @@ export const uploadMedia = async (req, res) => {
       return res.status(400).json({ error: 'No file uploaded' });
     }
 
-    const folder = FOLDERS[type];
+    // Compute Cloudinary folder (kept per type), but store a global folder label in DB
+    const baseFolder = FOLDERS[type];
+    const custom = (customFolder || '').trim();
+    const cloudinaryFolder = custom ? `${baseFolder}/${custom}` : baseFolder;
     const timestamp = Date.now();
     const originalName = req.file.originalname.replace(/\s+/g, '-').toLowerCase();
     const baseName = originalName.replace(/\.[^.]+$/, '');
-    const publicId = `${folder}/${baseName}-${timestamp}`;
+    const publicId = `${cloudinaryFolder}/${baseName}-${timestamp}`;
 
     const hash = fileBufferHash(req.file.buffer);
     const duplicate = await Media.findOne({ hash });
@@ -60,7 +63,7 @@ export const uploadMedia = async (req, res) => {
       // Upload new file to Cloudinary
       result = await new Promise((resolve, reject) => {
         const uploadStream = cloudinary.uploader.upload_stream(
-          { folder, public_id: publicId, resource_type: 'image' },
+          { folder: cloudinaryFolder, public_id: publicId, resource_type: 'image' },
           (error, result) => {
             if (error) {
               reject(error);
@@ -81,7 +84,7 @@ export const uploadMedia = async (req, res) => {
       name: baseName,
       publicId: result.public_id,
       url: result.secure_url,
-      folder,
+      folder: custom, // global folder label, independent of type
       bytes: result.bytes,
       width: result.width,
       height: result.height,
@@ -98,12 +101,18 @@ export const uploadMedia = async (req, res) => {
 
 export const listMedia = async (req, res) => {
   try {
-    const { type, q } = req.query;
+    const { type, q, folder } = req.query;
     const filter = {};
-    if (type && ['icon', 'image', 'background'].includes(type)) filter.type = type;
+    // If a folder is selected, show all types inside it; otherwise allow type filter
+    if (!folder && type && ['icon', 'image', 'background'].includes(type)) filter.type = type;
+    if (folder) filter.folder = folder; // global folder label
     if (q) filter.name = { $regex: q, $options: 'i' };
     const items = await Media.find(filter).sort({ createdAt: -1 }).limit(200);
-    return res.json({ success: true, items });
+
+    // Get unique global folders (independent of type)
+    const folders = await Media.distinct('folder', {});
+
+    return res.json({ success: true, items, folders });
   } catch (err) {
     return res.status(500).json({ error: 'List error', details: err.message });
   }
