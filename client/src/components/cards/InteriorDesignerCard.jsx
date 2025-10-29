@@ -209,16 +209,16 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [], cardId }) => {
         <div className="mb-4 pt-2">
           <div className="grid grid-cols-3 gap-4">
             {cardData.features.map((feature, idx) => (
-              <div key={idx} className="flex flex-col items-center gap-2">
+              <div key={idx} className="flex flex-col items-center gap-2 transition-all duration-300 group">
                 {feature.image && (
-                  <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
-                    <img src={feature.image} alt={feature.title} className="w-full h-full object-cover" />
+                  <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 transition-all duration-300">
+                    <img src={feature.image} alt={feature.title} className="w-full h-full object-cover transition-transform duration-300" />
                   </div>
                 )}
                 <div className="min-w-0">
-                  <p className="text-xs font-medium text-white text-center">{feature.title || 'Feature'}</p>
+                  <p className="text-xs font-medium text-white text-center group-hover:text-pink-300 transition-colors duration-300">{feature.title || 'Feature'}</p>
                   {feature.description && (
-                    <p className="text-xs text-gray-300 whitespace-pre-wrap break-words text-center leading-[1.15] mt-1">{feature.description}</p>
+                    <p className="text-xs text-gray-300 whitespace-pre-wrap break-words text-center leading-[1.15] mt-1 group-hover:text-gray-200 transition-colors duration-300">{feature.description}</p>
                   )}
                 </div>
               </div>
@@ -247,7 +247,7 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [], cardId }) => {
           {Array.isArray(cardData.certifications) && cardData.certifications.length > 0 ? (
             <div className="flex flex-wrap gap-2">
               {cardData.certifications.map((cert, idx) => (
-                <div key={idx} className="text-xs text-[#E74C3C] bg-white rounded-full py-[2px] px-2 border border-[#E74C3C]">
+                <div key={idx} className="text-xs text-[#E74C3C] bg-white rounded-full py-[2px] px-2 border border-[#E74C3C] hover:bg-pink-400 hover:border-pink-800 hover:text-white transition-all duration-300">
                   {cert}
                 </div>
               ))}
@@ -268,12 +268,12 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [], cardId }) => {
             Our Work
           </h4>
 
-          <a href={getFieldValue('website', 'Not provided')} className="text-xs text-white hover:text-pink-300 duration-300 hover:underline">View All</a>     {/* Client's Website link will be added*/}
+          <a href={getFieldValue('website', 'Not provided')} className="text-xs text-white hover:text-pink-300 duration-300 hover:underline font-medium transition-colors">View All</a>     {/* Client's Website link will be added*/}
           </div>
           <div className="grid grid-cols-2 gap-2">
             {cardData.workImages.map((url, idx) => (
-              <div key={`${url}-${idx}`} className="w-full aspect-square overflow-hidden rounded-xl border border-pink-200 bg-white">
-                <img src={url} alt={`work-${idx}`} className="w-full h-full object-cover" />
+              <div key={`${url}-${idx}`} className="w-full aspect-square overflow-hidden rounded-xl border border-pink-400 hover:shadow-lg hover:border-white transition-all duration-300 group">
+                <img src={url} alt={`work-${idx}`} className="w-full h-full object-cover transition-transform duration-300" />
               </div>
             ))}
           </div>
@@ -288,30 +288,30 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [], cardId }) => {
             <img height={16} width={16} src="/interior-designer/design-services.svg" alt="Services" className="mr-1 h-5 w-5" />
               Services
             </h4>
-            <a href={getFieldValue('website', 'Not provided')} className="text-xs text-white hover:text-pink-300 duration-300 hover:underline">View All</a>     {/* Client's Website link will be added*/}
+            <a href={getFieldValue('website', 'Not provided')} className="text-xs text-white hover:text-pink-300 duration-300 hover:underline font-medium transition-colors">View All</a>     {/* Client's Website link will be added*/}
           </div>
           {Array.isArray(cardData.services) && cardData.services.length > 0 ? (
             <div className="space-y-2">
               {cardData.services.map((service, idx) => (
-                <div key={idx} className="rounded-xl flex items-center gap-4 justify-between hover:bg-[#ffffff37] duration-300">
+                <div key={idx} className="rounded-xl flex items-center gap-4 justify-between hover:bg-[#ffffff37] hover:shadow-md transition-all duration-300 group">
                   <div className='flex items-center gap-4 p-2 w-full'>
                     {service.serviceImage && (
-                      <div className="w-12 aspect-square rounded-full overflow-hidden">
-                        <img src={service.serviceImage} alt={service.serviceName} className="w-full h-full object-cover" />
+                      <div className="w-12 aspect-square rounded-full overflow-hidden transition-all duration-300">
+                        <img src={service.serviceImage} alt={service.serviceName} className="w-full h-full object-cover transition-transform duration-300" />
                       </div>
                     )}
                     <div className="space-y-1 w-full">
                       <div className="flex justify-between items-center">
-                        <span className="text-sm font-medium text-white">{service.serviceName || 'Service Name'}</span>
+                        <span className="text-sm font-medium text-white group-hover:text-pink-200 transition-colors duration-300">{service.serviceName || 'Service Name'}</span>
                         {service.price && (
-                        <span className="text-sm text-pink-100 font-semibold flex items-center">
+                        <span className="text-sm text-pink-100 font-semibold flex items-center group-hover:text-pink-200 transition-colors duration-300">
                           {/* <img height={16} width={16} src="/ruppee.svg" alt="Price" className="h-4 w-4" /> */}
                           Rs. {service.price}
                         </span>
                     )}
                       </div>
                       {service.serviceDescription && (
-                        <p className="text-xs text-gray-300">{service.serviceDescription}</p>
+                        <p className="text-xs text-gray-300 group-hover:text-gray-200 transition-colors duration-300">{service.serviceDescription}</p>
                       )}
                     </div>
                   </div>
@@ -334,25 +334,25 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [], cardId }) => {
           {cardData.socialLinks && (cardData.socialLinks.instagram || cardData.socialLinks.linkedin || cardData.socialLinks.facebook) ? (
             <div className="grid grid-cols-2 justify-center gap-3">
               {cardData.socialLinks.instagram && (
-                <a href={cardData.socialLinks.instagram} target="_blank" rel="noopener noreferrer" className="text-white font-bold bg-pink-600 rounded-full px-4 py-1">
+                <a href={cardData.socialLinks.instagram} target="_blank" rel="noopener noreferrer" className="text-white font-bold bg-pink-600 rounded-full px-4 py-1 hover:bg-pink-700 hover:shadow-lg transition-all duration-300 active:scale-95 group">
                   <span className="flex items-center justify-center gap-2">
-                  <Instagram className="h-5 w-5" />
+                  <Instagram className="h-5 w-5 transition-transform duration-300" />
                   Instagram
                   </span>
                 </a>
               )}
               {cardData.socialLinks.linkedin && (
-                <a href={cardData.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="text-white font-bold bg-blue-700 rounded-full px-4 py-1">
+                <a href={cardData.socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="text-white font-bold bg-blue-700 rounded-full px-4 py-1 hover:bg-blue-800 hover:shadow-lg transition-all duration-300 active:scale-95 group">
                   <span className="flex items-center justify-center gap-2">
-                  <Linkedin className="h-5 w-5" />
+                  <Linkedin className="h-5 w-5 transition-transform duration-300" />
                   Linkedin
                   </span>
                 </a>
               )}
               {cardData.socialLinks.facebook && (
-                <a href={cardData.socialLinks.facebook} target="_blank" rel="noopener noreferrer" className="text-white font-bold bg-blue-600 rounded-full px-4 py-1">
+                <a href={cardData.socialLinks.facebook} target="_blank" rel="noopener noreferrer" className="text-white font-bold bg-blue-600 rounded-full px-4 py-1 hover:bg-blue-700 hover:shadow-lg transition-all duration-300 active:scale-95 group">
                   <span className="flex items-center justify-center gap-2">
-                  <Facebook className="h-5 w-5" />
+                  <Facebook className="h-5 w-5 transition-transform duration-300" />
                   Facebook
                   </span>
                 </a>
@@ -393,35 +393,35 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [], cardId }) => {
         </h4>
         <div className="grid grid-cols-2 gap-2 mb-4 border-b border-pink-200 pb-4">
           {!isFieldHidden('email') && (
-            <div className="flex items-center space-x-2 text-base border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
-              <Mail className="h-4 w-4 text-pink-100" />
+            <div className="flex items-center space-x-2 text-base border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2 hover:bg-[#3a2f47] hover:border-[#5a4178] hover:shadow-md transition-all duration-300 cursor-pointer group">
+              <Mail className="h-5 w-5 text-pink-100 group-hover:scale-110 transition-transform duration-300" />
               <span className={`${isFieldEmpty('email') ? 'text-gray-400 italic' : 'text-white'}`}>
-                <a href={`mailto:${getFieldValue('email', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">Email</a>
+                <a href={`mailto:${getFieldValue('email', 'Not provided')}`} className="hover:text-pink-100 duration-300 group-hover:underline transition-colors">Email</a>
               </span>
             </div>
           )}
           
           {!isFieldHidden('phoneNumber') && (
-            <div className="flex items-center space-x-2 text-base  border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
-              <Phone className="h-4 w-4 text-pink-100" />
+            <div className="flex items-center space-x-2 text-base  border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2 hover:bg-[#3a2f47] hover:border-[#5a4178] hover:shadow-md transition-all duration-300 cursor-pointer group">
+              <Phone className="h-4 w-4 text-pink-100 group-hover:scale-110 transition-transform duration-300" />
               <span className={`${isFieldEmpty('phoneNumber') ? 'text-gray-400 italic' : 'text-white'}`}>
-                <a href={`tel:${getFieldValue('phoneNumber', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">Phone</a>
+                <a href={`tel:${getFieldValue('phoneNumber', 'Not provided')}`} className="hover:text-pink-100 duration-300 group-hover:underline transition-colors">Phone</a>
               </span>
             </div>
           )}
 
           {!isFieldHidden('website') && (
-            <div className="flex items-center space-x-2 text-base  border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
-              <Globe className="h-4 w-4 text-pink-100" />
+            <div className="flex items-center space-x-2 text-base  border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2 hover:bg-[#3a2f47] hover:border-[#5a4178] hover:shadow-md transition-all duration-300 cursor-pointer group">
+              <Globe className="h-4 w-4 text-pink-100 group-hover:scale-110 transition-transform duration-300" />
               <span className={`${isFieldEmpty('website') ? 'text-gray-400 italic' : 'text-white'}`}>
-                <a href={`${getFieldValue('website', 'Not provided')}`} className="hover:text-gray-300 duration-300 hover:underline">Website</a>
+                <a href={`${getFieldValue('website', 'Not provided')}`} className="hover:text-pink-100 duration-300 group-hover:underline transition-colors">Website</a>
               </span>
             </div>
           )}
 
           {!isFieldHidden('address') && (
-            <a href={cardData.mapEmbedLink} target="_blank" rel="noopener noreferrer" className="flex items-center space-x-2 text-base  border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2">
-              <MapPin className="h-4 w-4 text-pink-100" />
+            <a href={cardData.mapEmbedLink} target="_blank" rel="noopener noreferrer" className="flex items-center space-x-2 text-base  border border-[#453268] rounded-lg bg-[#2E2438] px-4 py-2 hover:bg-[#3a2f47] hover:border-[#5a4178] hover:shadow-md transition-all duration-300 group">
+              <MapPin className="h-4 w-4 text-pink-100 group-hover:scale-110 transition-transform duration-300" />
               <span className={`${isFieldEmpty('address') ? 'text-gray-400 italic' : 'text-white'}`}>
                 Address
               </span>
@@ -447,8 +447,8 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [], cardId }) => {
             <div className="">
               <p className="text-white font-bold text-lg">Your Landmark</p>
               <p className="text-white text-xs">{getFieldValue('address', 'Not provided')}</p>
-              <a href={cardData.mapEmbedLink} target="_blank" rel="noopener noreferrer" className="text-white text-sm font-medium bg-[#0157AD] rounded-full px-4 py-1 flex items-center gap-1 mt-3">
-                <img height={16} width={16} src="/map-pin.svg" alt="Location" className="h-4 w-4 mt-[1px]" />
+              <a href={cardData.mapEmbedLink} target="_blank" rel="noopener noreferrer" className="text-white text-sm font-medium bg-[#0157AD] rounded-full px-4 py-1 flex items-center gap-1 mt-3 w-fit hover:bg-[#014088] hover:shadow-lg transition-all duration-300 active:scale-95 group">
+                <img height={16} width={16} src="/map-pin.svg" alt="Location" className="h-4 w-4 mt-[1px] transition-transform duration-300" />
                 Get Direction</a>
             </div>
           </div>
@@ -458,13 +458,13 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [], cardId }) => {
         {!isFieldHidden('appDownloadLink') && (cardData.appStoreUrl || cardData.playStoreUrl) && (
           <div className="flex gap-4 w-[90%] mx-auto mt-3 items-end justify-center">
             {cardData.appStoreUrl && (
-              <a href={cardData.appStoreUrl} target="_blank" rel="noopener noreferrer" className=" cursor-pointer">
-              <img height={16} width={16} src="/apple-download.svg" alt="App Download" className="w-36" />
+              <a href={cardData.appStoreUrl} target="_blank" rel="noopener noreferrer" className="cursor-pointer hover:drop-shadow-lg transition-all duration-300 active:scale-95 inline-block">
+              <img height={16} width={16} src="/apple-download.svg" alt="App Download" className="w-36 transition-all duration-300" />
               </a>
             )}
             {cardData.playStoreUrl && (
-              <a href={cardData.playStoreUrl} target="_blank" rel="noopener noreferrer" className="cursor-pointer">
-              <img height={16} width={16} src="/g-play-download.svg" alt="App Download" className="w-36" />
+              <a href={cardData.playStoreUrl} target="_blank" rel="noopener noreferrer" className="cursor-pointer hover:drop-shadow-lg transition-all duration-300 active:scale-95 inline-block">
+              <img height={16} width={16} src="/g-play-download.svg" alt="App Download" className="w-36 transition-all duration-300" />
               </a>
             )}
           </div>
@@ -641,14 +641,14 @@ const InteriorDesignerCard = ({ cardData, hiddenFields = [], cardId }) => {
         <div className='space-y-2 bg-white py-4 px-6'>
           <p className='text-[#1D40B0] text-lg font-medium italic'>Ready to Grow Your Business?</p>
           <p className='text-sm text-black leading-[1.25]'>Get a free digital marketing consultation and discover how we can help accelerate your growth.</p>
-          <button onClick={() => setIsApptOpen(true)} className="text-white font-semibold bg-black text-center rounded-full px-4 py-1 inline-block w-full mb-2">Book Appointment</button>
+          <button onClick={() => setIsApptOpen(true)} className="text-white font-semibold bg-black text-center rounded-full px-4 py-1 inline-block w-full mb-2 border hover:border-gray-800 hover:bg-white hover:text-black transition-all duration-300 active:scale-95">Book Appointment</button>
           <p className='text-xs text-black/80 text-center leading-[1.25] border-t border-black/40 pt-2'>Thank you for your interest! We'll contact you within 24 hours to discuss your digital marketing goals.</p>
         </div>
         <div className='px-6 py-4' style={{background: 'linear-gradient(to bottom, #1F42B1, #397EF1)'}}>
-        <a href={`${cardData.website}`} className='text-blue-600 font-semibold bg-white text-center rounded-lg px-4 py-2 inline-block w-full mb-2'>
+        <a href={`${cardData.website}`} className='text-blue-600 font-semibold bg-white border border-white text-center rounded-lg px-4 py-2 inline-block w-full mb-2 hover:bg-transparent hover:text-white transition-all duration-300 active:scale-95'>
           Visit Website
         </a>
-        <a href={`tel:${cardData.phoneNumber}`} className='text-white font-semibold bg-[#ffffff38] border-2 border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
+        <a href={`tel:${cardData.phoneNumber}`} className='text-white font-semibold bg-[#ffffff38] border-2 border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2 hover:bg-transparent hover:text-white transition-all duration-300 active:scale-95'>
           Urgent ? Call Now
         </a>
         <button 

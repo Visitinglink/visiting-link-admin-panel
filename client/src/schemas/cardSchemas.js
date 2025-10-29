@@ -387,23 +387,23 @@ export const cardSchemas = {
         },
         required: false
       },
-      specialOffers: {
-        type: 'array',
-        label: 'Special Offers',
-        itemSchema: {
-          offerText: { type: 'textarea', label: 'Offer Text', required: true },
-          ctaButton: {
-            type: 'object',
-            label: 'CTA Button',
-            schema: {
-              label: { type: 'text', label: 'Button Label', required: true },
-              url: { type: 'url', label: 'Button URL', required: true }
-            },
-            required: false
-          }
-        },
-        required: false
-      },
+      // specialOffers: {
+      //   type: 'array',
+      //   label: 'Special Offers',
+      //   itemSchema: {
+      //     offerText: { type: 'textarea', label: 'Offer Text', required: true },
+      //     ctaButton: {
+      //       type: 'object',
+      //       label: 'CTA Button',
+      //       schema: {
+      //         label: { type: 'text', label: 'Button Label', required: true },
+      //         url: { type: 'url', label: 'Button URL', required: true }
+      //       },
+      //       required: false
+      //     }
+      //   },
+      //   required: false
+      // },
       
       
       // Social Links
