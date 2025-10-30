@@ -32,6 +32,9 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
   const [isCardSaved, setIsCardSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedCards, setSavedCards] = useState([]);
+  const [activeTab, setActiveTab] = useState('services'); // 'services' | 'products'
+  const [coverIndex, setCoverIndex] = useState(0);
+  const [testimonialIndex, setTestimonialIndex] = useState(0);
 
   // Support the new structured customCardData API as the primary source
   const structured = cardData?.customCardData || {};
@@ -94,7 +97,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       appLinks: 'appLinks',
       founder: 'founder',
       finalCTA: 'finalCTA',
-      portfolio: 'portfolio',
+      // portfolio: 'portfolio',
       affiliation: 'affiliation'
     };
     const icons = customisations.sectionIcons || {};
@@ -112,6 +115,9 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
 
     // Prefer new structured API
     const coverImage = structured.coverImage || customisations.coverImage || '';
+    const coverImages = Array.isArray(structured.coverImages) && structured.coverImages.length > 0
+      ? structured.coverImages
+      : (Array.isArray(customisations.coverImages) ? customisations.coverImages : (coverImage ? [coverImage] : []));
     const backgroundImage = theme.backgroundImage || customisations.backgroundImage || customisations.background || '';
 
     const name = cardData?.name || structured.companyName || cardData?.company || cardData?.businessName || cardData?.companyName || '';
@@ -126,6 +132,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
 
     // Check new structured services first, then fallback to old format
     const structuredServices = Array.isArray(structured.services) ? structured.services : [];
+    const products = Array.isArray(structured.products) ? structured.products : [];
     const servicesVal = structuredServices.length > 0 ? structuredServices : (cardData?.services ?? cardData?.serviceList ?? cardData?.servicesList ?? cardData?.offerings);
     let services = Array.isArray(servicesVal) ? servicesVal : normalizeList(servicesVal);
     if (services.length === 0) {
@@ -139,9 +146,22 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
     }
 
     const workGallery = Array.isArray(cardData?.workGallery) ? cardData.workGallery.map(url => ({ image: url, title: '' })) : [];
-    let portfolio = Array.isArray(cardData?.portfolio) ? cardData.portfolio : workGallery;
+    let portfolio = []; // portfolio removed for custom card
     // achievements grid in new API is separate from portfolio visuals
     const achievementsGrid = Array.isArray(structured.achievements) ? structured.achievements : [];
+    // New sections
+    const features = Array.isArray(structured.features) ? structured.features : [];
+    const certifications = structured.certifications || { description: '', tags: [] };
+    const stats = Array.isArray(structured.stats) ? structured.stats : [];
+    const headquarters = Array.isArray(structured.headquarters)
+      ? structured.headquarters
+      : (structured.headquarters && typeof structured.headquarters === 'object')
+        ? [structured.headquarters]
+        : [];
+    const gallery = Array.isArray(structured.gallery) ? structured.gallery : [];
+    const testimonials = Array.isArray(structured.testimonials) ? structured.testimonials : [];
+    const testimonialsTopImage = structured.testimonialsTopImage || '';
+    const testimonialsBottomImage = structured.testimonialsBottomImage || '';
     if (portfolio.length === 0) {
       // Collect keys like work1Image, portfolio1Image, gallery1
       const imageEntries = Object.entries(cardData || {})
@@ -232,6 +252,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
 
     return {
       coverImage,
+      coverImages,
       backgroundImage,
       name,
       company,
@@ -240,8 +261,17 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       about,
       aboutIcons,
       services,
+      products,
       portfolio,
       achievementsGrid,
+      features,
+      certifications,
+      stats,
+      headquarters,
+      gallery,
+      testimonials,
+      testimonialsTopImage,
+      testimonialsBottomImage,
       achievements,
       clients,
       clientsLogos,
@@ -324,6 +354,26 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       }
     }
   };
+
+  // Auto-rotate cover images every 2 seconds
+  useEffect(() => {
+    const covers = normalized.coverImages || [];
+    if (!Array.isArray(covers) || covers.length <= 1) return;
+    const id = setInterval(() => {
+      setCoverIndex((prev) => (prev + 1) % covers.length);
+    }, 2000);
+    return () => clearInterval(id);
+  }, [normalized.coverImages]);
+
+  // Auto rotate testimonials every 3 seconds
+  useEffect(() => {
+    const list = normalized.testimonials || [];
+    if (!Array.isArray(list) || list.length <= 1) return;
+    const id = setInterval(() => {
+      setTestimonialIndex((prev) => (prev + 1) % list.length);
+    }, 3000);
+    return () => clearInterval(id);
+  }, [normalized.testimonials]);
 
   const handleSaveCard = async () => {
     if (!isAuthenticated) {
@@ -461,77 +511,77 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
               { name: 'Expert Support', description: '24/7 professional support and guidance', price: '$149' },
               { name: 'Premium Experience', description: 'Unmatched service experience and results', price: '$199' }
             ];
+        const products = Array.isArray(normalized.products) ? normalized.products : [];
         return (
           <div key="services" className="mb-6">
-            <div className="flex items-center space-x-2 mb-3">
+            {/* <div className="flex items-center space-x-2 mb-3">
               {sectionIcon && <img src={sectionIcon} alt="Services" className="h-7 w-7" />}
               <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>
                 {getSectionHeading('services', 'Services')}
               </h3>
+            </div> */}
+            {/* Tabs */}
+            <div className="flex border-0 border-gray-200 mb-6">
+              <button onClick={()=>setActiveTab('services')} className={`px-4 py-1 text-base font-bold ${activeTab==='services' ? ' text-white bg-[#FF0000] rounded-full ' : 'text-black hover:bg-[#ffffff51] transition-colors duration-300 rounded-full'}`}>Our Services</button>
+              <button onClick={()=>setActiveTab('products')} className={`ml-2 px-4 py-1 text-base font-bold ${activeTab==='products' ? ' text-white bg-[#FF0000] rounded-full ' : 'text-black hover:bg-[#ffffff51] transition-colors duration-300 rounded-full'}`}>Our Products</button>
             </div>
-            <div className="space-y-3">
-              {services.map((service, index) => (
-                <div key={index} className="border border-gray-200 rounded-lg p-3 hover:bg-[#ffffff3d] duration-300">
-                  <div className="flex justify-between items-start mb-2">
-                    <h4 className="font-medium text-sm" style={{ color: textColors.heading }}>
-                      {typeof service === 'string' ? service : service.name || `Service ${index + 1}`}
-                    </h4>
-                    {typeof service === 'object' && service.price && (
-                      <span className="text-sm font-semibold" style={{ color: textColors.heading }}>{service.price}</span>
-                    )}
+            {activeTab === 'services' ? (
+              <div className="space-y-3">
+                {services.map((service, index) => (
+                  <div key={index} className="border border-gray-200 rounded-lg p-3 hover:bg-[#ffffff3d] duration-300">
+                    <div className="flex items-start gap-3">
+                      {typeof service === 'object' && service.image ? (
+                        <img src={service.image} alt={service.name || `service-${index+1}`} className="w-12 h-12 object-cover rounded" />
+                      ) : null}
+                      <div className="flex-1">
+                        <div className="flex justify-between items-start">
+                          <h4 className="font-medium text-sm" style={{ color: textColors.heading }}>
+                            {typeof service === 'string' ? service : service.name || `Service ${index + 1}`}
+                          </h4>
+                          {typeof service === 'object' && service.price && (
+                            <span className="text-sm font-semibold" style={{ color: textColors.heading }}>Rs.{service.price}</span>
+                          )}
+                        </div>
+                        {typeof service === 'object' && service.description && (
+                          <p className="text-xs mt-1" style={{ color: textColors.paragraph }}>
+                            {service.description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                  {typeof service === 'object' && service.description && (
-                    <p className="text-xs" style={{ color: textColors.paragraph }}>
-                      {service.description}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-3">
+                {products.length === 0 ? (
+                  <div className="col-span-2 text-center text-sm text-gray-500">No products added</div>
+                ) : (
+                  products.map((p, idx) => (
+                    <div key={`p-${idx}`} className="border border-gray-200 rounded-2xl overflow-hidden relative">
+                      {p?.image ? (
+                        <img src={p.image} alt={`product-${idx}`} className="w-full h-full aspect-square object-cover" />
+                      ) : (
+                        <div className="w-full h-full aspect-square bg-gray-200" />
+                      )}
+                      <div className="p-2 absolute bottom-0 right-0">
+                        {p?.link ? (
+                        <a href={p.link} target="_blank" rel="noreferrer" className="text-[8px] text-white bg-[#FF0000] rounded-full font-semibold px-2 py-0.5 break-all">View Product</a>
+                        ) : (
+                          <span className="text-xs text-white bg-[#FF0000] rounded-full px-2 py-1">No link</span>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
           </div>
         );
 
       case 'portfolio':
-        // Check new structured portfolio first, then fallback to old format
-        const structuredPortfolio = Array.isArray(structured.portfolio) ? structured.portfolio : [];
-        const portfolio = structuredPortfolio.length > 0 
-          ? structuredPortfolio 
-          : (normalized.portfolio && normalized.portfolio.length > 0
-              ? normalized.portfolio
-              : Array.from({ length: 4 }).map(() => ({ image: '', title: '', description: '' })));
-        return (
-          <div key="portfolio" className="mb-6">
-            {/* <div className="flex items-center space-x-2 mb-3">
-              {sectionIcon && <img src={sectionIcon} alt="Portfolio" className="h-7 w-7" />}
-              <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>
-                {getSectionHeading('portfolio', 'Portfolio')}
-              </h3>
-            </div> */}
-            <div className="grid grid-cols-2 gap-3">
-              {portfolio.slice(0, 4).map((item, index) => (
-                <div key={index} className="border border-gray-200 rounded-lg overflow-hidden">
-                  {item.image ? (
-                    <img src={item.image} alt={item.title} className="w-full h-24 object-cover" />
-                  ) : (
-                    <div className="w-full h-24 bg-gray-200 flex items-center justify-center text-gray-500">
-                      <span className="text-sm">No Image</span>
-                    </div>)
-                  }
-                  <div className="p-2">
-                    <h4 className="font-medium text-sm" style={{ color: textColors.heading }}>
-                      {item.title || `Project ${index + 1}`}
-                    </h4>
-                    {item.description && (
-                      <p className="text-xs mt-1" style={{ color: textColors.paragraph }}>
-                        {item.description}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        );
+        // Portfolio is removed for custom card
+        return null;
 
       case 'achievements':
         const achievements = normalized.achievements && normalized.achievements.length > 0
@@ -689,9 +739,20 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         backgroundRepeat: 'no-repeat'
       }}
     >
-      {/* Top cover */}
-      <div className="relative h-60 w-full">
-        {normalized.coverImage ? (
+      {/* Top cover (smooth crossfade slider) */}
+      <div className="relative h-96 m-4 overflow-hidden rounded-2xl">
+        {Array.isArray(normalized.coverImages) && normalized.coverImages.length > 0 ? (
+          <div className="absolute inset-0">
+            {normalized.coverImages.map((url, idx) => (
+              <img
+                key={`cover-${idx}`}
+                src={url}
+                alt={`cover-${idx}`}
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out will-change-auto ${idx === (coverIndex % normalized.coverImages.length) ? 'opacity-100' : 'opacity-0'}`}
+              />
+            ))}
+          </div>
+        ) : normalized.coverImage ? (
           <img src={normalized.coverImage} alt="Cover" className="absolute inset-0 w-full h-full object-cover" />
         ) : (
           <div className="absolute inset-0 bg-gradient-to-b from-indigo-200 to-indigo-300" />
@@ -701,29 +762,29 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
 
       {/* Header card */}
       <div className="px-5">
-        <div className="rounded-2xl p-4 relative -mt-[4.25rem]">
+        <div className="rounded-2xl p-4 flex items-center gap-4">
           <div className="mb-2 flex justify-center">
             <div className="relative">
               {normalized.profilePic ? (
-                <img src={normalized.profilePic} alt={normalized.name} className="w-24 h-24 rounded-full object-cover border-2 border-white relative z-10" />
+                <img src={normalized.profilePic} alt={normalized.name} className="w-[72px] h-[72px] rounded-full object-cover" />
               ) : (
-                <div className="w-24 h-24 rounded-full border-4 border-white shadow bg-gray-200 relative z-10" />
+                <div className="w-[72px] h-[72px] rounded-full border-4 border-white shadow bg-gray-200" />
               )}
               {/* Ripple animation circles */}
-              <div className="absolute inset-0 rounded-full border-2 border-white/50 animate-ping" style={{ animationDuration: '2s', animationTimingFunction: 'ease-out', animationDelay: '2s' }}></div>
-              <div className="absolute inset-0 rounded-full border-2 border-white/40 animate-ping" style={{ animationDuration: '2s',animationTimingFunction: 'ease-out', animationDelay: '2.5s' }}></div>
-              <div className="absolute inset-0 rounded-full border-2 border-white/30 animate-ping" style={{ animationDuration: '2s',animationTimingFunction: 'ease-out', animationDelay: '3s' }}></div>
+              <div className="absolute inset-0 rounded-full border-2 border-white/50 animate-ping" style={{ animationDuration: '2s', animationTimingFunction: 'ease-in', animationDelay: '2s' }}></div>
+              {/* <div className="absolute inset-0 rounded-full border-2 border-white/40 animate-ping" style={{ animationDuration: '2s',animationTimingFunction: 'ease-out', animationDelay: '2.5s' }}></div> */}
+              {/* <div className="absolute inset-0 rounded-full border-2 border-white/30 animate-ping" style={{ animationDuration: '2s',animationTimingFunction: 'ease-out', animationDelay: '3s' }}></div> */}
             </div>
           </div>
-          <div className="text-center">
-            <div className="text-lg font-semibold" style={{ color: textColors.heading }}>{normalized.company || 'Company Name'}</div>
-            <div className="text-[12px]" style={{ color: textColors.paragraph }}>{normalized.tagline || 'since 2012'}</div>
+          <div className="relative z-10 space-y-1">
+            <div className="text-2xl font-bold" style={{ color: textColors.heading }}>{normalized.company || 'Company Name'}</div>
+            <div className="text-[11px]" style={{ color: textColors.paragraph }}>{normalized.tagline || 'since 2012'}</div>
           </div>
         </div>
       </div>
 
       {/* Body sections in desired layout */}
-      <div className="px-5 pb-4 space-y-6">
+      <div className="px-5 space-y-6">
         {/* About */}
         {shouldShowSection('about') && renderSection('about')}
         {/* About icons row (new API) */}
@@ -744,10 +805,47 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
           </div>
         )}
 
+        {/* Stats after About */}
+        {Array.isArray(normalized.stats) && normalized.stats.length > 0 && (
+          <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+            {normalized.stats.map((s, idx) => (
+              <div key={`stat-${idx}`} className="rounded-lg text-center transition min-w-[23%]">
+                <div className="text-2xl font-semibold" style={{ color: textColors.heading }}>{s?.value}</div>
+                <div className="text-[10px] font-normal" style={{ color: textColors.paragraph }}>{s?.label}</div>
+              </div>
+            ))}
+          </div>
+        )}
+
+
+        
+        {/* Certifications */}
+       <div>
+       {(normalized.certifications?.description || (Array.isArray(normalized.certifications?.tags) && normalized.certifications.tags.length > 1)) && (
+          <div className="space-x-2 flex items-center mb-2">
+            
+            <div className="flex items-center space-x-2">
+              {getSectionIcon('certifications') && <img src={getSectionIcon('certifications')} alt="Certifications" className="h-7 w-7" />}
+              <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>Certified</h3>
+            </div>
+            {normalized.certifications.description && (
+              <p className="text-sm border-l-2 pl-2" style={{ color: textColors.paragraph, borderColor: textColors.heading }}>{normalized.certifications.description}</p>
+            )}
+            </div>
+        )}
+            {Array.isArray(normalized.certifications.tags) && normalized.certifications.tags.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {normalized.certifications.tags.map((tag, idx) => (
+                  <span key={`ct-${idx}`} className="px-2 py-1 text-xs rounded-full border bg-white/40" style={{ color: textColors.paragraph, borderColor: textColors.heading }}>{tag}</span>
+                ))}
+              </div>
+            )}
+       </div>
+
 
         {/* Achievements grid (use portfolio as visual grid) */}
         {shouldShowSection('achievements') && (
-        <div>
+        <div className="bg-[#f0f1f58a] rounded-[27px] pt-2 pb-1 px-4">
           <div className="flex items-center space-x-2 mb-3">
             {getSectionIcon('achievements') && <img src={getSectionIcon('achievements')} alt="Achievements" className="h-7 w-7" />}
             <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>
@@ -757,13 +855,13 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
           {/* Visual grid (work/portfolio) */}
           {/* Prefer new structured achievements grid if provided */}
           {Array.isArray(normalized.achievementsGrid) && normalized.achievementsGrid.length > 0 ? (
-            <div className="grid grid-cols-2 gap-2 mb-3">
+            <div className="grid grid-cols-2 gap-4 mb-3">
               {normalized.achievementsGrid.slice(0, 6).map((item, index) => (
                 <div key={`ach-${index}`} className="relative">
                   {item.image ? (
                     <>
                     <img src={item.image} alt={item.title || `ach-${index}`} className="w-full aspect-square object-cover rounded" />
-                    <p className="text-sm font-medium py-1 px-2">{item.title}</p>
+                    <p className="text-sm font-normal py-1 px-2 text-center">{item.title}</p>
                     </>
                   ) : (
                     <div className="w-full h-24 bg-white/60 rounded" />
@@ -771,9 +869,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
                 </div>
               ))}
             </div>
-          ) : (
-            renderSection('portfolio')
-          )}
+          ) : null}
           {/* Textual achievements list if provided */}
           {renderSection('achievements')}
         </div>
@@ -782,6 +878,26 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         
         {/* Services (icons/points row under About) */}
         {renderSection('services')}
+
+        {/* Features */}
+        {Array.isArray(normalized.features) && normalized.features.length > 0 && (
+          <div className="space-y-2">
+            <div className="flex items-center space-x-2 mb-2">
+              {getSectionIcon('features') && <img src={getSectionIcon('features')} alt="Features" className="h-7 w-7" />}
+              <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>Features</h3>
+            </div>
+            <div className="grid grid-cols-4 gap-2">
+              {normalized.features.map((f, idx) => (
+                <div key={`f-${idx}`} className="flex flex-col items-center gap-3 p-2">
+                  {f?.image ? <img src={f.image} alt="feature" className="w-12 h-12 object-cover rounded" /> : <div className="w-12 h-12 bg-white/60 rounded" />}
+                  <div className="text-sm" style={{ color: textColors.paragraph }}>{f?.text}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+
 
 
         {/* Primary CTA (if provided) */}
@@ -903,6 +1019,21 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             {/* <div className="px-3 py-2 rounded border bg-white text-xs text-gray-600 truncate">{normalized.officeAddress || 'Visit our office'}</div> */}
             <a href={normalized.directionsLink || '#'} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-lg border border-blue-700 bg-white text-sm text-blue-700 text-center hover:bg-blue-700 hover:text-white transition-colors duration-300">Get Directions</a>
           </div>
+          {Array.isArray(normalized.headquarters) && normalized.headquarters.length > 0 && (
+            <div className="mt-2 space-y-2">
+              {normalized.headquarters.map((hq, idx) => (
+                <div key={`hq-${idx}`} className="border rounded-lg p-2 bg-white/70">
+                  <div className="text-sm font-semibold" style={{ color: textColors.heading }}>{hq?.name || 'Headquarters'}</div>
+                  {hq?.address && (
+                    <div className="text-xs" style={{ color: textColors.paragraph }}>{hq.address}</div>
+                  )}
+                  {hq?.mapUrl && (
+                    <a href={hq.mapUrl} target="_blank" rel="noreferrer" className="text-xs text-blue-700 underline">View on Map</a>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         )}
 
@@ -948,6 +1079,66 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         {/* Team */}
         {renderSection('team')}
 
+
+        {/* Gallery (masonry columns) */}
+        {Array.isArray(normalized.gallery) && normalized.gallery.length > 0 && (
+          <div>
+            <div className="flex items-center space-x-2 mb-2">
+              {getSectionIcon('gallery') && <img src={getSectionIcon('gallery')} alt="Gallery" className="h-7 w-7" />}
+              <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>Gallery</h3>
+            </div>
+            <div className="columns-2 gap-2 [column-fill:_balance]">
+              {normalized.gallery.map((url, idx) => (
+                <div key={`g-${idx}`} className="mb-2 break-inside-avoid group overflow-hidden rounded-lg border">
+                  <img src={url} alt={`g-${idx}`} className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105" />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Testimonials - before YouTube */}
+        {Array.isArray(normalized.testimonials) && normalized.testimonials.length > 0 && (
+          <div className="rounded-xl overflow-hidden">
+            {normalized.testimonialsTopImage && (
+              <img src={normalized.testimonialsTopImage} alt="top" className="w-full h-6 object-cover" />
+            )}
+            <div className="p-4 relative min-h-[120px]">
+              {normalized.testimonials.map((t, idx) => {
+                const active = idx === (testimonialIndex % normalized.testimonials.length);
+                const stars = Math.max(0, Math.min(5, parseInt(t?.rating || '0', 10)));
+                return (
+                  <div
+                    key={`tt-${idx}`}
+                    className={`absolute inset-0 px-0 transition-opacity duration-700 ease-in-out ${active ? 'opacity-100' : 'opacity-0'} flex flex-col justify-center`}
+                  >
+                    <div className="flex flex-col gap-1">
+                      <p className="text-sm leading-5" style={{ color: textColors.paragraph }}>&quot;{t?.text}&quot;</p>
+                      <div className="flex items-center gap-1 mt-2">
+                        {t?.image ? (
+                          <img src={t.image} alt={t?.name} className="w-6 h-6 object-cover" />
+                        ) : (
+                          <div className="w-6 h-6 bg-gray-300" />
+                        )}
+                        <div className="text-sm font-medium" style={{ color: textColors.heading }}>-{t?.name || 'Client'}</div>
+                        <div className="flex ml-2">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <span key={i} className={`text-sm ${i < stars ? 'text-yellow-500' : 'text-gray-300'}`}>★</span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {normalized.testimonialsBottomImage && (
+              <img src={normalized.testimonialsBottomImage} alt="bottom" className="w-full h-6 object-cover" />
+            )}
+          </div>
+        )}
+
+
         {/* YouTube Video Section */}
         {normalized.youtubeVideoUrl && getYouTubeVideoId(normalized.youtubeVideoUrl) && (
           <div className="mt-4 rounded-xl overflow-hidden pb-4">
@@ -981,7 +1172,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         )}
 
         {/* Static Business Growth Section */}
-        <div className='mt-4 rounded-xl overflow-hidden'>
+        <div className='mt-4 rounded-t-2xl overflow-hidden'>
           <div className='space-y-2 bg-white py-4 px-6'>
             <p className='text-[#1D40B0] text-lg font-medium italic'>Ready to Grow Your Business?</p>
             <p className='text-sm text-black leading-[1.25]'>Get a free digital marketing consultation and discover how we can help accelerate your growth.</p>

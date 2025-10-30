@@ -113,6 +113,7 @@ const SortableSection = ({
         </div>
       </div>
       
+      
       {/* Show selected section icon */}
       {sectionIcon && (
         <div className="mt-3 flex items-center space-x-2">
@@ -160,7 +161,6 @@ const CustomisedCardBuilder = ({
   const defaultSections = [
     { id: 'about', name: 'About', label: 'About Section', icon: '👤' },
     { id: 'services', name: 'Services', label: 'Services Section', icon: '🛠️' },
-    { id: 'portfolio', name: 'Portfolio', label: 'Portfolio Section', icon: '🎨' },
     { id: 'achievements', name: 'Achievements', label: 'Achievements Section', icon: '🏆' },
     { id: 'clients', name: 'Clients', label: 'Clients Section', icon: '👥' },
     { id: 'team', name: 'Team', label: 'Team Section', icon: '👨‍💼' },
@@ -171,6 +171,7 @@ const CustomisedCardBuilder = ({
   // Initialize customizations with defaults
   const [localCustomizations, setLocalCustomizations] = useState({
     coverImage: '',
+    coverImages: [],
     backgroundImage: '',
     sectionIcons: {},
     textColors: {
@@ -185,10 +186,23 @@ const CustomisedCardBuilder = ({
     ...customizations
   });
 
+  const [newCertTag, setNewCertTag] = useState('');
+
   // Update parent when local customizations change
   useEffect(() => {
     onCustomizationChange(localCustomizations);
   }, [localCustomizations, onCustomizationChange]);
+
+  // Keep local coverImages in sync with upstream props (preview thumbnails)
+  useEffect(() => {
+    const upstream = (cardData?.customCardData?.coverImages && Array.isArray(cardData.customCardData.coverImages))
+      ? cardData.customCardData.coverImages
+      : (Array.isArray(customizations?.coverImages) ? customizations.coverImages : []);
+    setLocalCustomizations(prev => {
+      if (JSON.stringify(prev.coverImages || []) === JSON.stringify(upstream)) return prev;
+      return { ...prev, coverImages: upstream };
+    });
+  }, [cardData?.customCardData?.coverImages, customizations?.coverImages]);
 
   // Handle drag and drop reordering
   const handleDragEnd = (event) => {
@@ -259,15 +273,24 @@ const CustomisedCardBuilder = ({
       const newCustomizations = { ...prev };
       
       if (type === 'cover') {
+        // Maintain legacy single coverImage for backward compatibility
         newCustomizations.coverImage = media.url;
+        // Handle multi-cover with index if provided, else append
+        const idx = sectionId !== undefined ? parseInt(sectionId, 10) : undefined;
+        const updatedCovers = Array.isArray(prev.coverImages) ? [...prev.coverImages] : [];
+        if (!Number.isNaN(idx) && idx !== undefined) {
+          updatedCovers[idx] = media.url;
+        } else {
+          updatedCovers.push(media.url);
+        }
+        newCustomizations.coverImages = updatedCovers;
         // mirror into customCardData
-        onCardDataChange && onCardDataChange(prevData => ({
-          ...(prevData || {}),
-          customCardData: {
-            ...(prevData?.customCardData || {}),
-            coverImage: media.url
-          }
-        }));
+        onCardDataChange && onCardDataChange(prevData => {
+          const cc = { ...(prevData?.customCardData || {}) };
+          cc.coverImage = media.url; // legacy support
+          cc.coverImages = updatedCovers;
+          return { ...(prevData || {}), customCardData: cc };
+        });
       } else if (type === 'background') {
         newCustomizations.backgroundImage = media.url;
         onCardDataChange && onCardDataChange(prevData => ({
@@ -279,6 +302,61 @@ const CustomisedCardBuilder = ({
               backgroundImage: media.url
             }
           }
+        }));
+      } else if (type === 'product') {
+        const idx = parseInt(sectionId, 10) || 0;
+        onCardDataChange && onCardDataChange(prevData => {
+          const cc = { ...(prevData?.customCardData || {}) };
+          const arr = Array.isArray(cc.products) ? [...cc.products] : [];
+          arr[idx] = { ...(arr[idx] || {}), image: media.url };
+          cc.products = arr;
+          return { ...(prevData || {}), customCardData: cc };
+        });
+      } else if (type === 'service') {
+        const idx = parseInt(sectionId, 10) || 0;
+        onCardDataChange && onCardDataChange(prevData => {
+          const cc = { ...(prevData?.customCardData || {}) };
+          const arr = Array.isArray(cc.services) ? [...cc.services] : [];
+          arr[idx] = { ...(arr[idx] || {}), image: media.url };
+          cc.services = arr;
+          return { ...(prevData || {}), customCardData: cc };
+        });
+      } else if (type === 'feature') {
+        const idx = parseInt(sectionId, 10) || 0;
+        onCardDataChange && onCardDataChange(prevData => {
+          const cc = { ...(prevData?.customCardData || {}) };
+          const arr = Array.isArray(cc.features) ? [...cc.features] : [];
+          arr[idx] = { ...(arr[idx] || {}), image: media.url };
+          cc.features = arr;
+          return { ...(prevData || {}), customCardData: cc };
+        });
+      } else if (type === 'gallery') {
+        const idx = parseInt(sectionId, 10) || 0;
+        onCardDataChange && onCardDataChange(prevData => {
+          const cc = { ...(prevData?.customCardData || {}) };
+          const arr = Array.isArray(cc.gallery) ? [...cc.gallery] : [];
+          arr[idx] = media.url;
+          cc.gallery = arr;
+          return { ...(prevData || {}), customCardData: cc };
+        });
+      } else if (type === 'testimonialPhoto') {
+        const idx = parseInt(sectionId, 10) || 0;
+        onCardDataChange && onCardDataChange(prevData => {
+          const cc = { ...(prevData?.customCardData || {}) };
+          const arr = Array.isArray(cc.testimonials) ? [...cc.testimonials] : [];
+          arr[idx] = { ...(arr[idx] || {}), image: media.url };
+          cc.testimonials = arr;
+          return { ...(prevData || {}), customCardData: cc };
+        });
+      } else if (type === 'testimonialTop') {
+        onCardDataChange && onCardDataChange(prevData => ({
+          ...(prevData || {}),
+          customCardData: { ...(prevData?.customCardData || {}), testimonialsTopImage: media.url }
+        }));
+      } else if (type === 'testimonialBottom') {
+        onCardDataChange && onCardDataChange(prevData => ({
+          ...(prevData || {}),
+          customCardData: { ...(prevData?.customCardData || {}), testimonialsBottomImage: media.url }
         }));
       } else if (type === 'profile') {
         onCardDataChange && onCardDataChange(prevData => ({
@@ -333,15 +411,6 @@ const CustomisedCardBuilder = ({
           const arr = Array.isArray(cc.team) ? [...cc.team] : [];
           arr[idx] = { ...(arr[idx] || {}), photo: media.url };
           cc.team = arr;
-          return { ...(prevData || {}), customCardData: cc };
-        });
-      } else if (type === 'portfolio') {
-        const idx = parseInt(sectionId, 10) || 0;
-        onCardDataChange && onCardDataChange(prevData => {
-          const cc = { ...(prevData?.customCardData || {}) };
-          const arr = Array.isArray(cc.portfolio) ? [...cc.portfolio] : [];
-          arr[idx] = { ...(arr[idx] || {}), image: media.url };
-          cc.portfolio = arr;
           return { ...(prevData || {}), customCardData: cc };
         });
       } else if (type === 'icon' && sectionId) {
@@ -451,6 +520,85 @@ const CustomisedCardBuilder = ({
         </div>
       </div>
       
+      {/* Quick Stats (after About) */}
+      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Stats</h3>
+        <p className="text-xs text-gray-500 mb-2">Add items like Projects Done, Happy Clients etc.</p>
+        <div className="space-y-3">
+          {(cardData?.customCardData?.stats || []).map((item, idx) => (
+            <div key={`stat-${idx}`} className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+              <input className="px-3 py-2 border rounded" placeholder="Label (e.g., Projects)" value={item.label || ''} onChange={(e)=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.stats)?[...cc.stats]:[]; arr[idx] = { ...(arr[idx]||{}), label: e.target.value }; cc.stats = arr; return { ...(prev||{}), customCardData: cc}; })} />
+              <input className="px-3 py-2 border rounded" placeholder="Value (e.g., 120+)" value={item.value || ''} onChange={(e)=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.stats)?[...cc.stats]:[]; arr[idx] = { ...(arr[idx]||{}), value: e.target.value }; cc.stats = arr; return { ...(prev||{}), customCardData: cc}; })} />
+              <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=(cc.stats||[]).filter((_,i)=>i!==idx); cc.stats = arr; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-2 bg-red-600 text-white rounded">Remove</button>
+            </div>
+          ))}
+          <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.stats)?[...cc.stats]:[]; arr.push({ label:'', value:'' }); cc.stats = arr; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-1 bg-gray-800 text-white rounded">Add Stat</button>
+        </div>
+      </div>
+
+      {/* Features */}
+      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Features</h3>
+        <div className="space-y-3">
+          {(cardData?.customCardData?.features || []).map((f, idx) => (
+            <div key={`feat-${idx}`} className="grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Image</label>
+                <button type="button" onClick={()=>openMediaForCustomization('feature', String(idx))} className="px-3 py-1 bg-purple-600 text-white rounded">Select Image</button>
+                {f?.image && <img src={f.image} alt="feature" className="h-16 w-24 object-cover border rounded mt-2" />}
+              </div>
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Text</label>
+                <input className="w-full px-3 py-2 border rounded" placeholder="Feature text" value={f?.text || ''} onChange={(e)=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.features)?[...cc.features]:[]; arr[idx] = { ...(arr[idx]||{}), text: e.target.value }; cc.features = arr; return { ...(prev||{}), customCardData: cc}; })} />
+              </div>
+              <div className="md:col-span-3">
+                <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=(cc.features||[]).filter((_,i)=>i!==idx); cc.features = arr; return { ...(prev||{}), customCardData: cc}; })} className="px-2 py-1 bg-red-600 text-white rounded">Remove</button>
+              </div>
+            </div>
+          ))}
+          <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.features)?[...cc.features]:[]; arr.push({ image:'', text:'' }); cc.features = arr; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-1 bg-gray-800 text-white rounded">Add Feature</button>
+        </div>
+      </div>
+
+      {/* Certifications */}
+      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Certifications</h3>
+        <div className="space-y-3">
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Description</label>
+            <textarea rows={2} className="w-full px-3 py-2 border rounded" value={cardData?.customCardData?.certifications?.description || ''} onChange={(e)=> onCardDataChange(prev => ({ ...(prev||{}), customCardData: { ...(prev?.customCardData||{}), certifications: { ...(prev?.customCardData?.certifications||{}), description: e.target.value } } }))} />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Tags</label>
+            <div className="flex gap-2 mb-2">
+              <input className="flex-1 px-3 py-2 border rounded" placeholder="Add a tag" value={newCertTag} onChange={(e)=> setNewCertTag(e.target.value)} />
+              <button type="button" onClick={()=> {
+                const trimmed = (newCertTag || '').trim();
+                if (!trimmed) return;
+                onCardDataChange(prev => {
+                  const cc = { ...(prev?.customCardData || {}) };
+                  const cert = { ...(cc.certifications || {}) };
+                  const tags = Array.isArray(cert.tags) ? [...cert.tags] : [];
+                  tags.push(trimmed);
+                  cert.tags = tags;
+                  cc.certifications = cert;
+                  return { ...(prev || {}), customCardData: cc };
+                });
+                setNewCertTag('');
+              }} className="px-3 py-2 bg-gray-800 text-white rounded">Add</button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {(cardData?.customCardData?.certifications?.tags || []).map((tag, idx) => (
+                <span key={`ctag-${idx}`} className="inline-flex items-center gap-2 px-2 py-1 text-xs rounded-full border bg-white">
+                  {tag}
+                  <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const cert={...(cc.certifications||{})}; const tags=Array.isArray(cert.tags)?[...cert.tags]:[]; tags.splice(idx,1); cert.tags = tags; cc.certifications = cert; return { ...(prev||{}), customCardData: cc}; })} className="text-red-600">×</button>
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      
       {/* Achievements Grid */}
       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Achievements</h3>
@@ -478,7 +626,12 @@ const CustomisedCardBuilder = ({
         <div className="space-y-4">
           {(cardData?.customCardData?.services || []).map((service, idx) => (
             <div key={`srv-${idx}`} className="border border-gray-200 rounded-lg p-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Service Image</label>
+                  <button type="button" onClick={()=>openMediaForCustomization('service', String(idx))} className="px-3 py-1 bg-purple-600 text-white rounded">Select Image</button>
+                  {service?.image && <img src={service.image} alt="service" className="h-16 w-24 object-cover border rounded mt-2" />}
+                </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">Service Name</label>
                   <input 
@@ -554,6 +707,66 @@ const CustomisedCardBuilder = ({
             className="px-4 py-2 bg-gray-800 text-white rounded hover:bg-gray-900"
           >
             Add Service
+          </button>
+        </div>
+      </div>
+
+      {/* Products */}
+      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Products</h3>
+        <div className="space-y-4">
+          {(cardData?.customCardData?.products || []).map((product, idx) => (
+            <div key={`prd-${idx}`} className="border border-gray-200 rounded-lg p-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Product Image</label>
+                  <button type="button" onClick={()=>openMediaForCustomization('product', String(idx))} className="px-3 py-1 bg-purple-600 text-white rounded">Select Image</button>
+                  {product?.image && <img src={product.image} alt="product" className="h-16 w-24 object-cover border rounded mt-2" />}
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Product Link</label>
+                  <input 
+                    className="w-full px-3 py-2 border rounded" 
+                    placeholder="https://..." 
+                    value={product?.link || ''}
+                    onChange={(e)=> onCardDataChange(prev => { 
+                      const cc = { ...(prev?.customCardData||{}) }; 
+                      const arr = Array.isArray(cc.products)?[...cc.products]:[]; 
+                      arr[idx] = { ...(arr[idx]||{}), link: e.target.value }; 
+                      cc.products = arr; 
+                      return { ...(prev||{}), customCardData: cc }; 
+                    })}
+                  />
+                </div>
+                <div className="flex items-end">
+                  <button 
+                    type="button" 
+                    onClick={()=> onCardDataChange(prev => { 
+                      const cc = { ...(prev?.customCardData||{}) }; 
+                      const arr = (cc.products||[]).filter((_,i)=>i!==idx); 
+                      cc.products = arr; 
+                      return { ...(prev||{}), customCardData: cc }; 
+                    })} 
+                    className="w-full px-3 py-2 bg-red-600 text-white rounded hover:bg-red-700"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+          <button 
+            type="button" 
+            onClick={()=> onCardDataChange(prev => { 
+              const cc = { ...(prev?.customCardData||{}) }; 
+              const arr = Array.isArray(cc.products)?[...cc.products]:[]; 
+              arr.push({ image: '', link: '' }); 
+              cc.products = arr; 
+              return { ...(prev||{}), customCardData: cc }; 
+            })} 
+            className="px-4 py-2 bg-gray-800 text-white rounded hover:bg-gray-900"
+          >
+            Add Product
           </button>
         </div>
       </div>
@@ -655,6 +868,20 @@ const CustomisedCardBuilder = ({
           <label className="block text-sm font-medium text-gray-700">Map URL</label>
           <input className="w-full px-3 py-2 border rounded" value={cardData?.customCardData?.visitOffice?.mapUrl || ''} onChange={(e)=> onCardDataChange(prev => ({ ...(prev||{}), customCardData: { ...(prev?.customCardData||{}), visitOffice: { ...(prev?.customCardData?.visitOffice||{}), mapUrl: e.target.value } } }))} />
         </div>
+        <div className="mb-4">
+          <h4 className="text-sm font-medium text-gray-900 mb-2">Headquarters</h4>
+          <div className="space-y-3">
+            {(cardData?.customCardData?.headquarters || []).map((hq, idx) => (
+              <div key={`hq-${idx}`} className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+                <input className="px-3 py-2 border rounded" placeholder="Name" value={hq?.name || ''} onChange={(e)=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.headquarters)?[...cc.headquarters]:[]; arr[idx] = { ...(arr[idx]||{}), name: e.target.value }; cc.headquarters = arr; return { ...(prev||{}), customCardData: cc}; })} />
+                <input className="px-3 py-2 border rounded" placeholder="Address" value={hq?.address || ''} onChange={(e)=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.headquarters)?[...cc.headquarters]:[]; arr[idx] = { ...(arr[idx]||{}), address: e.target.value }; cc.headquarters = arr; return { ...(prev||{}), customCardData: cc}; })} />
+                <input className="px-3 py-2 border rounded" placeholder="Map URL" value={hq?.mapUrl || ''} onChange={(e)=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.headquarters)?[...cc.headquarters]:[]; arr[idx] = { ...(arr[idx]||{}), mapUrl: e.target.value }; cc.headquarters = arr; return { ...(prev||{}), customCardData: cc}; })} />
+                <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=(cc.headquarters||[]).filter((_,i)=>i!==idx); cc.headquarters = arr; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-2 bg-red-600 text-white rounded">Remove</button>
+              </div>
+            ))}
+            <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.headquarters)?[...cc.headquarters]:[]; arr.push({ name:'', address:'', mapUrl:'' }); cc.headquarters = arr; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-1 bg-gray-800 text-white rounded">Add Headquarters</button>
+          </div>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-sm font-medium text-gray-700">App Store</label>
@@ -698,6 +925,71 @@ const CustomisedCardBuilder = ({
             </div>
           ))}
           <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.team)?[...cc.team]:[]; arr.push({ name:'', role:'', photo:'' }); cc.team=arr; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-1 bg-gray-800 text-white rounded">Add Team Member</button>
+        </div>
+      </div>
+
+      {/* Gallery (masonry) */}
+      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Gallery</h3>
+        <div className="space-y-2">
+          {(cardData?.customCardData?.gallery || []).map((url, idx) => (
+            <div key={`gal-${idx}`} className="flex items-center gap-3">
+              <button type="button" onClick={()=>openMediaForCustomization('gallery', String(idx))} className="px-3 py-1 bg-purple-600 text-white rounded">Change Image</button>
+              {url && <img src={url} alt="gallery" className="h-16 w-24 object-cover rounded border" />}
+              <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=(cc.gallery||[]).filter((_,i)=>i!==idx); cc.gallery = arr; return { ...(prev||{}), customCardData: cc}; })} className="px-2 py-1 bg-red-600 text-white rounded">Remove</button>
+            </div>
+          ))}
+          <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.gallery)?[...cc.gallery]:[]; arr.push(''); cc.gallery = arr; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-1 bg-gray-800 text-white rounded">Add Image</button>
+        </div>
+      </div>
+
+      {/* Testimonials */}
+      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Client Testimonials</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Top Decoration Image</label>
+            <button type="button" onClick={()=> openMediaForCustomization('testimonialTop')} className="px-3 py-1 bg-purple-600 text-white rounded">Select Image</button>
+            {cardData?.customCardData?.testimonialsTopImage && (
+              <img src={cardData.customCardData.testimonialsTopImage} alt="top" className="h-16 w-24 object-cover border rounded mt-2" />
+            )}
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Bottom Decoration Image</label>
+            <button type="button" onClick={()=> openMediaForCustomization('testimonialBottom')} className="px-3 py-1 bg-purple-600 text-white rounded">Select Image</button>
+            {cardData?.customCardData?.testimonialsBottomImage && (
+              <img src={cardData.customCardData.testimonialsBottomImage} alt="bottom" className="h-16 w-24 object-cover border rounded mt-2" />
+            )}
+          </div>
+        </div>
+        <div className="space-y-4">
+          {(cardData?.customCardData?.testimonials || []).map((t, idx) => (
+            <div key={`t-${idx}`} className="border border-gray-200 rounded-lg p-4">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-start">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Person Image</label>
+                  <button type="button" onClick={()=> openMediaForCustomization('testimonialPhoto', String(idx))} className="px-3 py-1 bg-purple-600 text-white rounded">Select Image</button>
+                  {t?.image && <img src={t.image} alt="person" className="h-16 w-16 object-cover rounded-full border mt-2" />}
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                  <input className="w-full px-3 py-2 border rounded" value={t?.name || ''} onChange={(e)=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.testimonials)?[...cc.testimonials]:[]; arr[idx] = { ...(arr[idx]||{}), name: e.target.value }; cc.testimonials = arr; return { ...(prev||{}), customCardData: cc}; })} />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Rating (1-5)</label>
+                  <input className="w-full px-3 py-2 border rounded" value={t?.rating || ''} onChange={(e)=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.testimonials)?[...cc.testimonials]:[]; arr[idx] = { ...(arr[idx]||{}), rating: e.target.value }; cc.testimonials = arr; return { ...(prev||{}), customCardData: cc}; })} />
+                </div>
+                <div className="md:col-span-1 flex items-end">
+                  <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=(cc.testimonials||[]).filter((_,i)=>i!==idx); cc.testimonials = arr; return { ...(prev||{}), customCardData: cc}; })} className="w-full px-3 py-2 bg-red-600 text-white rounded">Remove</button>
+                </div>
+              </div>
+              <div className="mt-3">
+                <label className="block text-sm font-medium text-gray-700 mb-1">Text</label>
+                <textarea rows={2} className="w-full px-3 py-2 border rounded" value={t?.text || ''} onChange={(e)=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.testimonials)?[...cc.testimonials]:[]; arr[idx] = { ...(arr[idx]||{}), text: e.target.value }; cc.testimonials = arr; return { ...(prev||{}), customCardData: cc}; })} />
+              </div>
+            </div>
+          ))}
+          <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.testimonials)?[...cc.testimonials]:[]; arr.push({ image:'', name:'', text:'', rating:'' }); cc.testimonials = arr; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-1 bg-gray-800 text-white rounded">Add Testimonial</button>
         </div>
       </div>
 
@@ -769,83 +1061,6 @@ const CustomisedCardBuilder = ({
       </div>
 
 
-
-      {/* Portfolio */}
-      {/* <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Portfolio</h3>
-        <div className="space-y-4">
-          {(cardData?.customCardData?.portfolio || []).map((item, idx) => (
-            <div key={`port-${idx}`} className="border border-gray-200 rounded-lg p-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Image</label>
-                  <button type="button" onClick={()=>openMediaForCustomization('portfolio', String(idx))} className="w-full px-3 py-2 bg-purple-600 text-white rounded">Select Image</button>
-                  {item?.image && <img src={item.image} alt="portfolio" className="h-16 w-24 object-cover border rounded mt-2" />}
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
-                  <input 
-                    className="w-full px-3 py-2 border rounded" 
-                    placeholder="Portfolio Title" 
-                    value={item?.title || ''}
-                    onChange={(e)=> onCardDataChange(prev => { 
-                      const cc = { ...(prev?.customCardData||{}) }; 
-                      const arr = Array.isArray(cc.portfolio)?[...cc.portfolio]:[]; 
-                      arr[idx] = { ...(arr[idx]||{}), title: e.target.value }; 
-                      cc.portfolio = arr; 
-                      return { ...(prev||{}), customCardData: cc }; 
-                    })}
-                  />
-                </div>
-                <div className="flex items-end">
-                  <button 
-                    type="button" 
-                    onClick={()=> onCardDataChange(prev => { 
-                      const cc = { ...(prev?.customCardData||{}) }; 
-                      const arr = (cc.portfolio||[]).filter((_,i)=>i!==idx); 
-                      cc.portfolio = arr; 
-                      return { ...(prev||{}), customCardData: cc }; 
-                    })} 
-                    className="w-full px-3 py-2 bg-red-600 text-white rounded hover:bg-red-700"
-                  >
-                    Remove
-                  </button>
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                <textarea 
-                  className="w-full px-3 py-2 border rounded" 
-                  placeholder="Portfolio description" 
-                  rows="2"
-                  value={item?.description || ''}
-                  onChange={(e)=> onCardDataChange(prev => { 
-                    const cc = { ...(prev?.customCardData||{}) }; 
-                    const arr = Array.isArray(cc.portfolio)?[...cc.portfolio]:[]; 
-                    arr[idx] = { ...(arr[idx]||{}), description: e.target.value }; 
-                    cc.portfolio = arr; 
-                    return { ...(prev||{}), customCardData: cc }; 
-                  })}
-                />
-              </div>
-            </div>
-          ))}
-          <button 
-            type="button" 
-            onClick={()=> onCardDataChange(prev => { 
-              const cc = { ...(prev?.customCardData||{}) }; 
-              const arr = Array.isArray(cc.portfolio)?[...cc.portfolio]:[]; 
-              arr.push({ image: '', title: '', description: '' }); 
-              cc.portfolio = arr; 
-              return { ...(prev||{}), customCardData: cc }; 
-            })} 
-            className="px-4 py-2 bg-gray-800 text-white rounded hover:bg-gray-900"
-          >
-            Add Portfolio Item
-          </button>
-        </div>
-      </div> */}
-
       {/* Section Headings */}
       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Section Headings</h3>
@@ -853,7 +1068,6 @@ const CustomisedCardBuilder = ({
           {[
             { key: 'about', label: 'About Section', default: 'About' },
             { key: 'services', label: 'Services Section', default: 'Services' },
-            { key: 'portfolio', label: 'Portfolio Section', default: 'Portfolio' },
             { key: 'achievements', label: 'Achievements Section', default: 'Achievements' },
             { key: 'clients', label: 'Clients Section', default: 'Our Clients' },
             { key: 'team', label: 'Team Section', default: 'Our Team' },
@@ -887,36 +1101,53 @@ const CustomisedCardBuilder = ({
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Media & Images</h3>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Cover Image */}
+          {/* Cover Images (multiple) */}
           <div className="space-y-3">
             <label className="block text-sm font-medium text-gray-700">
-              Cover Image
+              Cover Images
             </label>
-            <div className="flex items-center space-x-3">
-              <button
-                type="button"
-                onClick={() => openMediaForCustomization('cover')}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center space-x-2"
-              >
-                <Upload className="h-4 w-4" />
-                <span>Select Cover</span>
-              </button>
-              {localCustomizations.coverImage && (
-                <div className="relative">
-                  <img 
-                    src={localCustomizations.coverImage} 
-                    alt="Cover" 
-                    className="h-16 w-16 object-cover rounded border"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setLocalCustomizations(prev => ({ ...prev, coverImage: '' }))}
-                    className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full h-6 w-6 text-xs"
-                  >
-                    ×
-                  </button>
-                </div>
-              )}
+            <div className="space-y-2">
+              <div className="flex items-center space-x-3">
+                <button
+                  type="button"
+                  onClick={() => openMediaForCustomization('cover', String((localCustomizations.coverImages || []).length))}
+                  className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center space-x-2"
+                >
+                  <Upload className="h-4 w-4" />
+                  <span>Add Cover</span>
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {(localCustomizations.coverImages || []).map((url, idx) => (
+                  <div key={`cover-${idx}`} className="relative">
+                    <img 
+                      src={url} 
+                      alt={`Cover ${idx+1}`} 
+                      className="h-16 w-16 object-cover rounded border"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLocalCustomizations(prev => {
+                          const arr = Array.isArray(prev.coverImages) ? [...prev.coverImages] : [];
+                          arr.splice(idx, 1);
+                          return { ...prev, coverImages: arr };
+                        });
+                        onCardDataChange && onCardDataChange(prev => {
+                          const cc = { ...(prev?.customCardData || {}) };
+                          const next = Array.isArray(cc.coverImages) ? [...cc.coverImages] : [];
+                          next.splice(idx, 1);
+                          cc.coverImages = next;
+                          return { ...(prev || {}), customCardData: cc };
+                        });
+                      }}
+                      className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full h-6 w-6 text-xs"
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 

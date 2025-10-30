@@ -19,6 +19,7 @@ const categoriesData = [
         "icon": "💄",
         "preview": "Elegant makeup artist layout with work gallery and services",
         "fields": [
+          { "name": "customCardData", "type": "object", "label": "Custom Card Data" },
           { "name": "profileImage", "type": "image", "label": "Profile Image" },
           { "name": "companyName", "type": "text", "label": "Company Name", "required": true },
           { "name": "tagline", "type": "text", "label": "Tagline" },
@@ -95,6 +96,7 @@ const categoriesData = [
         "icon": "🏠",
         "preview": "Elegant interior designer layout with work gallery and services",
         "fields": [
+          { "name": "customCardData", "type": "object", "label": "Custom Card Data" },
           { "name": "profileImage", "type": "image", "label": "Profile Image" },
           { "name": "companyName", "type": "text", "label": "Company Name", "required": true },
           { "name": "tagline", "type": "text", "label": "Tagline" },
@@ -171,6 +173,7 @@ const categoriesData = [
         "icon": "✈️",
         "preview": "Travel-focused layout with destinations and booking options",
         "fields": [
+          { "name": "customCardData", "type": "object", "label": "Custom Card Data" },
           { "name": "profileImage", "type": "image", "label": "Profile Image" },
           { "name": "companyName", "type": "text", "label": "Company Name", "required": true },
           { "name": "tagline", "type": "text", "label": "Tagline" },
@@ -259,6 +262,7 @@ const categoriesData = [
         "icon": "🛒",
         "preview": "E-commerce focused layout with products and shopping features",
         "fields": [
+          { "name": "customCardData", "type": "object", "label": "Custom Card Data" },
           { "name": "logo", "type": "image", "label": "Store Logo" },
           { "name": "storeName", "type": "text", "label": "Store Name", "required": true },
           { "name": "tagline", "type": "text", "label": "Tagline" },

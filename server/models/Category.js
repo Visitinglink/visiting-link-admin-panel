@@ -10,7 +10,7 @@ const FieldSchema = new mongoose.Schema({
   type: {
     type: String,
     required: true,
-    enum: ['text', 'email', 'tel', 'textarea', 'image', 'url', 'select', 'checkbox', 'date', 'number'],
+    enum: ['text', 'email', 'tel', 'textarea', 'image', 'url', 'select', 'checkbox', 'date', 'number', 'object'],
     trim: true
   },
   label: {

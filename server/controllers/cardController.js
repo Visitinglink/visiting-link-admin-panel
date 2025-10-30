@@ -217,23 +217,26 @@ export const updateCard = async (req, res) => {
       return res.status(404).json({ error: "Card not found" });
     }
     
-    // If data is being updated, process it through validation
+    // If data is being updated, process it through validation for non-custom cards only
     let processedData = data;
     if (data) {
-      const Category = (await import('../models/Category.js')).default;
-      const category = await Category.findByCategoryId(existingCard.categoryId);
-      
-      if (category) {
-        const template = category.getTemplate(existingCard.templateId);
-        if (template) {
-          const validation = dataValidator.processCardData(data, template, hiddenFields);
-          if (validation.isValid) {
-            processedData = validation.data;
-          } else {
-            return res.status(400).json({ 
-              error: "Invalid card data", 
-              details: validation.errors 
-            });
+      // Preserve raw data for custom cards so we don't drop customCardData fields
+      const isCustomCard = existingCard.isCustom || !!isCustom;
+      if (!isCustomCard) {
+        const Category = (await import('../models/Category.js')).default;
+        const category = await Category.findByCategoryId(existingCard.categoryId);
+        if (category) {
+          const template = category.getTemplate(existingCard.templateId);
+          if (template) {
+            const validation = dataValidator.processCardData(data, template, hiddenFields);
+            if (validation.isValid) {
+              processedData = validation.data;
+            } else {
+              return res.status(400).json({ 
+                error: "Invalid card data", 
+                details: validation.errors 
+              });
+            }
           }
         }
       }
@@ -256,34 +259,21 @@ export const updateCard = async (req, res) => {
       setData.isCustom = !!isCustom;
     }
 
-    // If we are setting data and customizations is an empty object, strip customCardData here
-    if (
-      data &&
-      processedData &&
-      typeof customizations !== 'undefined' &&
-      customizations &&
-      typeof customizations === 'object' &&
-      Object.keys(customizations).length === 0
-    ) {
-      try {
-        if (processedData && processedData.customCardData !== undefined) {
-          delete processedData.customCardData;
-          setData.data = processedData;
-        }
-      } catch {}
-    }
+    // Preserve customCardData always, templates now include it explicitly
 
     const updateQuery = { $set: setData };
 
-    // Only use $unset if we are NOT setting the whole data object in this request
-    if (
-      !data &&
-      typeof customizations !== 'undefined' &&
-      customizations &&
-      typeof customizations === 'object' &&
-      Object.keys(customizations).length === 0
-    ) {
-      updateQuery.$unset = { 'data.customCardData': '' };
+    // Only use $unset for non-custom cards; preserve custom data for custom cards
+    if (!existingCard.isCustom) {
+      if (
+        !data &&
+        typeof customizations !== 'undefined' &&
+        customizations &&
+        typeof customizations === 'object' &&
+        Object.keys(customizations).length === 0
+      ) {
+        updateQuery.$unset = { 'data.customCardData': '' };
+      }
     }
 
     console.log('Processed update query:', JSON.stringify(updateQuery));

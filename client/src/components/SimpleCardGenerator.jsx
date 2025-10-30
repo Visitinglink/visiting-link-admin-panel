@@ -372,7 +372,19 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         // Update visual customisations for renderer
         setCustomizations(prev => {
           const next = { ...(prev || {}) };
-          if (type === 'cover') next.coverImage = media.url;
+          if (type === 'cover') {
+            // Legacy single cover
+            next.coverImage = media.url;
+            // Multi-cover support using tail index if present
+            const idx = tail ? parseInt(tail, 10) : undefined;
+            const covers = Array.isArray(next.coverImages) ? [...next.coverImages] : [];
+            if (!Number.isNaN(idx) && idx !== undefined) {
+              covers[idx] = media.url;
+            } else {
+              covers.push(media.url);
+            }
+            next.coverImages = covers;
+          }
           if (type === 'background') next.backgroundImage = media.url;
           if (type === 'icon' && tail) {
             next.sectionIcons = { ...(next.sectionIcons || {}), [tail]: media.url };
@@ -387,7 +399,17 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           const next = { ...current, customCardData: { ...custom } };
 
           if (type === 'cover') {
+            // Legacy single cover
             next.customCardData.coverImage = media.url;
+            // Multi-cover array
+            const idx = tail ? parseInt(tail, 10) : undefined;
+            const covers = Array.isArray(custom.coverImages) ? [...custom.coverImages] : [];
+            if (!Number.isNaN(idx) && idx !== undefined) {
+              covers[idx] = media.url;
+            } else {
+              covers.push(media.url);
+            }
+            next.customCardData.coverImages = covers;
           } else if (type === 'background') {
             next.customCardData.theme = { ...(custom.theme || {}), backgroundImage: media.url };
           } else if (type === 'profile') {
@@ -431,6 +453,43 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
             item.image = media.url;
             portfolio[idx] = item;
             next.customCardData.portfolio = portfolio;
+          } else if (type === 'feature') {
+            const idx = parseInt(tail, 10) || 0;
+            const features = Array.isArray(custom.features) ? [...custom.features] : [];
+            const item = { ...(features[idx] || {}) };
+            item.image = media.url;
+            features[idx] = item;
+            next.customCardData.features = features;
+          } else if (type === 'gallery') {
+            const idx = parseInt(tail, 10) || 0;
+            const gallery = Array.isArray(custom.gallery) ? [...custom.gallery] : [];
+            gallery[idx] = media.url;
+            next.customCardData.gallery = gallery;
+          } else if (type === 'product') {
+            const idx = parseInt(tail, 10) || 0;
+            const products = Array.isArray(custom.products) ? [...custom.products] : [];
+            const item = { ...(products[idx] || {}) };
+            item.image = media.url;
+            products[idx] = item;
+            next.customCardData.products = products;
+          } else if (type === 'service') {
+            const idx = parseInt(tail, 10) || 0;
+            const services = Array.isArray(custom.services) ? [...custom.services] : [];
+            const item = { ...(services[idx] || {}) };
+            item.image = media.url;
+            services[idx] = item;
+            next.customCardData.services = services;
+          } else if (type === 'testimonialPhoto') {
+            const idx = parseInt(tail, 10) || 0;
+            const testimonials = Array.isArray(custom.testimonials) ? [...custom.testimonials] : [];
+            const item = { ...(testimonials[idx] || {}) };
+            item.image = media.url;
+            testimonials[idx] = item;
+            next.customCardData.testimonials = testimonials;
+          } else if (type === 'testimonialTop') {
+            next.customCardData.testimonialsTopImage = media.url;
+          } else if (type === 'testimonialBottom') {
+            next.customCardData.testimonialsBottomImage = media.url;
           }
 
           return next;
