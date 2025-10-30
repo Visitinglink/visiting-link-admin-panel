@@ -637,20 +637,20 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             <div className="flex items-center space-x-2 mb-3">
               {sectionIcon && <img src={sectionIcon} alt="Team" className="h-7 w-7" />}
               <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>
-                {getSectionHeading('team', 'Team')}
+                {getSectionHeading('team', 'Our Team of Experts')}
               </h3>
             </div>
-            <div className="grid grid-cols-3 gap-2">
-              {team.slice(0, 3).map((member, index) => (
-                <div key={index} className="flex items-center flex-col space-y-3 mt-4 mb-6">
+            <div className="grid grid-cols-4 gap-x-2 gap-y-4 mt-6">
+              {team.map((member, index) => (
+                <div key={index} className="flex items-center flex-col space-y-2">
                   {member.photo ? (
                     <img src={member.photo} alt={member.name} className="w-16 h-16 object-cover rounded-full" />
                   ) : (
                     <div className="w-16 h-16 rounded-full bg-white/60" />
                   )}       
                     <div className="space-y-0.5 text-center">
-                    <p className="text-sm font-medium" style={{ color: textColors.heading }}>{member.name}</p>
-                    <p className="text-xs" style={{ color: textColors.paragraph }}>{member.role}</p>
+                    <p className="text-[10px] font-medium" style={{ color: textColors.heading }}>{member.name}</p>
+                    <p className="text-[6px]" style={{ color: textColors.paragraph }}>{member.role}</p>
                     </div>
                 </div>
               ))}
@@ -761,8 +761,8 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       </div>
 
       {/* Header card */}
-      <div className="px-5">
-        <div className="rounded-2xl p-4 flex items-center gap-4">
+      <div className="px-5 mb-4">
+        <div className="rounded-2xl py-4 flex items-center gap-4">
           <div className="mb-2 flex justify-center">
             <div className="relative">
               {normalized.profilePic ? (
@@ -784,8 +784,9 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       </div>
 
       {/* Body sections in desired layout */}
-      <div className="px-5 space-y-6">
+      <div className="space-y-6">
         {/* About */}
+        <div className="px-6">
         {shouldShowSection('about') && renderSection('about')}
         {/* About icons row (new API) */}
         {shouldShowSection('about') && Array.isArray(normalized.aboutIcons) && normalized.aboutIcons.length > 0 && (
@@ -804,13 +805,14 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             ))}
           </div>
         )}
+        </div>
 
         {/* Stats after About */}
         {Array.isArray(normalized.stats) && normalized.stats.length > 0 && (
-          <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+          <div className="flex gap-2 overflow-x-auto scrollbar-hide px-6">
             {normalized.stats.map((s, idx) => (
               <div key={`stat-${idx}`} className="rounded-lg text-center transition min-w-[23%]">
-                <div className="text-2xl font-semibold" style={{ color: textColors.heading }}>{s?.value}</div>
+                <div className="text-2xl font-bold" style={{ color: textColors.heading }}>{s?.value}</div>
                 <div className="text-[10px] font-normal" style={{ color: textColors.paragraph }}>{s?.label}</div>
               </div>
             ))}
@@ -822,7 +824,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         {/* Certifications */}
        <div>
        {(normalized.certifications?.description || (Array.isArray(normalized.certifications?.tags) && normalized.certifications.tags.length > 1)) && (
-          <div className="space-x-2 flex items-center mb-2">
+          <div className="space-x-2 flex items-center mb-2 px-6">
             
             <div className="flex items-center space-x-2">
               {getSectionIcon('certifications') && <img src={getSectionIcon('certifications')} alt="Certifications" className="h-7 w-7" />}
@@ -834,7 +836,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             </div>
         )}
             {Array.isArray(normalized.certifications.tags) && normalized.certifications.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 px-6">
                 {normalized.certifications.tags.map((tag, idx) => (
                   <span key={`ct-${idx}`} className="px-2 py-1 text-xs rounded-full border bg-white/40" style={{ color: textColors.paragraph, borderColor: textColors.heading }}>{tag}</span>
                 ))}
@@ -845,8 +847,8 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
 
         {/* Achievements grid (use portfolio as visual grid) */}
         {shouldShowSection('achievements') && (
-        <div className="bg-[#f0f1f58a] rounded-[27px] pt-2 pb-1 px-4">
-          <div className="flex items-center space-x-2 mb-3">
+        <div className="bg-[#f0f1f58a] w-[95%] mx-auto rounded-[27px] pt-5 pb-1 px-2">
+          <div className="flex items-center space-x-2 mb-6 px-2">
             {getSectionIcon('achievements') && <img src={getSectionIcon('achievements')} alt="Achievements" className="h-7 w-7" />}
             <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>
               {getSectionHeading('achievements', 'Achievements')}
@@ -860,7 +862,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
                 <div key={`ach-${index}`} className="relative">
                   {item.image ? (
                     <>
-                    <img src={item.image} alt={item.title || `ach-${index}`} className="w-full aspect-square object-cover rounded" />
+                    <img src={item.image} alt={item.title || `ach-${index}`} className="w-full aspect-square object-cover rounded-2xl" />
                     <p className="text-sm font-normal py-1 px-2 text-center">{item.title}</p>
                     </>
                   ) : (
@@ -877,15 +879,17 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         
         
         {/* Services (icons/points row under About) */}
+        <div className="px-6">
         {renderSection('services')}
+        </div>
 
         {/* Features */}
         {Array.isArray(normalized.features) && normalized.features.length > 0 && (
-          <div className="space-y-2">
-            <div className="flex items-center space-x-2 mb-2">
+          <div className="space-y-2 px-6">
+            {/* <div className="flex items-center space-x-2 mb-2">
               {getSectionIcon('features') && <img src={getSectionIcon('features')} alt="Features" className="h-7 w-7" />}
               <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>Features</h3>
-            </div>
+            </div> */}
             <div className="grid grid-cols-4 gap-2">
               {normalized.features.map((f, idx) => (
                 <div key={`f-${idx}`} className="flex flex-col items-center gap-3 p-2">
@@ -912,7 +916,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
 
         {/* Clients row + gallery */}
         {shouldShowSection('clients') && (
-        <div className="space-y-3">
+        <div className="space-y-3 px-6">
           <div className="flex items-center space-x-2">
             {getSectionIcon('clients') && <img src={getSectionIcon('clients')} alt="Clients" className="h-7 w-7" />}
             <h3 className="text-xl font-semibold" style={{ color: textColors.heading }}>
@@ -938,7 +942,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
 
         {/* Affiliation section (use about/extraContent image if exists) */}
         {shouldShowSection('affiliation') && (normalized.affiliationText || normalized.affiliationImage) && (
-          <div>
+          <div className="px-6">
             <div className="flex items-center space-x-2 mb-2">
               {getSectionIcon('affiliation') && <img src={getSectionIcon('affiliation')} alt="Affiliation" className="h-7 w-7" />}
               <div className="text-lg font-semibold" style={{ color: textColors.heading }}>Affiliation & potential</div>
@@ -956,13 +960,13 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         {/* Social - always render with placeholders */}
         {shouldShowSection('socialLinks') && (
         <div>
-          <div className="flex items-center space-x-2 mb-2">
+          <div className="flex items-center space-x-2 mb-2 px-6">
             {getSectionIcon('socialLinks') && <img src={getSectionIcon('socialLinks')} alt="Social" className="h-7 w-7" />}
             <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>
               {getSectionHeading('socialLinks', 'Follow Me')}
             </h3>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2 px-6">
             {['instagram','linkedin','facebook','youtube'].map((key) => (
               <a key={key} href={(normalized.social && normalized.social[key]) || '#'} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-full text-sm font-medium bg-white/80 border flex items-center justify-start hover:bg-[#ffffff3d] duration-300">
                 {/* <img src={`/social-icons/${key}.svg`} alt={key} className="w-4 h-4 mr-2" /> */}
@@ -977,9 +981,102 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         </div>
         )}
 
+
+        {/* Office / Directions */}
+        {/* Visit our Office - always render */}
+        {shouldShowSection('visitOffice') && (
+        <div className="space-y-2 px-5">
+          {/* <div className="flex items-center space-x-2">
+            {getSectionIcon('visitOffice') && <img src={getSectionIcon('visitOffice')} alt="Visit Office" className="h-7 w-7" />}
+            <div className="text-base font-semibold" style={{ color: textColors.heading }}>Visit Our Office</div>
+          </div> */}
+          <div className="flex items-center gap-2">
+            <div className="w-2/5">
+              <img src="/map-img-2.png" alt="Visit Office" className="w-full h-full object-cover" />
+            </div>
+            <div className="w-3/5">
+              <h3 className="text-xl font-semibold mb-1" style={{ color: textColors.heading }}>Your Landmark</h3>
+              <p className="text-[8px]" style={{ color: textColors.paragraph }}>{normalized.officeAddress || 'Visit our office'}</p>
+              <div className="mt-2">
+              <a href={normalized.directionsLink || '#'} target="_blank" rel="noreferrer" className="px-3 py-0.5 rounded-2xl  bg-black text-[10px] text-white text-center font-semibold hover:bg-blue-700 hover:text-white transition-colors duration-300 flex items-center justify-center w-fit">
+                <MapPinIcon className="w-3 h-3 mr-[2px]" />
+                <span>Get Directions</span>
+                </a>
+              </div>
+            </div>
+          </div>
+            
+          {Array.isArray(normalized.headquarters) && normalized.headquarters.length > 0 && (
+            <div className="mt-2 flex px-2">
+              {normalized.headquarters.map((hq, idx) => (
+                <div key={`hq-${idx}`} className="flex-1">
+                  <div className="text-sm font-bold" style={{ color: textColors.heading }}>{hq?.name || 'Headquarters'}</div>
+                  {hq?.address && (
+                    <div className="text-[8px] mt-1 mb-2" style={{ color: textColors.paragraph }}>{hq.address}</div>
+                  )}
+                  {hq?.mapUrl && (
+                    <a href={hq.mapUrl} target="_blank" rel="noreferrer" className="px-2 py-0.5 rounded-2xl  bg-black text-[10px] text-white text-center font-semibold hover:bg-blue-700 hover:text-white transition-colors duration-300 flex items-center justify-center w-fit">
+                <MapPinIcon className="w-3 h-3 mr-[2px]" /> <span>Get Directions</span></a>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        )}
+
+
+        {/* Founder */}
+        {/* Founder - always render */}
+        {shouldShowSection('founder') && (
+        <div className="px-6">
+          {/* <div className="flex items-center space-x-2">
+            {getSectionIcon('founder') && <img src={getSectionIcon('founder')} alt="Founder" className="h-7 w-7" />}
+            <div className="text-lg mb-4 font-semibold" style={{ color: textColors.heading }}>Founder</div>
+          </div> */}
+          <div className="flex items-center space-x-3">
+            {normalized.founderPhoto ? (
+              <img src={normalized.founderPhoto} alt={normalized.founderName} className="w-24 h-24 rounded-full object-cover" />
+            ) : (
+              <div className="w-24 h-24 rounded-full bg-gray-200" />
+            )}
+            <div>
+              <div className="text-xl font-medium" style={{ color: textColors.heading }}>{normalized.founderName || 'Founder name'}</div>
+              <div className="text-[12px]" style={{ color: textColors.paragraph }}>{normalized.founderTitle || 'Post of Founder'} · {normalized.company || 'Company name'}</div>
+            </div>
+          </div>
+          <p className="text-sm font-medium mt-4" style={{ color: textColors.heading }}>Founder Message</p>
+          <p className="text-xs leading-5" style={{ color: textColors.paragraph }}>{normalized.founderMessage || 'Founder message placeholder...'}</p>
+        </div>
+        )}
+
+        {/* Team */}
+        <div className="px-6">
+        {renderSection('team')}
+        </div>
+
+
+        {/* Gallery (masonry columns) */}
+        {Array.isArray(normalized.gallery) && normalized.gallery.length > 0 && (
+          <div className="px-6">
+            <div className="flex items-center space-x-2 mb-2">
+              {getSectionIcon('gallery') && <img src={getSectionIcon('gallery')} alt="Gallery" className="h-7 w-7" />}
+              <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>Gallery</h3>
+            </div>
+            <div className="columns-2 gap-2 [column-fill:_balance]">
+              {normalized.gallery.map((url, idx) => (
+                <div key={`g-${idx}`} className="mb-2 break-inside-avoid group overflow-hidden rounded-lg border">
+                  <img src={url} alt={`g-${idx}`} className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105" />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+       
         {/* Contact cards - always render with placeholders */}
         {shouldShowSection('contact') && (
-        <div className="space-y-2">
+        <div className="space-y-2 px-6">
           <div className="flex items-center space-x-2">
             {getSectionIcon('contact') && <img src={getSectionIcon('contact')} alt="Contact" className="h-7 w-7" />}
             <div className="text-xl font-semibold" style={{ color: textColors.heading }}>
@@ -1007,40 +1104,10 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         </div>
         )}
 
-        {/* Office / Directions */}
-        {/* Visit our Office - always render */}
-        {shouldShowSection('visitOffice') && (
-        <div className="space-y-2">
-          <div className="flex items-center space-x-2">
-            {getSectionIcon('visitOffice') && <img src={getSectionIcon('visitOffice')} alt="Visit Office" className="h-7 w-7" />}
-            <div className="text-base font-semibold" style={{ color: textColors.heading }}>Visit Our Office</div>
-          </div>
-          <div className="grid grid-cols-1 gap-2">
-            {/* <div className="px-3 py-2 rounded border bg-white text-xs text-gray-600 truncate">{normalized.officeAddress || 'Visit our office'}</div> */}
-            <a href={normalized.directionsLink || '#'} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-lg border border-blue-700 bg-white text-sm text-blue-700 text-center hover:bg-blue-700 hover:text-white transition-colors duration-300">Get Directions</a>
-          </div>
-          {Array.isArray(normalized.headquarters) && normalized.headquarters.length > 0 && (
-            <div className="mt-2 space-y-2">
-              {normalized.headquarters.map((hq, idx) => (
-                <div key={`hq-${idx}`} className="border rounded-lg p-2 bg-white/70">
-                  <div className="text-sm font-semibold" style={{ color: textColors.heading }}>{hq?.name || 'Headquarters'}</div>
-                  {hq?.address && (
-                    <div className="text-xs" style={{ color: textColors.paragraph }}>{hq.address}</div>
-                  )}
-                  {hq?.mapUrl && (
-                    <a href={hq.mapUrl} target="_blank" rel="noreferrer" className="text-xs text-blue-700 underline">View on Map</a>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-        )}
-
         {/* App download */}
         {/* App links - always render */}
         {shouldShowSection('appLinks') && (
-        <div className="space-y-2">
+        <div className="space-y-2 px-6">
           <div className="flex items-center space-x-2">
             {getSectionIcon('appLinks') && <img src={getSectionIcon('appLinks')} alt="App Links" className="h-7 w-7" />}
             <div className="text-base font-semibold" style={{ color: textColors.heading }}>Download Our App</div>
@@ -1052,58 +1119,17 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         </div>
         )}
 
-        {/* Founder */}
-        {/* Founder - always render */}
-        {shouldShowSection('founder') && (
-        <div className="">
-          {/* <div className="flex items-center space-x-2">
-            {getSectionIcon('founder') && <img src={getSectionIcon('founder')} alt="Founder" className="h-7 w-7" />}
-            <div className="text-lg mb-4 font-semibold" style={{ color: textColors.heading }}>Founder</div>
-          </div> */}
-          <div className="flex items-center space-x-3">
-            {normalized.founderPhoto ? (
-              <img src={normalized.founderPhoto} alt={normalized.founderName} className="w-24 h-24 rounded-full object-cover" />
-            ) : (
-              <div className="w-24 h-24 rounded-full bg-gray-200" />
-            )}
-            <div>
-              <div className="text-xl font-medium" style={{ color: textColors.heading }}>{normalized.founderName || 'Founder name'}</div>
-              <div className="text-[12px]" style={{ color: textColors.paragraph }}>{normalized.founderTitle || 'Post of Founder'} · {normalized.company || 'Company name'}</div>
-            </div>
-          </div>
-          <p className="text-sm font-medium mt-4" style={{ color: textColors.heading }}>Founder Message</p>
-          <p className="text-xs leading-5" style={{ color: textColors.paragraph }}>{normalized.founderMessage || 'Founder message placeholder...'}</p>
-        </div>
-        )}
-
-        {/* Team */}
-        {renderSection('team')}
-
-
-        {/* Gallery (masonry columns) */}
-        {Array.isArray(normalized.gallery) && normalized.gallery.length > 0 && (
-          <div>
-            <div className="flex items-center space-x-2 mb-2">
-              {getSectionIcon('gallery') && <img src={getSectionIcon('gallery')} alt="Gallery" className="h-7 w-7" />}
-              <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>Gallery</h3>
-            </div>
-            <div className="columns-2 gap-2 [column-fill:_balance]">
-              {normalized.gallery.map((url, idx) => (
-                <div key={`g-${idx}`} className="mb-2 break-inside-avoid group overflow-hidden rounded-lg border">
-                  <img src={url} alt={`g-${idx}`} className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105" />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
 
         {/* Testimonials - before YouTube */}
         {Array.isArray(normalized.testimonials) && normalized.testimonials.length > 0 && (
-          <div className="rounded-xl overflow-hidden">
+          <div className="rounded-xl overflow-hidden px-6">
+            <div className='mt-4'>
+              <h3 className="text-xl font-semibold mb-4" style={{ color: textColors.heading }}>Client Testimonials</h3>
+            </div>
             {normalized.testimonialsTopImage && (
               <img src={normalized.testimonialsTopImage} alt="top" className="w-full h-6 object-cover" />
             )}
-            <div className="p-4 relative min-h-[120px]">
+            <div className="p-4 relative min-h-[100px]">
               {normalized.testimonials.map((t, idx) => {
                 const active = idx === (testimonialIndex % normalized.testimonials.length);
                 const stars = Math.max(0, Math.min(5, parseInt(t?.rating || '0', 10)));
@@ -1141,7 +1167,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
 
         {/* YouTube Video Section */}
         {normalized.youtubeVideoUrl && getYouTubeVideoId(normalized.youtubeVideoUrl) && (
-          <div className="mt-4 rounded-xl overflow-hidden pb-4">
+          <div className="mt-4 rounded-xl overflow-hidden pb-4 px-6">
             <div className="">
               <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
                 <iframe
@@ -1172,8 +1198,8 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         )}
 
         {/* Static Business Growth Section */}
-        <div className='mt-4 rounded-t-2xl overflow-hidden'>
-          <div className='space-y-2 bg-white py-4 px-6'>
+        <div className='mt-4  overflow-hidden px-6'>
+          <div className='space-y-2 bg-white py-4 px-6 rounded-t-2xl'>
             <p className='text-[#1D40B0] text-lg font-medium italic'>Ready to Grow Your Business?</p>
             <p className='text-sm text-black leading-[1.25]'>Get a free digital marketing consultation and discover how we can help accelerate your growth.</p>
             <button onClick={handleOpenAppointment} className="text-white font-semibold bg-black text-center rounded-full px-4 py-1 inline-block w-full mb-2">Book Appointment</button>
