@@ -91,10 +91,7 @@ const CardPreviewModal = ({
     return null;
   }
 
-  if (!category) {
-    showError('Category information not available for preview');
-    return null;
-  }
+  // Allow preview without a strict category by falling back to a generic one
 
   if (!isOpen) return null;
 
@@ -111,6 +108,8 @@ const CardPreviewModal = ({
     navigator.clipboard.writeText(actualCardData?.shareableLink);
     showSuccess('Copied');
   };
+
+  const safeCategory = category || { categoryId: 'business', categoryName: 'Business' };
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
@@ -130,7 +129,7 @@ const CardPreviewModal = ({
               <div>
                 <h2 className="text-xl font-semibold text-gray-900">Card Preview</h2>
                 <p className="text-sm text-gray-600">
-                  {inquiry?.name} - {category?.categoryName || 'Unknown Category'}
+                  {inquiry?.name} - {safeCategory?.categoryName || 'Business'}
                 </p>
               </div>
             </div>
@@ -163,7 +162,7 @@ const CardPreviewModal = ({
                 ) : actualCardData && actualCardData.data ? (
                   <CardRenderer
                     cardData={actualCardData.data}
-                    category={category}
+                    category={safeCategory}
                     template={template}
                     hiddenFields={actualCardData.hiddenFields || []}
                     isCustom={!!actualCardData.isCustom}
@@ -172,7 +171,7 @@ const CardPreviewModal = ({
                 ) : cardData && Object.keys(cardData).length > 0 ? (
                   <CardRenderer
                     cardData={cardData}
-                    category={category}
+                    category={safeCategory}
                     template={template}
                     hiddenFields={hiddenFields}
                     isCustom={!!inquiry?.isCustom}
@@ -192,7 +191,7 @@ const CardPreviewModal = ({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                   <div>
                     <span className="font-medium text-gray-700">Category:</span>
-                    <span className="ml-2 text-gray-600">{category?.categoryName || 'Unknown'}</span>
+                    <span className="ml-2 text-gray-600">{safeCategory?.categoryName || 'Business'}</span>
                   </div>
                   {/* <div>
                     <span className="font-medium text-gray-700">Template:</span>

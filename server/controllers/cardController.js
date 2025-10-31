@@ -30,7 +30,7 @@ export const getCardById = async (req, res) => {
     // Note: view count is handled exclusively by the /:id/view endpoint to avoid race conditions
 
     // Generate shareable link and QR dynamically
-    const frontendUrl = process.env.FRONTEND_URL || 'https://teamserver.cloud';
+    const frontendUrl = 'https://teamserver.cloud';
     const shareableLink = card.shareableLink || `${frontendUrl}/cards/${card._id}`;
     const qrCode = await generateQR(shareableLink);
 

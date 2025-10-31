@@ -301,14 +301,8 @@ const PublicCardViewer = () => {
         {/* Card Preview using CardRenderer */}
         <div className="bg-white rounded-2xl shadow-xl lg:p-8 lg:mb-8">
           <div className="flex items-center justify-center gap-2 mb-2">
-            <button 
-              onClick={handleShare}
-              className="bg-blue-600 text-white px-4 py-1 rounded-full hover:bg-blue-700 transition-colors flex items-center gap-1"
-            >
-              <Share2 className="h-4 w-4" />
-              <span className="text-base">Share</span>
-            </button>
-            <button 
+            
+            {/* <button 
               onClick={handleSaveCard}
               disabled={saving || (user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin')}
               className={`px-4 py-1 rounded-full transition-colors flex items-center gap-1 ${
@@ -331,11 +325,19 @@ const PublicCardViewer = () => {
                  (user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin') ? 'Admin' :
                  isCardSaved ? 'Remove' : 'Save'}
               </span>
-            </button>
+            </button> */}
           </div>          
-          <div className="flex justify-center">
-          
-            {(() => {
+          <div className="flex justify-center items-center">
+          <div className="w-fit relative">
+          <button 
+              onClick={handleShare}
+              className="bg-white hover:bg-gray-200 text-black px-2 py-0.5 rounded-lg transition-colors duration-300 flex items-center gap-1 absolute top-8 right-8 z-10"
+            >
+              <img src="/share.svg" alt="Share" className="w-3 h-3" />
+              <span className="text-black text-xs">Share</span>
+            </button>
+            
+          {(() => {
               // console.log('PublicCardViewer - Passing to CardRenderer:', {
               //   cardData: cardData,
               //   categoryId: categoryId,
@@ -352,6 +354,7 @@ const PublicCardViewer = () => {
               customisations={customizations}
               isCustom={isCustom}
             />
+          </div>
           </div>
         </div>
 

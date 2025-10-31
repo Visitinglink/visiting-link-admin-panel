@@ -159,6 +159,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         ? [structured.headquarters]
         : [];
     const gallery = Array.isArray(structured.gallery) ? structured.gallery : [];
+    const galleryLink = structured.galleryLink || cardData?.customCardData?.galleryLink || cardData?.galleryLink || '';
     const testimonials = Array.isArray(structured.testimonials) ? structured.testimonials : [];
     const testimonialsTopImage = structured.testimonialsTopImage || '';
     const testimonialsBottomImage = structured.testimonialsBottomImage || '';
@@ -216,6 +217,12 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
     const email = (structured.contact && structured.contact.email) || cardData?.email || contactObj.email || '';
     const website = (structured.contact && structured.contact.website) || cardData?.website || contactObj.website || '';
     const address = (structured.contact && structured.contact.location) || cardData?.address || cardData?.location || contactObj.address || '';
+    const whatsappRaw = (structured.contact && (structured.contact.whatsapp || structured.contact.whatsappNumber)) || cardData?.whatsapp || cardData?.whatsappNumber || contactObj.whatsapp || contactObj.whatsappNumber || '';
+    const whatsappNumber = (whatsappRaw || '').trim();
+    // Build a wa.me link if a number is provided and link is not already a URL
+    const whatsapp = whatsappNumber
+      ? (/^https?:\/\//i.test(whatsappNumber) ? whatsappNumber : `https://wa.me/${whatsappNumber.replace(/\D/g,'')}`)
+      : '';
 
     const officeAddress = cardData?.officeAddress || address;
     const directionsLink = (structured.visitOffice && structured.visitOffice.mapUrl) || cardData?.directionsLink || '';
@@ -269,6 +276,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       stats,
       headquarters,
       gallery,
+      galleryLink,
       testimonials,
       testimonialsTopImage,
       testimonialsBottomImage,
@@ -303,6 +311,8 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       cta3Link,
       affiliationImage,
       affiliationText,
+      whatsappNumber,
+      whatsapp,
     };
   }, [cardData]);
 
@@ -521,29 +531,39 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
               </h3>
             </div> */}
             {/* Tabs */}
-            <div className="flex border-0 border-gray-200 mb-6">
-              <button onClick={()=>setActiveTab('services')} className={`px-4 py-1 text-base font-bold ${activeTab==='services' ? ' text-white bg-[#FF0000] rounded-full ' : 'text-black hover:bg-[#ffffff51] transition-colors duration-300 rounded-full'}`}>Our Services</button>
-              <button onClick={()=>setActiveTab('products')} className={`ml-2 px-4 py-1 text-base font-bold ${activeTab==='products' ? ' text-white bg-[#FF0000] rounded-full ' : 'text-black hover:bg-[#ffffff51] transition-colors duration-300 rounded-full'}`}>Our Products</button>
+            <div className="flex justify-between border-0 border-gray-200 mb-6">
+              <div className="flex items-center justify-center">
+              <button onClick={()=>setActiveTab('services')} className={`px-2 py-1 text-base font-bold ${activeTab==='services' ? ' text-white bg-[#FF0000] rounded-full ' : 'text-black hover:bg-[#ffffff51] transition-colors duration-300 rounded-full'}`}>Our Services</button>
+              <button onClick={()=>setActiveTab('products')} className={`ml-2 px-2 py-1 text-base font-bold ${activeTab==='products' ? ' text-white bg-[#FF0000] rounded-full ' : 'text-black hover:bg-[#ffffff51] transition-colors duration-300 rounded-full'}`}>Our Products</button>
+              </div>
+              <div className="flex items-center justify-center">
+                {normalized.whatsapp && (
+                  <a href={`${normalized.whatsapp}`} target="_blank" rel="noreferrer" className='text-blue-600 font-semibold bg-white text-center text-[4px] flex items-center justify-center flex-col'>
+                    <img src={'/Enquire-now.svg'} alt="Enquire Now" className="w-5 h-5" />
+                    Enquire Now
+                  </a>
+                )}
+              </div>
             </div>
             {activeTab === 'services' ? (
               <div className="space-y-3">
                 {services.map((service, index) => (
                   <div key={index} className="border border-gray-200 rounded-lg p-3 hover:bg-[#ffffff3d] duration-300">
-                    <div className="flex items-start gap-3">
+                    <div className="flex items-center gap-3">
                       {typeof service === 'object' && service.image ? (
                         <img src={service.image} alt={service.name || `service-${index+1}`} className="w-12 h-12 object-cover rounded" />
                       ) : null}
                       <div className="flex-1">
                         <div className="flex justify-between items-start">
-                          <h4 className="font-medium text-sm" style={{ color: textColors.heading }}>
+                          <h4 className="font-medium text-[13px]" style={{ color: textColors.heading }}>
                             {typeof service === 'string' ? service : service.name || `Service ${index + 1}`}
                           </h4>
                           {typeof service === 'object' && service.price && (
-                            <span className="text-sm font-semibold" style={{ color: textColors.heading }}>Rs.{service.price}</span>
+                            <span className="text-[10px] font-semibold" style={{ color: textColors.heading }}>Rs.{service.price}</span>
                           )}
                         </div>
                         {typeof service === 'object' && service.description && (
-                          <p className="text-xs mt-1" style={{ color: textColors.paragraph }}>
+                          <p className="text-[8px]" style={{ color: textColors.paragraph }}>
                             {service.description}
                           </p>
                         )}
@@ -640,7 +660,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
                 {getSectionHeading('team', 'Our Team of Experts')}
               </h3>
             </div>
-            <div className="grid grid-cols-4 gap-x-2 gap-y-4 mt-6">
+            <div className="grid grid-cols-4 gap-x-2 gap-y-4 mt-8">
               {team.map((member, index) => (
                 <div key={index} className="flex items-center flex-col space-y-2">
                   {member.photo ? (
@@ -823,7 +843,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         
         {/* Certifications */}
        <div>
-       {(normalized.certifications?.description || (Array.isArray(normalized.certifications?.tags) && normalized.certifications.tags.length > 1)) && (
+       {(normalized.certifications?.description) && (
           <div className="space-x-2 flex items-center mb-2 px-6">
             
             <div className="flex items-center space-x-2">
@@ -838,7 +858,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             {Array.isArray(normalized.certifications.tags) && normalized.certifications.tags.length > 0 && (
               <div className="flex flex-wrap gap-2 px-6">
                 {normalized.certifications.tags.map((tag, idx) => (
-                  <span key={`ct-${idx}`} className="px-2 py-1 text-xs rounded-full border bg-white/40" style={{ color: textColors.paragraph, borderColor: textColors.heading }}>{tag}</span>
+                  <span key={`ct-${idx}`} className="px-2 py-0.5 text-xs rounded-lg border bg-white/40" style={{ color: textColors.paragraph, borderColor: textColors.heading }}>{tag}</span>
                 ))}
               </div>
             )}
@@ -858,12 +878,12 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
           {/* Prefer new structured achievements grid if provided */}
           {Array.isArray(normalized.achievementsGrid) && normalized.achievementsGrid.length > 0 ? (
             <div className="grid grid-cols-2 gap-4 mb-3">
-              {normalized.achievementsGrid.slice(0, 6).map((item, index) => (
+              {normalized.achievementsGrid.map((item, index) => (
                 <div key={`ach-${index}`} className="relative">
                   {item.image ? (
                     <>
                     <img src={item.image} alt={item.title || `ach-${index}`} className="w-full aspect-square object-cover rounded-2xl" />
-                    <p className="text-sm font-normal py-1 px-2 text-center">{item.title}</p>
+                    <p className="text-sm font-light py-1 px-2 text-center">{item.title}</p>
                     </>
                   ) : (
                     <div className="w-full h-24 bg-white/60 rounded" />
@@ -883,24 +903,6 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         {renderSection('services')}
         </div>
 
-        {/* Features */}
-        {Array.isArray(normalized.features) && normalized.features.length > 0 && (
-          <div className="space-y-2 px-6">
-            {/* <div className="flex items-center space-x-2 mb-2">
-              {getSectionIcon('features') && <img src={getSectionIcon('features')} alt="Features" className="h-7 w-7" />}
-              <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>Features</h3>
-            </div> */}
-            <div className="grid grid-cols-4 gap-2">
-              {normalized.features.map((f, idx) => (
-                <div key={`f-${idx}`} className="flex flex-col items-center gap-3 p-2">
-                  {f?.image ? <img src={f.image} alt="feature" className="w-12 h-12 object-cover rounded" /> : <div className="w-12 h-12 bg-white/60 rounded" />}
-                  <div className="text-sm" style={{ color: textColors.paragraph }}>{f?.text}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
 
 
 
@@ -916,7 +918,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
 
         {/* Clients row + gallery */}
         {shouldShowSection('clients') && (
-        <div className="space-y-3 px-6">
+        <div className="space-y-3 px-6 pt-4 pb-2">
           <div className="flex items-center space-x-2">
             {getSectionIcon('clients') && <img src={getSectionIcon('clients')} alt="Clients" className="h-7 w-7" />}
             <h3 className="text-xl font-semibold" style={{ color: textColors.heading }}>
@@ -940,10 +942,28 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         </div>
         )}
 
+        {/* Features */}
+        {Array.isArray(normalized.features) && normalized.features.length > 0 && (
+          <div className="space-y-2 px-6 pt-5 border-t border-gray-200">
+            {/* <div className="flex items-center space-x-2 mb-2">
+              {getSectionIcon('features') && <img src={getSectionIcon('features')} alt="Features" className="h-7 w-7" />}
+              <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>Features</h3>
+            </div> */}
+            <div className="grid grid-cols-4 gap-2">
+              {normalized.features.map((f, idx) => (
+                <div key={`f-${idx}`} className="flex flex-col items-center gap-3 p-2">
+                  {f?.image ? <img src={f.image} alt="feature" className="w-12 h-12 object-cover rounded" /> : <div className="w-12 h-12 bg-white/60 rounded" />}
+                  <div className="text-xs" style={{ color: textColors.paragraph }}>{f?.text}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Affiliation section (use about/extraContent image if exists) */}
         {shouldShowSection('affiliation') && (normalized.affiliationText || normalized.affiliationImage) && (
           <div className="px-6">
-            <div className="flex items-center space-x-2 mb-2">
+            <div className="flex items-center space-x-2 mb-1">
               {getSectionIcon('affiliation') && <img src={getSectionIcon('affiliation')} alt="Affiliation" className="h-7 w-7" />}
               <div className="text-lg font-semibold" style={{ color: textColors.heading }}>Affiliation & potential</div>
             </div>
@@ -959,24 +979,27 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
 
         {/* Social - always render with placeholders */}
         {shouldShowSection('socialLinks') && (
-        <div>
-          <div className="flex items-center space-x-2 mb-2 px-6">
+        <div className="pb-4">
+          <div className="flex items-center space-x-2 mb-2 px-6 pt-4">
             {getSectionIcon('socialLinks') && <img src={getSectionIcon('socialLinks')} alt="Social" className="h-7 w-7" />}
             <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>
               {getSectionHeading('socialLinks', 'Follow Me')}
             </h3>
           </div>
-          <div className="grid grid-cols-2 gap-2 px-6">
-            {['instagram','linkedin','facebook','youtube'].map((key) => (
-              <a key={key} href={(normalized.social && normalized.social[key]) || '#'} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-full text-sm font-medium bg-white/80 border flex items-center justify-start hover:bg-[#ffffff3d] duration-300">
-                {/* <img src={`/social-icons/${key}.svg`} alt={key} className="w-4 h-4 mr-2" /> */}
-                {key === 'instagram' && <InstagramIcon className="w-4 h-4 mr-2" />}
-                {key === 'linkedin' && <LinkedinIcon className="w-4 h-4 mr-2" />}
-                {key === 'facebook' && <FacebookIcon className="w-4 h-4 mr-2" />}
-                {key === 'youtube' && <YoutubeIcon className="w-4 h-4 mr-2" />}
-                <span>{key.charAt(0).toUpperCase()+key.slice(1)}</span>
-              </a>
-            ))}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-3 px-6 pt-4">
+            {['instagram','linkedin','facebook','youtube', 'twitter', 'behance', 'pinterest']
+              .filter((key) => Boolean(normalized.social && normalized.social[key] && String(normalized.social[key]).trim()))
+              .map((key) => (
+                <a key={key} href={normalized.social[key]} target="_blank" rel="noreferrer" className="rounded-full text-sm font-medium bg-white/80 border flex items-center justify-start hover:bg-[#ffffff3d] duration-300">
+                  {key === 'instagram' && <img src="/instagram.png" alt="Instagram" className="w-full h-full object-cover" />}
+                  {key === 'linkedin' && <img src="/linkedin.png" alt="Linkedin" className="w-full h-full object-cover" />}
+                  {key === 'facebook' && <img src="/facebook.png" alt="Facebook" className="w-full h-full object-cover" />}
+                  {key === 'youtube' && <img src="/youtube.png" alt="Youtube" className="w-full h-full object-cover" />}
+                  {key === 'twitter' && <img src="/twitter.png" alt="Twitter" className="w-full h-full object-cover" />}
+                  {key === 'behance' && <img src="/behance.png" alt="Behance" className="w-full h-full object-cover" />}
+                  {key === 'pinterest' && <img src="/pinterest.png" alt="Pinterest" className="w-full h-full object-cover" />}
+                </a>
+              ))}
           </div>
         </div>
         )}
@@ -985,7 +1008,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         {/* Office / Directions */}
         {/* Visit our Office - always render */}
         {shouldShowSection('visitOffice') && (
-        <div className="space-y-2 px-5">
+        <div className="space-y-2 px-5 pt-4 border-y border-gray-200 pb-8">
           {/* <div className="flex items-center space-x-2">
             {getSectionIcon('visitOffice') && <img src={getSectionIcon('visitOffice')} alt="Visit Office" className="h-7 w-7" />}
             <div className="text-base font-semibold" style={{ color: textColors.heading }}>Visit Our Office</div>
@@ -1007,9 +1030,9 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
           </div>
             
           {Array.isArray(normalized.headquarters) && normalized.headquarters.length > 0 && (
-            <div className="mt-2 flex px-2">
+            <div className="mt-2 flex px-2 gap-x-3 overflow-x-auto scrollbar-hide">
               {normalized.headquarters.map((hq, idx) => (
-                <div key={`hq-${idx}`} className="flex-1">
+                <div key={`hq-${idx}`} className="min-w-[40%]">
                   <div className="text-sm font-bold" style={{ color: textColors.heading }}>{hq?.name || 'Headquarters'}</div>
                   {hq?.address && (
                     <div className="text-[8px] mt-1 mb-2" style={{ color: textColors.paragraph }}>{hq.address}</div>
@@ -1029,29 +1052,29 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         {/* Founder */}
         {/* Founder - always render */}
         {shouldShowSection('founder') && (
-        <div className="px-6">
+        <div className="px-6 pt-4">
           {/* <div className="flex items-center space-x-2">
             {getSectionIcon('founder') && <img src={getSectionIcon('founder')} alt="Founder" className="h-7 w-7" />}
             <div className="text-lg mb-4 font-semibold" style={{ color: textColors.heading }}>Founder</div>
           </div> */}
           <div className="flex items-center space-x-3">
             {normalized.founderPhoto ? (
-              <img src={normalized.founderPhoto} alt={normalized.founderName} className="w-24 h-24 rounded-full object-cover" />
+              <img src={normalized.founderPhoto} alt={normalized.founderName} className="w-[70px] h-[70px] rounded-full object-cover" />
             ) : (
-              <div className="w-24 h-24 rounded-full bg-gray-200" />
+              <div className="w-[70px] h-[70px] rounded-full bg-gray-200" />
             )}
             <div>
               <div className="text-xl font-medium" style={{ color: textColors.heading }}>{normalized.founderName || 'Founder name'}</div>
-              <div className="text-[12px]" style={{ color: textColors.paragraph }}>{normalized.founderTitle || 'Post of Founder'} · {normalized.company || 'Company name'}</div>
+              <div className="text-[11px]" style={{ color: textColors.paragraph }}>{normalized.founderTitle || 'Post of Founder'} · {normalized.company || 'Company name'}</div>
             </div>
           </div>
-          <p className="text-sm font-medium mt-4" style={{ color: textColors.heading }}>Founder Message</p>
-          <p className="text-xs leading-5" style={{ color: textColors.paragraph }}>{normalized.founderMessage || 'Founder message placeholder...'}</p>
+          {/* <p className="text-sm font-medium mt-4" style={{ color: textColors.heading }}>Founder Message</p> */}
+          <p className="text-xs leading-5 mt-6" style={{ color: textColors.paragraph }}>{normalized.founderMessage || 'Founder message placeholder...'}</p>
         </div>
         )}
 
         {/* Team */}
-        <div className="px-6">
+        <div className="px-6 pt-4 border-b border-gray-200 pb-2">
         {renderSection('team')}
         </div>
 
@@ -1059,11 +1082,12 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         {/* Gallery (masonry columns) */}
         {Array.isArray(normalized.gallery) && normalized.gallery.length > 0 && (
           <div className="px-6">
-            <div className="flex items-center space-x-2 mb-2">
+            <div className="flex items-center justify-between space-x-2 mb-2">
               {getSectionIcon('gallery') && <img src={getSectionIcon('gallery')} alt="Gallery" className="h-7 w-7" />}
               <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>Gallery</h3>
+              <a href={normalized.galleryLink || '#'} target="_blank" rel="noreferrer" className="text-[10px]" style={{ color: textColors.paragraph }}>View all</a>
             </div>
-            <div className="columns-2 gap-2 [column-fill:_balance]">
+            <div className="columns-2 gap-2 [column-fill:_balance] mt-4">
               {normalized.gallery.map((url, idx) => (
                 <div key={`g-${idx}`} className="mb-2 break-inside-avoid group overflow-hidden rounded-lg border">
                   <img src={url} alt={`g-${idx}`} className="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105" />
@@ -1076,30 +1100,38 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
        
         {/* Contact cards - always render with placeholders */}
         {shouldShowSection('contact') && (
-        <div className="space-y-2 px-6">
-          <div className="flex items-center space-x-2">
+        <div className="space-y-2 px-6 pt-2">
+          <div className="flex items-center space-x-2 pb-4">
             {getSectionIcon('contact') && <img src={getSectionIcon('contact')} alt="Contact" className="h-7 w-7" />}
             <div className="text-xl font-semibold" style={{ color: textColors.heading }}>
               {getSectionHeading('contact', 'Contact us')}
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <a href={`mailto:${normalized.email}`} className="px-3 py-2 rounded-lg bg-white/30 border text-xs flex items-center justify-start hover:bg-blue-300 transition-colors duration-300">
-              <span className="text-gray-800"><Mail className="w-4 h-4 mr-2" /></span>
-              <span className="text-gray-800">Email</span>
+          <div className="grid grid-cols-2 gap-y-3 gap-x-2">
+            {normalized.email && (
+            <a href={`mailto:${normalized.email}`} className="px-3 py-2 rounded-lg bg-gradient-to-r from-[#838DD3] to-[#9EAAFA] text-white border text-xs flex items-center justify-center hover:bg-blue-300 transition-colors duration-300">
+              <span className="text-white"><Mail className="w-4 h-4 mr-2" /></span>
+              <span className="text-white">Email</span>
             </a>
-            <a href={`tel:${normalized.phone}`} className="px-3 py-2 rounded-lg bg-white/30 border text-xs flex items-center justify-start hover:bg-blue-300 transition-colors duration-300">
-              <span className="text-gray-600"><Phone className="w-4 h-4 mr-2" /></span>
-              <span className="text-gray-800">Phone</span>
+            )}
+            {normalized.phone && (
+            <a href={`tel:${normalized.phone}`} className="px-3 py-2 rounded-lg bg-gradient-to-r from-[#838DD3] to-[#9EAAFA] text-white border text-xs flex items-center justify-center hover:bg-blue-300 transition-colors duration-300">
+              <span className="text-white"><Phone className="w-[18px] h-4 mr-1" /></span>
+              <span className="text-white">Phone</span>
             </a>
-            <a href={normalized.website} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-white/30 border text-xs flex items-center justify-start hover:bg-blue-300 transition-colors duration-300">
-              <span className="text-gray-600"><Globe className="w-4 h-4 mr-2" /></span>
-              <span className="text-gray-800">Website</span>
+            )}
+            {normalized.whatsapp && (
+            <a href={normalized.whatsapp} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-gradient-to-r from-[#838DD3] to-[#9EAAFA] text-white border text-xs flex items-center justify-center hover:bg-blue-300 transition-colors duration-300">
+              <img src="/whatsapp.svg" alt="Whatsapp" className="w-5 h-5 mr-2" />
+              <span className="text-white">Whatsapp</span>
             </a>
-            <div className="px-3 py-2 rounded-lg bg-white/30 border text-xs flex items-center justify-start">
-              <span className="text-gray-600"><MapPinIcon className="w-4 h-4 mr-2" /></span>
-              <span className="text-gray-800 truncate max-w-[8rem]">Address</span>
-            </div>
+            )}
+            {normalized.website && (
+            <a href={normalized.website} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-gradient-to-r from-[#838DD3] to-[#9EAAFA] text-white border text-xs flex items-center justify-center hover:bg-blue-300 transition-colors duration-300">
+              <span className="text-white"><Globe className="w-4 h-4 mr-2" /></span>
+              <span className="text-white">Website</span>
+            </a>
+            )}
           </div>
         </div>
         )}
@@ -1122,9 +1154,10 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
 
         {/* Testimonials - before YouTube */}
         {Array.isArray(normalized.testimonials) && normalized.testimonials.length > 0 && (
-          <div className="rounded-xl overflow-hidden px-6">
-            <div className='mt-4'>
-              <h3 className="text-xl font-semibold mb-4" style={{ color: textColors.heading }}>Client Testimonials</h3>
+          <div className="rounded-xl overflow-hidden px-6 py-4">
+            <div className='mt-4 flex items-center gap-2 mb-6'>
+              {getSectionIcon('testimonials') && <img src={getSectionIcon('testimonials')} alt="Testimonials" className="h-7 w-7" />}
+              <h3 className="text-xl font-semibold" style={{ color: textColors.heading }}>{getSectionHeading('testimonials', 'Client Testimonials')}</h3>
             </div>
             {normalized.testimonialsTopImage && (
               <img src={normalized.testimonialsTopImage} alt="top" className="w-full h-6 object-cover" />
@@ -1186,7 +1219,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         {/* Call to Action Section */}
         {(normalized.ctaTitle || normalized.ctaSubtitle) && (
           <div className="rounded-xl overflow-hidden">
-            <div className="pb-4 px-6">
+            <div className="px-6">
               {normalized.ctaTitle && (
                 <p className="text-lg font-medium italic text-center mb-1" style={{ color: textColors.heading }}>{normalized.ctaTitle}</p>
               )}

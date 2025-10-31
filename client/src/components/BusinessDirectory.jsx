@@ -62,7 +62,9 @@ const BusinessDirectory = ({ onEditCard }) => {
     'Travel Agent': 'travel-agent',
     'travel-agent': 'travel-agent', // Handle both formats
     'E-commerce': 'ecommerce',
-    'ecommerce': 'ecommerce' // Handle both formats
+    'ecommerce': 'ecommerce', // Handle both formats
+    'Other': 'business',
+    'other': 'business'
   };
 
   useEffect(() => {
@@ -211,8 +213,8 @@ const BusinessDirectory = ({ onEditCard }) => {
         return;
       }
 
-      // Find the category for this inquiry using the mapping
-      let categoryId = businessTypeToCategoryId[inquiry.businessType];
+      // Prefer the category already used by the generated card if available
+      let categoryId = inquiry.generatedCard?.categoryId || businessTypeToCategoryId[inquiry.businessType];
       
       // If not found, try to find by category ID directly
       if (!categoryId) {
@@ -230,17 +232,12 @@ const BusinessDirectory = ({ onEditCard }) => {
       }
       
       if (!categoryId) {
-        // console.log('Available business types:', Object.keys(businessTypeToCategoryId));
-        // console.log('Inquiry business type:', inquiry.businessType);
-        showError(`Unknown business type: '${inquiry.businessType}'. Available: ${Object.keys(businessTypeToCategoryId).join(', ')}`);
-        return;
+        // Fallback gracefully to first available category to allow preview
+        categoryId = categories[0]?.categoryId || 'business';
       }
       
-      const category = categories.find(cat => cat.categoryId === categoryId);
-      if (!category) {
-        showError(`Category '${inquiry.businessType}' not found`);
-        return;
-      }
+      // Try to locate category for informational purposes; if missing, continue gracefully
+      const category = categories.find(cat => cat.categoryId === categoryId) || categories[0];
 
       // Fetch the latest inquiry data to ensure we have updated card data
       try {
@@ -604,41 +601,18 @@ const BusinessDirectory = ({ onEditCard }) => {
           onClose={handleClosePreview}
           inquiry={previewInquiry}
           cardData={previewInquiry.generatedCard?.data || {}}
-          category={categories.find(cat => {
-            // Use the same robust mapping logic as in handlePreviewCard
-            let categoryId = businessTypeToCategoryId[previewInquiry.businessType];
-            if (!categoryId) {
-              const directMapping = {
-                'business': 'business',
-                'doctor': 'doctor',
-                'lawyer': 'lawyer',
-                'artist': 'artist',
-                'makeup-artist': 'makeup-artist',
-                'interior-designer': 'interior-designer',
-                'travel-agent': 'travel-agent',
-                'ecommerce': 'ecommerce'
-              };
-              categoryId = directMapping[previewInquiry.businessType];
-            }
-            return cat.categoryId === categoryId;
-          })}
-          template={categories.find(cat => {
-            let categoryId = businessTypeToCategoryId[previewInquiry.businessType];
-            if (!categoryId) {
-              const directMapping = {
-                'business': 'business',
-                'doctor': 'doctor',
-                'lawyer': 'lawyer',
-                'artist': 'artist',
-                'makeup-artist': 'makeup-artist',
-                'interior-designer': 'interior-designer',
-                'travel-agent': 'travel-agent',
-                'ecommerce': 'ecommerce'
-              };
-              categoryId = directMapping[previewInquiry.businessType];
-            }
-            return cat.categoryId === categoryId;
-          })?.templates?.[0]}
+          category={(() => {
+            const effectiveCategoryId = previewInquiry.generatedCard?.categoryId 
+              || businessTypeToCategoryId[previewInquiry.businessType]
+              || categories[0]?.categoryId;
+            return categories.find(cat => cat.categoryId === effectiveCategoryId);
+          })()}
+          template={(() => {
+            const effectiveCategoryId = previewInquiry.generatedCard?.categoryId 
+              || businessTypeToCategoryId[previewInquiry.businessType]
+              || categories[0]?.categoryId;
+            return categories.find(cat => cat.categoryId === effectiveCategoryId)?.templates?.[0];
+          })()}
           hiddenFields={previewInquiry.generatedCard?.hiddenFields || []}
           cardId={previewInquiry.cardId}
           onRefresh={handleRefreshPreview}
