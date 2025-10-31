@@ -16,16 +16,16 @@ const router = express.Router();
 // All admin routes require authentication
 router.use(authenticateToken);
 
+// Specific routes must be defined before parameterized routes
+router.get('/calendar-stats', requireSuperAdmin, getCalendarStats);
+router.get('/inquiries/:adminName', requireSuperAdmin, getAdminInquiries);
+router.put('/assign/:inquiryId', requireSuperAdmin, assignInquiry);
+
 // Admin management routes (superadmin only)
 router.get('/', requireSuperAdmin, getAllAdmins);
 router.get('/:id', requireSuperAdmin, getAdminById);
 router.post('/', requireSuperAdmin, createAdmin);
 router.put('/:id', requireSuperAdmin, updateAdmin);
 router.delete('/:id', requireSuperAdmin, deleteAdmin);
-
-// Inquiry assignment routes (superadmin only)
-router.put('/assign/:inquiryId', requireSuperAdmin, assignInquiry);
-router.get('/inquiries/:adminName', requireSuperAdmin, getAdminInquiries);
-router.get('/calendar-stats', requireSuperAdmin, getCalendarStats);
 
 export default router;

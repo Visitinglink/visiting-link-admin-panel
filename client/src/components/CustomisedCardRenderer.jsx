@@ -760,7 +760,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       }}
     >
       {/* Top cover (smooth crossfade slider) */}
-      <div className="relative h-96 m-4 overflow-hidden rounded-2xl">
+      <div className="relative h-[465px] m-4 overflow-hidden rounded-2xl">
         {Array.isArray(normalized.coverImages) && normalized.coverImages.length > 0 ? (
           <div className="absolute inset-0">
             {normalized.coverImages.map((url, idx) => (

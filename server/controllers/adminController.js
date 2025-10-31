@@ -150,60 +150,193 @@ export const getAdminInquiries = async (req, res) => {
   }
 };
 
+// Helper function to format date in a specific timezone
+const formatDateInTimezone = (date, timezone) => {
+  if (!date) return null;
+  try {
+    const d = new Date(date);
+    const formatter = new Intl.DateTimeFormat('en-CA', { 
+      timeZone: timezone, 
+      year: 'numeric', 
+      month: '2-digit', 
+      day: '2-digit' 
+    });
+    return formatter.format(d); // Returns YYYY-MM-DD format
+  } catch (e) {
+    // Fallback to UTC if timezone conversion fails
+    const d = new Date(date);
+    const year = d.getUTCFullYear();
+    const month = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+};
+
 // Calendar stats per admin (superadmin only)
 // Query: start=ISO end=ISO (inclusive)
 export const getCalendarStats = async (req, res) => {
   try {
+    // console.log('getCalendarStats called with params:', req.query);
+    
     const { start, end, tz } = req.query;
     const startDate = start ? new Date(start) : new Date(new Date().toDateString());
     const endDate = end ? new Date(end) : new Date();
-    const timezone = tz || 'UTC';
+    
+    // console.log('Parsed dates:', { startDate, endDate });
+    
+    // Validate dates
+    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+      // console.error('Invalid date parameters:', { start, end });
+      return res.status(400).json({ success: false, message: 'Invalid date parameters' });
+    }
+
+    // Validate and sanitize timezone
+    let timezone = 'UTC';
+    if (tz) {
+      try {
+        // Test if timezone is valid
+        Intl.DateTimeFormat(undefined, { timeZone: tz });
+        timezone = tz;
+        // console.log('Using timezone:', timezone);
+      } catch (e) {
+        console.warn(`Invalid timezone "${tz}", falling back to UTC`);
+        timezone = 'UTC';
+      }
+    }
+
+    // Verify models are available
+    if (!Inquiry || !Card) {
+      console.error('Models not available:', { Inquiry: !!Inquiry, Card: !!Card });
+      throw new Error('Database models not initialized');
+    }
 
     // Inquiries assigned per day per admin
     // Use updatedAt to approximate the date an inquiry was assigned/reassigned to an admin
-    const inquiriesPipeline = [
-      { $match: { updatedAt: { $gte: startDate, $lte: endDate }, assignedTo: { $ne: null } } },
-      { $project: { assignedTo: 1, updatedAt: 1, cardGenerated: 1, day: { $dateToString: { format: '%Y-%m-%d', date: '$updatedAt', timezone } } } },
-      { $group: { _id: { day: '$day', admin: '$assignedTo' }, totalInquiries: { $sum: 1 }, pendingInquiries: { $sum: { $cond: [{ $eq: ['$cardGenerated', false] }, 1, 0] } } } }
-    ];
-    const inquiriesAgg = await Inquiry.aggregate(inquiriesPipeline);
-
-    // Cards generated per day per admin (join inquiry to get assignedTo)
-    const cardsPipeline = [
-      { $match: { createdAt: { $gte: startDate, $lte: endDate } } },
-      // Group by the adminId (creator) we store on Card at creation time
-      { $project: { createdAt: 1, adminId: 1, day: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone } } } },
-      { $match: { adminId: { $ne: null } } },
-      { $group: { _id: { day: '$day', admin: '$adminId' }, totalCards: { $sum: 1 } } }
-    ];
-    const cardsAgg = await Card.aggregate(cardsPipeline);
-
-    // Combine results
-    const byDay = {};
-    const upsert = (day, admin, fields) => {
-      if (!byDay[day]) byDay[day] = {};
-      if (!byDay[day][admin]) byDay[day][admin] = { totalInquiries: 0, totalCards: 0, pendingInquiries: 0 };
-      byDay[day][admin] = { ...byDay[day][admin], ...fields };
-    };
-
-    for (const row of inquiriesAgg) {
-      const day = row._id.day; const admin = row._id.admin;
-      upsert(day, admin, { totalInquiries: row.totalInquiries, pendingInquiries: row.pendingInquiries });
+    // Note: We'll do timezone conversion in JavaScript instead of MongoDB to avoid compatibility issues
+    // console.log('Fetching inquiries...');
+    
+    let inquiriesData = [];
+    try {
+      // Use find instead of aggregate for simplicity and reliability
+      inquiriesData = await Inquiry.find({
+        updatedAt: { $gte: startDate, $lte: endDate },
+        assignedTo: { $ne: null, $exists: true }
+      }).select('assignedTo updatedAt cardGenerated').lean();
+      // console.log(`Found ${inquiriesData.length} inquiries`);
+    } catch (err) {
+      console.error('Inquiries query error:', err);
+      throw new Error(`Failed to fetch inquiries: ${err.message}`);
     }
-    for (const row of cardsAgg) {
-      const day = row._id.day; const admin = row._id.admin;
-      upsert(day, admin, { totalCards: row.totalCards });
+
+    // Cards generated per day per admin
+    // console.log('Fetching cards...');
+    
+    let cardsData = [];
+    try {
+      // Use find instead of aggregate for simplicity and reliability
+      cardsData = await Card.find({
+        createdAt: { $gte: startDate, $lte: endDate },
+        adminId: { $ne: null, $exists: true }
+      }).select('createdAt adminId').lean();
+      // console.log(`Found ${cardsData.length} cards`);
+    } catch (err) {
+      console.error('Cards query error:', err);
+      throw new Error(`Failed to fetch cards: ${err.message}`);
+    }
+
+    // Process inquiries: convert dates to timezone and group
+    // console.log('Processing inquiries...');
+    const inquiriesByDay = {};
+    for (const item of inquiriesData) {
+      try {
+        if (!item.assignedTo || !item.updatedAt) continue;
+        const day = formatDateInTimezone(item.updatedAt, timezone);
+        if (!day) continue;
+        
+        const key = `${day}_${item.assignedTo}`;
+        if (!inquiriesByDay[key]) {
+          inquiriesByDay[key] = { day, admin: item.assignedTo, totalInquiries: 0, pendingInquiries: 0 };
+        }
+        inquiriesByDay[key].totalInquiries += 1;
+        if (item.cardGenerated === false || item.cardGenerated === undefined) {
+          inquiriesByDay[key].pendingInquiries += 1;
+        }
+      } catch (e) {
+        console.warn('Error processing inquiry item:', e);
+        continue;
+      }
+    }
+
+    // Process cards: convert dates to timezone and group
+    // console.log('Processing cards...');
+    const cardsByDay = {};
+    for (const item of cardsData) {
+      try {
+        if (!item.adminId || !item.createdAt) continue;
+        const day = formatDateInTimezone(item.createdAt, timezone);
+        if (!day) continue;
+        
+        const key = `${day}_${item.adminId}`;
+        if (!cardsByDay[key]) {
+          cardsByDay[key] = { day, admin: item.adminId, totalCards: 0 };
+        }
+        cardsByDay[key].totalCards += 1;
+      } catch (e) {
+        console.warn('Error processing card item:', e);
+        continue;
+      }
+    }
+
+    // Combine results by day and admin
+    // console.log('Combining results...');
+    const byDay = {};
+    
+    // Add inquiries
+    for (const key in inquiriesByDay) {
+      const item = inquiriesByDay[key];
+      if (!byDay[item.day]) byDay[item.day] = {};
+      if (!byDay[item.day][item.admin]) {
+        byDay[item.day][item.admin] = { totalInquiries: 0, totalCards: 0, pendingInquiries: 0 };
+      }
+      byDay[item.day][item.admin].totalInquiries += item.totalInquiries;
+      byDay[item.day][item.admin].pendingInquiries += item.pendingInquiries;
+    }
+
+    // Add cards
+    for (const key in cardsByDay) {
+      const item = cardsByDay[key];
+      if (!byDay[item.day]) byDay[item.day] = {};
+      if (!byDay[item.day][item.admin]) {
+        byDay[item.day][item.admin] = { totalInquiries: 0, totalCards: 0, pendingInquiries: 0 };
+      }
+      byDay[item.day][item.admin].totalCards += item.totalCards;
     }
 
     // Convert to array sorted by day desc
-    const days = Object.keys(byDay).sort((a,b) => a < b ? 1 : -1).map(d => ({ day: d, admins: Object.entries(byDay[d]).map(([admin, vals]) => ({ admin, ...vals })) }));
+    const days = Object.keys(byDay)
+      .sort((a, b) => a < b ? 1 : -1)
+      .map(d => ({ 
+        day: d, 
+        admins: Object.entries(byDay[d]).map(([admin, vals]) => ({ admin, ...vals })) 
+      }));
 
-    // Also return admin creation dates to aid debugging/validation on UI if needed
-    // Not joining admin collection here to avoid extra cost; client can fetch /api/admins
-
+    // console.log(`Returning ${days.length} days of stats`);
     res.json({ success: true, data: { days } });
   } catch (err) {
     console.error('getCalendarStats error:', err);
-    res.status(500).json({ success: false, message: 'Failed to load calendar stats', error: err.message });
+    console.error('Error name:', err.name);
+    console.error('Error message:', err.message);
+    console.error('Error stack:', err.stack);
+    
+    // Ensure we always send a response
+    if (!res.headersSent) {
+      res.status(500).json({ 
+        success: false, 
+        message: 'Failed to load calendar stats', 
+        error: err.message || 'Unknown error',
+        errorName: err.name,
+        stack: process.env.NODE_ENV === 'development' ? err.stack : undefined
+      });
+    }
   }
 };
