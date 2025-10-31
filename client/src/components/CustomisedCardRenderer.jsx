@@ -990,7 +990,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             {['instagram','linkedin','facebook','youtube', 'twitter', 'behance', 'pinterest']
               .filter((key) => Boolean(normalized.social && normalized.social[key] && String(normalized.social[key]).trim()))
               .map((key) => (
-                <a key={key} href={normalized.social[key]} target="_blank" rel="noreferrer" className="rounded-full text-sm font-medium bg-white/80 border flex items-center justify-start hover:bg-[#ffffff3d] duration-300">
+                <a key={key} href={normalized.social[key]} target="_blank" rel="noreferrer" className="rounded-full text-sm font-medium flex items-center justify-start hover:scale-105 transition-all duration-300">
                   {key === 'instagram' && <img src="/instagram.png" alt="Instagram" className="w-full h-full object-cover" />}
                   {key === 'linkedin' && <img src="/linkedin.png" alt="Linkedin" className="w-full h-full object-cover" />}
                   {key === 'facebook' && <img src="/facebook.png" alt="Facebook" className="w-full h-full object-cover" />}

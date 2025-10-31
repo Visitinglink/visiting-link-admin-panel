@@ -331,7 +331,7 @@ const PublicCardViewer = () => {
           <div className="w-fit relative">
           <button 
               onClick={handleShare}
-              className="bg-white hover:bg-gray-200 text-black px-2 py-0.5 rounded-lg transition-colors duration-300 flex items-center gap-1 absolute top-8 right-8 z-10"
+              className="bg-gray-200 hover:bg-gray-200 border-0 border-black text-black px-2 py-0.5 rounded-lg transition-colors duration-300 flex items-center gap-1 absolute top-2 right-8 z-10"
             >
               <img src="/share.svg" alt="Share" className="w-3 h-3" />
               <span className="text-black text-xs">Share</span>
