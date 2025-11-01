@@ -1,4 +1,4 @@
-import { Globe, Mail, MapPinIcon, Phone, X, Heart, Loader2, Check, InstagramIcon, LinkedinIcon, FacebookIcon, YoutubeIcon } from 'lucide-react';
+import { Globe, Mail, MapPinIcon, Phone, X, Heart, Loader2, Check, InstagramIcon, LinkedinIcon, FacebookIcon, YoutubeIcon, ChevronLeft, ChevronRight, PhoneCall } from 'lucide-react';
 import React, { useState, useEffect } from 'react';
 import { createAppointment } from '../api/appointments.js';
 import UserAuthModal from './UserAuthModal.jsx';
@@ -47,7 +47,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
   const layoutConf = structured.layout || {};
 
   // Default section order if not specified; prefer new API
-  const defaultSectionOrder = ['cover', 'about', 'achievements', 'primaryCTA', 'clients', 'affiliation', 'socialLinks', 'contact', 'visitOffice', 'appLinks', 'founder', 'team', 'finalCTA'];
+  const defaultSectionOrder = ['cover', 'about', 'achievements', 'primaryCTA', 'clients', 'affiliation', 'socialLinks', 'services', 'products', 'contact', 'visitOffice', 'appLinks', 'founder', 'team', 'finalCTA'];
   const sectionOrder = Array.isArray(layoutConf.sectionOrder) && layoutConf.sectionOrder.length > 0
     ? layoutConf.sectionOrder
     : (customisations.sectionOrder || defaultSectionOrder);
@@ -92,6 +92,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       clients: 'clients',
       achievements: 'achievements',
       services: 'services',
+      products: 'products',
       about: 'about',
       visitOffice: 'visitOffice',
       appLinks: 'appLinks',
@@ -119,6 +120,10 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       ? structured.coverImages
       : (Array.isArray(customisations.coverImages) ? customisations.coverImages : (coverImage ? [coverImage] : []));
     const backgroundImage = theme.backgroundImage || customisations.backgroundImage || customisations.background || '';
+    const backgroundColor = theme.backgroundColor || '';
+    const gradientStart = theme.gradientStart || '';
+    const gradientEnd = theme.gradientEnd || '';
+    const gradientDirection = theme.gradientDirection || 'to bottom';
 
     const name = cardData?.name || structured.companyName || cardData?.company || cardData?.businessName || cardData?.companyName || '';
     const company = structured.companyName || cardData?.company || cardData?.businessName || cardData?.companyName || cardData?.name || '';
@@ -261,6 +266,10 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       coverImage,
       coverImages,
       backgroundImage,
+      backgroundColor,
+      gradientStart,
+      gradientEnd,
+      gradientDirection,
       name,
       company,
       profilePic,
@@ -365,15 +374,22 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
     }
   };
 
-  // Auto-rotate cover images every 2 seconds
-  useEffect(() => {
+  // Manual navigation handlers for cover images
+  const handlePrevCover = () => {
     const covers = normalized.coverImages || [];
-    if (!Array.isArray(covers) || covers.length <= 1) return;
-    const id = setInterval(() => {
-      setCoverIndex((prev) => (prev + 1) % covers.length);
-    }, 2000);
-    return () => clearInterval(id);
-  }, [normalized.coverImages]);
+    if (covers.length <= 1) return;
+    setCoverIndex((prev) => (prev - 1 + covers.length) % covers.length);
+  };
+
+  const handleNextCover = () => {
+    const covers = normalized.coverImages || [];
+    if (covers.length <= 1) return;
+    setCoverIndex((prev) => (prev + 1) % covers.length);
+  };
+
+  const handleDotClick = (index) => {
+    setCoverIndex(index);
+  };
 
   // Auto rotate testimonials every 3 seconds
   useEffect(() => {
@@ -490,8 +506,8 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
 
   // Render a section based on its type
   const renderSection = (sectionId) => {
-    // Skip if section is hidden
-    if (!shouldShowSection(sectionId)) {
+    // Skip if section is hidden (except 'services' which handles both services and products)
+    if (sectionId !== 'services' && !shouldShowSection(sectionId)) {
       return null;
     }
 
@@ -514,6 +530,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         );
 
       case 'services':
+        // Combined services and products with tabs
         const services = normalized.services && normalized.services.length > 0
           ? normalized.services
           : [
@@ -522,23 +539,123 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
               { name: 'Premium Experience', description: 'Unmatched service experience and results', price: '$199' }
             ];
         const products = Array.isArray(normalized.products) ? normalized.products : [];
+        const showServices = shouldShowSection('services');
+        const showProducts = shouldShowSection('products');
+        const showTabs = showServices && showProducts;
+        
+        // If neither is visible, return null
+        if (!showServices && !showProducts) return null;
+        
+        // If only one is visible, show that one without tabs
+        if (!showTabs) {
+          if (showServices) {
+            // Only services visible
+            return (
+              <div key="services" className="mb-6">
+                <div className="flex justify-between items-center mb-6">
+                  <div className="flex items-center space-x-2">
+                    {sectionIcon && <img src={sectionIcon} alt="Services" className="h-7 w-7" />}
+                    <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>
+                      {getSectionHeading('services', 'Services')}
+                    </h3>
+                  </div>
+                  <div className="flex items-center justify-center">
+                    {normalized.whatsapp && (
+                      <a href={`${normalized.whatsapp}`} target="_blank" rel="noreferrer" className='text-blue-600 font-semibold bg-transparent text-center text-[4px] flex items-center justify-center flex-col'>
+                        <img src={'/Enquire-now.svg'} alt="Enquire Now" className="w-5 h-5" />
+                        Enquire Now
+                      </a>
+                    )}
+                  </div>
+                </div>
+                <div className="space-y-3">
+                  {services.map((service, index) => (
+                    <div key={index} className="border border-gray-200 rounded-lg p-3 hover:bg-[#ffffff3d] duration-300">
+                      <div className="flex items-center gap-3">
+                        {typeof service === 'object' && service.image ? (
+                          <img src={service.image} alt={service.name || `service-${index+1}`} className="w-12 h-12 object-cover rounded" />
+                        ) : null}
+                        <div className="flex-1">
+                          <div className="flex justify-between items-start gap-2 mb-1">
+                            <h4 className="font-medium text-[14px] leading-[1.25]" style={{ color: textColors.heading }}>
+                              {typeof service === 'string' ? service : service.name || `Service ${index + 1}`}
+                            </h4>
+                            {typeof service === 'object' && service.price && (
+                              <span className="text-[13px] font-semibold" style={{ color: textColors.heading }}>Rs.{service.price}</span>
+                            )}
+                          </div>
+                          {typeof service === 'object' && service.description && (
+                            <p className="text-[12px] leading-[1.25]" style={{ color: textColors.paragraph }}>
+                              {service.description}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          } else {
+            // Only products visible - get products icon
+            const productsIcon = getSectionIcon('products');
+            return (
+              <div key="products" className="mb-6">
+                <div className="flex justify-between items-center mb-6">
+                  <div className="flex items-center space-x-2">
+                    {productsIcon && <img src={productsIcon} alt="Products" className="h-7 w-7" />}
+                    <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>
+                      {getSectionHeading('products', 'Products')}
+                    </h3>
+                  </div>
+                  <div className="flex items-center justify-center">
+                    {normalized.whatsapp && (
+                      <a href={`${normalized.whatsapp}`} target="_blank" rel="noreferrer" className='text-blue-600 font-semibold bg-transparent text-center text-[4px] flex items-center justify-center flex-col'>
+                        <img src={'/Enquire-now.svg'} alt="Enquire Now" className="w-5 h-5" />
+                        Enquire Now
+                      </a>
+                    )}
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  {products.length === 0 ? (
+                    <div className="col-span-2 text-center text-sm text-gray-500">No products added</div>
+                  ) : (
+                    products.map((p, idx) => (
+                      <div key={`p-${idx}`} className="border border-gray-200 rounded-2xl overflow-hidden relative">
+                        {p?.image ? (
+                          <img src={p.image} alt={`product-${idx}`} className="w-full h-full aspect-square object-cover" />
+                        ) : (
+                          <div className="w-full h-full aspect-square bg-gray-200" />
+                        )}
+                        <div className="p-2 absolute bottom-0 right-0">
+                          {p?.link ? (
+                          <a href={p.link} target="_blank" rel="noreferrer" className="text-[8px] text-white bg-[#FF0000] rounded-full font-semibold px-2 py-0.5 break-all">View Product</a>
+                          ) : (
+                            <span className="text-xs text-white bg-[#FF0000] rounded-full px-2 py-1">No link</span>
+                          )}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            );
+          }
+        }
+        
+        // Both visible - show tabs
         return (
           <div key="services" className="mb-6">
-            {/* <div className="flex items-center space-x-2 mb-3">
-              {sectionIcon && <img src={sectionIcon} alt="Services" className="h-7 w-7" />}
-              <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>
-                {getSectionHeading('services', 'Services')}
-              </h3>
-            </div> */}
             {/* Tabs */}
             <div className="flex justify-between border-0 border-gray-200 mb-6">
               <div className="flex items-center justify-center">
-              <button onClick={()=>setActiveTab('services')} className={`px-2 py-1 text-base font-bold ${activeTab==='services' ? ' text-white bg-[#FF0000] rounded-full ' : 'text-black hover:bg-[#ffffff51] transition-colors duration-300 rounded-full'}`}>Our Services</button>
-              <button onClick={()=>setActiveTab('products')} className={`ml-2 px-2 py-1 text-base font-bold ${activeTab==='products' ? ' text-white bg-[#FF0000] rounded-full ' : 'text-black hover:bg-[#ffffff51] transition-colors duration-300 rounded-full'}`}>Our Products</button>
+                <button onClick={()=>setActiveTab('services')} className={`px-2 py-1 text-base font-bold ${activeTab==='services' ? ' text-white bg-[#FF0000] rounded-full ' : 'text-black hover:bg-[#ffffff51] transition-colors duration-300 rounded-full'}`}>Our Services</button>
+                <button onClick={()=>setActiveTab('products')} className={`ml-2 px-2 py-1 text-base font-bold ${activeTab==='products' ? ' text-white bg-[#FF0000] rounded-full ' : 'text-black hover:bg-[#ffffff51] transition-colors duration-300 rounded-full'}`}>Our Products</button>
               </div>
               <div className="flex items-center justify-center">
                 {normalized.whatsapp && (
-                  <a href={`${normalized.whatsapp}`} target="_blank" rel="noreferrer" className='text-blue-600 font-semibold bg-white text-center text-[4px] flex items-center justify-center flex-col'>
+                  <a href={`${normalized.whatsapp}`} target="_blank" rel="noreferrer" className='text-blue-600 font-semibold bg-transparent text-center text-[4px] flex items-center justify-center flex-col'>
                     <img src={'/Enquire-now.svg'} alt="Enquire Now" className="w-5 h-5" />
                     Enquire Now
                   </a>
@@ -554,16 +671,16 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
                         <img src={service.image} alt={service.name || `service-${index+1}`} className="w-12 h-12 object-cover rounded" />
                       ) : null}
                       <div className="flex-1">
-                        <div className="flex justify-between items-start">
-                          <h4 className="font-medium text-[13px]" style={{ color: textColors.heading }}>
+                        <div className="flex justify-between items-start gap-2 mb-1">
+                          <h4 className="font-medium text-[14px] leading-[1.25]" style={{ color: textColors.heading }}>
                             {typeof service === 'string' ? service : service.name || `Service ${index + 1}`}
                           </h4>
                           {typeof service === 'object' && service.price && (
-                            <span className="text-[10px] font-semibold" style={{ color: textColors.heading }}>Rs.{service.price}</span>
+                            <span className="text-[13px] font-semibold" style={{ color: textColors.heading }}>Rs.{service.price}</span>
                           )}
                         </div>
                         {typeof service === 'object' && service.description && (
-                          <p className="text-[8px]" style={{ color: textColors.paragraph }}>
+                          <p className="text-[12px] leading-[1.25]" style={{ color: textColors.paragraph }}>
                             {service.description}
                           </p>
                         )}
@@ -598,6 +715,13 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             )}
           </div>
         );
+
+      case 'products':
+        // Products are handled in the services case when both are visible
+        // If only products is visible, it's handled in the services case above
+        // This case should only render if services is hidden but products is visible
+        // However, we're handling this in the services case for the tabbed interface
+        return null;
 
       case 'portfolio':
         // Portfolio is removed for custom card
@@ -637,7 +761,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
               <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>Clients</h3>
             </div>
             <div className="grid grid-cols-3 gap-2">
-              {clients.slice(0, 6).map((client, index) => (
+              {clients.map((client, index) => (
                 client ? (
                   <img key={index} src={client} alt={`Client ${index + 1}`} className="w-full h-12 object-cover rounded bg-white" />
                 ) : (
@@ -669,8 +793,8 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
                     <div className="w-16 h-16 rounded-full bg-white/60" />
                   )}       
                     <div className="space-y-0.5 text-center">
-                    <p className="text-[10px] font-medium" style={{ color: textColors.heading }}>{member.name}</p>
-                    <p className="text-[6px]" style={{ color: textColors.paragraph }}>{member.role}</p>
+                    <p className="text-[12px] font-medium" style={{ color: textColors.heading }}>{member.name}</p>
+                    <p className="text-[10px]" style={{ color: textColors.paragraph }}>{member.role}</p>
                     </div>
                 </div>
               ))}
@@ -749,29 +873,134 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
     }
   };
 
+  // Build background style with priority: image > gradient > color
+  const getBackgroundStyle = () => {
+    // Helper to check if a value is a valid non-empty string
+    const isValidString = (val) => val && typeof val === 'string' && val.trim() !== '';
+    
+    // Read directly from theme as primary source
+    // Check if customCardData.theme exists - if it does, always respect it (even if empty)
+    const hasThemeObject = structured.theme !== undefined;
+    
+    let bgImage = null;
+    if (hasThemeObject) {
+      // Theme object exists in customCardData - always check it first
+      if ('backgroundImage' in theme) {
+        // Property exists in theme - check if it's explicitly null (removed) or a valid string
+        if (theme.backgroundImage === null || theme.backgroundImage === undefined) {
+          // Explicitly set to null/undefined - was removed
+          bgImage = null;
+        } else if (isValidString(theme.backgroundImage)) {
+          // Valid background image string
+          bgImage = theme.backgroundImage;
+        } else {
+          // Empty string or invalid - treat as removed
+          bgImage = null;
+        }
+      } else {
+        // Theme exists but backgroundImage property doesn't - it was removed
+        bgImage = null;
+      }
+    } else {
+      // Theme doesn't exist in customCardData - check legacy sources
+      bgImage = isValidString(normalized.backgroundImage)
+        ? normalized.backgroundImage 
+        : (isValidString(customisations.backgroundImage)
+          ? customisations.backgroundImage 
+          : null);
+    }
+    
+    const bgColor = isValidString(theme.backgroundColor)
+      ? theme.backgroundColor
+      : (isValidString(normalized.backgroundColor) ? normalized.backgroundColor : null);
+    
+    const gradStart = isValidString(theme.gradientStart)
+      ? theme.gradientStart
+      : (isValidString(normalized.gradientStart) ? normalized.gradientStart : null);
+    
+    const gradEnd = isValidString(theme.gradientEnd)
+      ? theme.gradientEnd
+      : (isValidString(normalized.gradientEnd) ? normalized.gradientEnd : null);
+    
+    const gradDir = theme.gradientDirection || normalized.gradientDirection || 'to bottom';
+    
+    const style = {};
+    
+    // Priority 1: Background Image
+    if (bgImage) {
+      style.backgroundImage = `url(${bgImage})`;
+      style.backgroundSize = 'cover';
+      style.backgroundPosition = 'center';
+      style.backgroundRepeat = 'no-repeat';
+    }
+    // Priority 2: Background Gradient (only if both colors are set and not empty)
+    else if (gradStart && gradEnd) {
+      style.background = `linear-gradient(${gradDir}, ${gradStart}, ${gradEnd})`;
+    }
+    // Priority 3: Background Color (only if not empty)
+    else if (bgColor) {
+      style.backgroundColor = bgColor;
+    }
+    
+    return style;
+  };
+
   return (
     <div 
       className="rounded-xl shadow-lg max-w-sm mx-auto relative overflow-hidden border border-gray-200"
-      style={{
-        backgroundImage: normalized.backgroundImage ? `url(${normalized.backgroundImage})` : (customisations.backgroundImage ? `url(${customisations.backgroundImage})` : undefined),
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat'
-      }}
+      style={getBackgroundStyle()}
     >
-      {/* Top cover (smooth crossfade slider) */}
+      {/* Top cover (manual slider with dots) */}
       <div className="relative h-[465px] m-4 overflow-hidden rounded-2xl">
         {Array.isArray(normalized.coverImages) && normalized.coverImages.length > 0 ? (
-          <div className="absolute inset-0">
-            {normalized.coverImages.map((url, idx) => (
-              <img
-                key={`cover-${idx}`}
-                src={url}
-                alt={`cover-${idx}`}
-                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out will-change-auto ${idx === (coverIndex % normalized.coverImages.length) ? 'opacity-100' : 'opacity-0'}`}
-              />
-            ))}
-          </div>
+          <>
+            <div className="absolute inset-0">
+              {normalized.coverImages.map((url, idx) => (
+                <img
+                  key={`cover-${idx}`}
+                  src={url}
+                  alt={`cover-${idx}`}
+                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-in-out ${idx === coverIndex ? 'opacity-100' : 'opacity-0'}`}
+                />
+              ))}
+            </div>
+            {/* Navigation buttons
+            {normalized.coverImages.length > 1 && (
+              <>
+                <button
+                  onClick={handlePrevCover}
+                  className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full p-1.5 transition-all z-10"
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={handleNextCover}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white rounded-full p-1.5 transition-all z-10"
+                  aria-label="Next image"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </>
+            )} */}
+            {/* Dot indicators */}
+            {normalized.coverImages.length > 1 && (
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+                {normalized.coverImages.map((_, idx) => (
+                  <button
+                    key={`dot-${idx}`}
+                    onClick={() => handleDotClick(idx)}
+                    className={`transition-all rounded-full ${
+                      idx === coverIndex
+                        ? 'w-2.5 h-2.5 bg-white'
+                        : 'w-2 h-2 bg-white/50 hover:bg-white/75'
+                    }`}
+                    aria-label={`Go to image ${idx + 1}`}
+                  />
+                ))}
+              </div>
+            )}
+          </>
         ) : normalized.coverImage ? (
           <img src={normalized.coverImage} alt="Cover" className="absolute inset-0 w-full h-full object-cover" />
         ) : (
@@ -833,7 +1062,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             {normalized.stats.map((s, idx) => (
               <div key={`stat-${idx}`} className="rounded-lg text-center transition min-w-[23%]">
                 <div className="text-2xl font-bold" style={{ color: textColors.heading }}>{s?.value}</div>
-                <div className="text-[10px] font-normal" style={{ color: textColors.paragraph }}>{s?.label}</div>
+                <div className="text-[12px] font-normal" style={{ color: textColors.paragraph }}>{s?.label}</div>
               </div>
             ))}
           </div>
@@ -867,7 +1096,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
 
         {/* Achievements grid (use portfolio as visual grid) */}
         {shouldShowSection('achievements') && (
-        <div className="bg-[#f0f1f58a] w-[95%] mx-auto rounded-[27px] pt-5 pb-1 px-2">
+        <div className="bg-[#f0f1f554] w-[95%] mx-auto rounded-[20px] pt-5 pb-1 px-2">
           <div className="flex items-center space-x-2 mb-6 px-2">
             {getSectionIcon('achievements') && <img src={getSectionIcon('achievements')} alt="Achievements" className="h-7 w-7" />}
             <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>
@@ -898,9 +1127,9 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         )}        
         
         
-        {/* Services (icons/points row under About) */}
+        {/* Services and Products (tabbed when both visible, independent when one hidden) */}
         <div className="px-6">
-        {renderSection('services')}
+        {(shouldShowSection('services') || shouldShowSection('products')) && renderSection('services')}
         </div>
 
 
@@ -928,7 +1157,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
           {Array.isArray(normalized.clientsLogos) && normalized.clientsLogos.length > 0 ? (
             <div className="flex gap-3 items-center overflow-x-auto scrollbar-hide">
               {normalized.clientsLogos.slice(0, 8).map((logo, idx) => (
-                <img key={`logo-${idx}`} src={logo} alt={`client-${idx}`} className="h-24 w-24 object-contain bg-white/80 rounded p-1" />
+                <img key={`logo-${idx}`} src={logo} alt={`client-${idx}`} className="h-24 w-24 object-contain" />
               ))}
             </div>
           ) : null}
@@ -952,8 +1181,8 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             <div className="grid grid-cols-4 gap-2">
               {normalized.features.map((f, idx) => (
                 <div key={`f-${idx}`} className="flex flex-col items-center gap-3 p-2">
-                  {f?.image ? <img src={f.image} alt="feature" className="w-12 h-12 object-cover rounded" /> : <div className="w-12 h-12 bg-white/60 rounded" />}
-                  <div className="text-xs" style={{ color: textColors.paragraph }}>{f?.text}</div>
+                  {f?.image ? <img src={f.image} alt="feature" className="w-14 h-14 object-cover rounded" /> : <div className="w-14 h-14 bg-white/60 rounded" />}
+                  <div className="text-sm font-bold" style={{ color: textColors.paragraph }}>{f?.text}</div>
                 </div>
               ))}
             </div>
@@ -1018,11 +1247,11 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
               <img src="/map-img-2.png" alt="Visit Office" className="w-full h-full object-cover" />
             </div>
             <div className="w-3/5">
-              <h3 className="text-xl font-semibold mb-1" style={{ color: textColors.heading }}>Your Landmark</h3>
-              <p className="text-[8px]" style={{ color: textColors.paragraph }}>{normalized.officeAddress || 'Visit our office'}</p>
+              <h3 className="text-lg font-semibold mb-1" style={{ color: textColors.heading }}>Your Landmark</h3>
+              <p className="text-[10px] leading-[1.25]" style={{ color: textColors.paragraph }}>{normalized.officeAddress || 'Visit our office'}</p>
               <div className="mt-2">
-              <a href={normalized.directionsLink || '#'} target="_blank" rel="noreferrer" className="px-3 py-0.5 rounded-2xl  bg-black text-[10px] text-white text-center font-semibold hover:bg-blue-700 hover:text-white transition-colors duration-300 flex items-center justify-center w-fit">
-                <MapPinIcon className="w-3 h-3 mr-[2px]" />
+              <a href={normalized.directionsLink || '#'} target="_blank" rel="noreferrer" className="px-3 py-1 rounded-2xl  bg-black text-[10px] text-white text-center font-semibold hover:bg-blue-700 hover:text-white transition-colors duration-300 flex items-center justify-center w-fit">
+                <MapPinIcon className="w-3 h-3 mr-[2px] mb-[1px]" />
                 <span>Get Directions</span>
                 </a>
               </div>
@@ -1035,10 +1264,10 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
                 <div key={`hq-${idx}`} className="min-w-[40%]">
                   <div className="text-sm font-bold" style={{ color: textColors.heading }}>{hq?.name || 'Headquarters'}</div>
                   {hq?.address && (
-                    <div className="text-[8px] mt-1 mb-2" style={{ color: textColors.paragraph }}>{hq.address}</div>
+                    <div className="text-[9px] leading-[1.25] mt-1 mb-2" style={{ color: textColors.paragraph }}>{hq.address}</div>
                   )}
                   {hq?.mapUrl && (
-                    <a href={hq.mapUrl} target="_blank" rel="noreferrer" className="px-2 py-0.5 rounded-2xl  bg-black text-[10px] text-white text-center font-semibold hover:bg-blue-700 hover:text-white transition-colors duration-300 flex items-center justify-center w-fit">
+                    <a href={hq.mapUrl} target="_blank" rel="noreferrer" className="px-2 py-1 rounded-2xl  bg-black text-[10px] text-white text-center font-semibold hover:bg-blue-700 hover:text-white transition-colors duration-300 flex items-center justify-center w-fit">
                 <MapPinIcon className="w-3 h-3 mr-[2px]" /> <span>Get Directions</span></a>
                   )}
                 </div>
@@ -1083,8 +1312,12 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         {Array.isArray(normalized.gallery) && normalized.gallery.length > 0 && (
           <div className="px-6">
             <div className="flex items-center justify-between space-x-2 mb-2">
-              {getSectionIcon('gallery') && <img src={getSectionIcon('gallery')} alt="Gallery" className="h-7 w-7" />}
-              <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>Gallery</h3>
+              <div className="flex items-center space-x-2">
+                {getSectionIcon('gallery') && <img src={getSectionIcon('gallery')} alt="Gallery" className="h-7 w-7" />}
+                <h3 className="text-lg font-semibold" style={{ color: textColors.heading }}>
+                  {getSectionHeading('gallery', 'Gallery')}
+                </h3>
+              </div>
               <a href={normalized.galleryLink || '#'} target="_blank" rel="noreferrer" className="text-[10px]" style={{ color: textColors.paragraph }}>View all</a>
             </div>
             <div className="columns-2 gap-2 [column-fill:_balance] mt-4">
@@ -1109,25 +1342,25 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
           </div>
           <div className="grid grid-cols-2 gap-y-3 gap-x-2">
             {normalized.email && (
-            <a href={`mailto:${normalized.email}`} className="px-3 py-2 rounded-lg bg-gradient-to-r from-[#838DD3] to-[#9EAAFA] text-white border text-xs flex items-center justify-center hover:bg-blue-300 transition-colors duration-300">
+            <a href={`mailto:${normalized.email}`} className="px-3 py-2 rounded-lg bg-gradient-to-r from-[#838DD3] to-[#9EAAFA] text-white border text-sm flex items-center justify-center hover:bg-blue-300 transition-colors duration-300">
               <span className="text-white"><Mail className="w-4 h-4 mr-2" /></span>
               <span className="text-white">Email</span>
             </a>
             )}
             {normalized.phone && (
-            <a href={`tel:${normalized.phone}`} className="px-3 py-2 rounded-lg bg-gradient-to-r from-[#838DD3] to-[#9EAAFA] text-white border text-xs flex items-center justify-center hover:bg-blue-300 transition-colors duration-300">
+            <a href={`tel:${normalized.phone}`} className="px-3 py-2 rounded-lg bg-gradient-to-r from-[#838DD3] to-[#9EAAFA] text-white border text-sm flex items-center justify-center hover:bg-blue-300 transition-colors duration-300">
               <span className="text-white"><Phone className="w-[18px] h-4 mr-1" /></span>
               <span className="text-white">Phone</span>
             </a>
             )}
             {normalized.whatsapp && (
-            <a href={normalized.whatsapp} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-gradient-to-r from-[#838DD3] to-[#9EAAFA] text-white border text-xs flex items-center justify-center hover:bg-blue-300 transition-colors duration-300">
+            <a href={normalized.whatsapp} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-gradient-to-r from-[#838DD3] to-[#9EAAFA] text-white border text-sm flex items-center justify-center hover:bg-blue-300 transition-colors duration-300">
               <img src="/whatsapp.svg" alt="Whatsapp" className="w-5 h-5 mr-2" />
               <span className="text-white">Whatsapp</span>
             </a>
             )}
             {normalized.website && (
-            <a href={normalized.website} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-gradient-to-r from-[#838DD3] to-[#9EAAFA] text-white border text-xs flex items-center justify-center hover:bg-blue-300 transition-colors duration-300">
+            <a href={normalized.website} target="_blank" rel="noreferrer" className="px-3 py-2 rounded-lg bg-gradient-to-r from-[#838DD3] to-[#9EAAFA] text-white border text-sm flex items-center justify-center hover:bg-blue-300 transition-colors duration-300">
               <span className="text-white"><Globe className="w-4 h-4 mr-2" /></span>
               <span className="text-white">Website</span>
             </a>
@@ -1145,8 +1378,12 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             <div className="text-base font-semibold" style={{ color: textColors.heading }}>Download Our App</div>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <a href={normalized.appStoreUrl || '#'} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-lg border border-blue-700 bg-white text-sm text-blue-700 text-center hover:bg-blue-700 hover:text-white transition-colors duration-300">App Store</a>
-            <a href={normalized.playStoreUrl || '#'} target="_blank" rel="noreferrer" className="px-3 py-1.5 rounded-lg border border-blue-700 bg-white text-sm text-blue-700 text-center hover:bg-blue-700 hover:text-white transition-colors duration-300">Play Store</a>
+            <a href={normalized.appStoreUrl || '#'} target="_blank" rel="noreferrer" className="transition-colors duration-300">
+              <img src="/apple-download.svg" alt="App Store" className="w-full hover:scale-105 transition-all duration-300" />
+              </a>
+            <a href={normalized.playStoreUrl || '#'} target="_blank" rel="noreferrer" className="transition-colors duration-300">
+              <img src="/g-play-download.svg" alt="Play Store" className="w-full hover:scale-105 transition-all duration-300" />
+              </a>
           </div>
         </div>
         )}
@@ -1233,17 +1470,18 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         {/* Static Business Growth Section */}
         <div className='mt-4  overflow-hidden px-6'>
           <div className='space-y-2 bg-white py-4 px-6 rounded-t-2xl'>
-            <p className='text-[#1D40B0] text-lg font-medium italic'>Ready to Grow Your Business?</p>
-            <p className='text-sm text-black leading-[1.25]'>Get a free digital marketing consultation and discover how we can help accelerate your growth.</p>
+            <p className='text-[#1D40B0] text-base leading-[1.25] font-medium italic'>Contact Us with Confirm Booking ?</p>
+            <p className='text-xs text-black leading-[1.25]'>Book your appointment today to connect with our expert team, discuss your needs, and get personalized solutions crafted just for you.</p>
             <button onClick={handleOpenAppointment} className="text-white font-semibold bg-black text-center rounded-full px-4 py-1 inline-block w-full mb-2">Book Appointment</button>
-            <p className='text-xs text-black/80 text-center leading-[1.25] border-t border-black/40 pt-2'>Thank you for your interest! We'll contact you within 24 hours to discuss your digital marketing goals.</p>
+            <p className='text-xs text-black/80 text-center leading-[1.25] border-t border-black/40 pt-2'>Thank you for your interest! Our team will connect with you within 24 hours to share details and discuss opportunities further</p>
           </div>
-          <div className='px-6 py-4' style={{background: 'linear-gradient(to bottom, #1F42B1, #397EF1)'}}>
-            <a href={`${normalized.website || '#'}`} className='text-blue-600 font-semibold bg-white text-center rounded-lg px-4 py-2 inline-block w-full mb-2'>
+          <div className='px-6 py-4' style={{background: 'linear-gradient(to bottom, #EBAADF, #DDC7F9)'}}>
+            <a href={`${normalized.website || '#'}`} className='text-white font-semibold bg-[#231F20] text-center rounded-lg px-4 py-2 inline-block w-full mb-2'>
               Visit Website
             </a>
-            <a href={`mailto:${normalized.email || '#'}`} className='text-white font-semibold bg-[#ffffff38] border-2 border-white text-center rounded-lg px-4 py-1 inline-block w-full mb-2'>
-              Urgent ? Call Now
+            <a href={`tel:${normalized.phone || '#'}`} className='text-white font-semibold bg-[#231F20] text-center rounded-lg px-4 py-2 w-full mb-2 flex items-center justify-center'>
+              <PhoneCall className='w-5 h-5 mr-2' />
+              Need urgent Call
             </a>
             <button 
               onClick={handleSaveCard}
@@ -1253,7 +1491,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
                   ? 'bg-gray-400 border-gray-400 cursor-not-allowed'
                   : isCardSaved 
                     ? 'bg-green-600 border-green-600 hover:bg-green-700' 
-                    : 'bg-[#ffffff38] border-white hover:bg-[#ffffff50]'
+                    : 'bg-[#2047B5]'
               } ${saving ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               <div className='flex items-center justify-center gap-2'>
@@ -1267,7 +1505,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
                 <span>
                   {saving ? (isCardSaved ? 'Removing...' : 'Saving...') : 
                    (user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin') ? 'Admin' :
-                   isCardSaved ? 'Remove' : 'Save Contact'}
+                   isCardSaved ? 'Remove' : 'Save this card'}
                 </span>
               </div>
             </button>

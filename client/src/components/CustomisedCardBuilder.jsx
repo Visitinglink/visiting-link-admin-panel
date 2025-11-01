@@ -161,6 +161,7 @@ const CustomisedCardBuilder = ({
   const defaultSections = [
     { id: 'about', name: 'About', label: 'About Section', icon: '👤' },
     { id: 'services', name: 'Services', label: 'Services Section', icon: '🛠️' },
+    { id: 'products', name: 'Products', label: 'Products Section', icon: '🛍️' },
     { id: 'achievements', name: 'Achievements', label: 'Achievements Section', icon: '🏆' },
     { id: 'clients', name: 'Clients', label: 'Clients Section', icon: '👥' },
     { id: 'team', name: 'Team', label: 'Team Section', icon: '👨‍💼' },
@@ -230,6 +231,9 @@ const CustomisedCardBuilder = ({
       return { ...prev, coverImages: upstream };
     });
   }, [cardData?.customCardData?.coverImages, customizations?.coverImages]);
+
+  // Keep local backgroundImage in sync with upstream props (removed to prevent infinite loop)
+  // We read directly from cardData instead
 
   // Handle drag and drop reordering
   const handleDragEnd = (event) => {
@@ -319,7 +323,7 @@ const CustomisedCardBuilder = ({
           return { ...(prevData || {}), customCardData: cc };
         });
       } else if (type === 'background') {
-        newCustomizations.backgroundImage = media.url;
+        // Background image is stored directly in cardData, not in localCustomizations
         onCardDataChange && onCardDataChange(prevData => ({
           ...(prevData || {}),
           customCardData: {
@@ -483,9 +487,394 @@ const CustomisedCardBuilder = ({
     // Custom card Feilds Section Start
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center space-x-2 text-lg font-semibold text-gray-900">
+      {/* <div className="flex items-center space-x-2 text-lg font-semibold text-gray-900">
         <Settings className="h-5 w-5" />
         <span>Customised Card Builder</span>
+      </div> */}
+
+
+      <div className="bg-gray-200 p-2 rounded-xl space-y-2 border border-gray-100">
+        
+          {/* Section Headings */}
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Section Headings</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[
+                { key: 'about', label: 'About Section', default: 'About' },
+                { key: 'services', label: 'Services Section', default: 'Services' },
+                { key: 'products', label: 'Products Section', default: 'Products' },
+                { key: 'gallery', label: 'Gallery Section', default: 'Gallery' },
+                { key: 'achievements', label: 'Achievements Section', default: 'Achievements' },
+                { key: 'clients', label: 'Clients Section', default: 'Our Clients' },
+                { key: 'team', label: 'Team Section', default: 'Our Team' },
+                { key: 'contact', label: 'Contact Section', default: 'Contact' },
+                { key: 'socialLinks', label: 'Social Links Section', default: 'Follow Us' },
+                { key: 'testimonials', label: 'Testimonials Section', default: 'Testimonials' }
+              ].map(({ key, label, default: defaultValue }) => (
+                <div key={key}>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+                  <input 
+                    className="w-full px-3 py-2 border rounded" 
+                    placeholder={defaultValue}
+                    value={cardData?.customCardData?.sectionHeadings?.[key] || ''}
+                    onChange={(e)=> onCardDataChange(prev => ({ 
+                      ...(prev||{}), 
+                      customCardData: { 
+                        ...(prev?.customCardData||{}), 
+                        sectionHeadings: { 
+                          ...(prev?.customCardData?.sectionHeadings||{}), 
+                          [key]: e.target.value 
+                        } 
+                      } 
+                    }))}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Media Uploads Section */}
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">Media & Images</h3>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Cover Images (multiple) */}
+              <div className="space-y-3">
+                <label className="block text-sm font-medium text-gray-700">
+                  Cover Images
+                </label>
+                <div className="space-y-2">
+                  <div className="flex items-center space-x-3">
+                    <button
+                      type="button"
+                      onClick={() => openMediaForCustomization('cover', String((localCustomizations.coverImages || []).length))}
+                      className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center space-x-2"
+                    >
+                      <Upload className="h-4 w-4" />
+                      <span>Add Cover</span>
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    {(localCustomizations.coverImages || []).map((url, idx) => (
+                      <div key={`cover-${idx}`} className="relative">
+                        <img 
+                          src={url} 
+                          alt={`Cover ${idx+1}`} 
+                          className="h-16 w-16 object-cover rounded border"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLocalCustomizations(prev => {
+                              const arr = Array.isArray(prev.coverImages) ? [...prev.coverImages] : [];
+                              arr.splice(idx, 1);
+                              return { ...prev, coverImages: arr };
+                            });
+                            onCardDataChange && onCardDataChange(prev => {
+                              const cc = { ...(prev?.customCardData || {}) };
+                              const next = Array.isArray(cc.coverImages) ? [...cc.coverImages] : [];
+                              next.splice(idx, 1);
+                              cc.coverImages = next;
+                              return { ...(prev || {}), customCardData: cc };
+                            });
+                          }}
+                          className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full h-6 w-6 text-xs"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Background Image */}
+              <div className="space-y-3">
+                <label className="block text-sm font-medium text-gray-700">
+                  Background Image
+                </label>
+                <div className="flex items-center space-x-3">
+                  <button
+                    type="button"
+                    onClick={() => openMediaForCustomization('background')}
+                    className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center space-x-2"
+                  >
+                    <Upload className="h-4 w-4" />
+                    <span>Select Background</span>
+                  </button>
+                  {cardData?.customCardData?.theme && 
+                   'backgroundImage' in cardData.customCardData.theme &&
+                   cardData.customCardData.theme.backgroundImage !== null &&
+                   cardData.customCardData.theme.backgroundImage !== undefined &&
+                   typeof cardData.customCardData.theme.backgroundImage === 'string' && 
+                   cardData.customCardData.theme.backgroundImage.trim() !== '' && (
+                    <div className="relative">
+                      <img 
+                        src={cardData.customCardData.theme.backgroundImage} 
+                        alt="Background" 
+                        className="h-16 w-16 object-cover rounded border"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          // Remove backgroundImage by setting it to null (persists in MongoDB)
+                          onCardDataChange && onCardDataChange(prev => {
+                            const currentCustomCardData = prev?.customCardData || {};
+                            const currentTheme = currentCustomCardData.theme || {};
+                            
+                            return {
+                              ...(prev || {}),
+                              customCardData: {
+                                ...currentCustomCardData,
+                                theme: {
+                                  ...currentTheme,
+                                  backgroundImage: null // Set to null to mark as explicitly removed
+                                }
+                              }
+                            };
+                          });
+                        }}
+                        className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full h-6 w-6 text-xs flex items-center justify-center hover:bg-red-700"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className='mt-6 space-y-3'>
+                {/* Background Color */}
+                <div className="space-y-3">
+                <label className="block text-sm font-medium text-gray-700">
+                  Background Color
+                </label>
+                <div className="flex items-center space-x-3">
+                  <input
+                    type="color"
+                    value={cardData?.customCardData?.theme?.backgroundColor || '#ffffff'}
+                    onChange={(e) => onCardDataChange(prev => ({
+                      ...(prev || {}),
+                      customCardData: {
+                        ...(prev?.customCardData || {}),
+                        theme: {
+                          ...(prev?.customCardData?.theme || {}),
+                          backgroundColor: e.target.value
+                        }
+                      }
+                    }))}
+                    className="w-16 h-10 border border-gray-300 rounded cursor-pointer"
+                  />
+                  <input
+                    type="text"
+                    value={cardData?.customCardData?.theme?.backgroundColor || '#ffffff'}
+                    onChange={(e) => onCardDataChange(prev => ({
+                      ...(prev || {}),
+                      customCardData: {
+                        ...(prev?.customCardData || {}),
+                        theme: {
+                          ...(prev?.customCardData?.theme || {}),
+                          backgroundColor: e.target.value
+                        }
+                      }
+                    }))}
+                    className="flex-1 px-3 py-2 border rounded"
+                    placeholder="#ffffff"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => onCardDataChange(prev => ({
+                      ...(prev || {}),
+                      customCardData: {
+                        ...(prev?.customCardData || {}),
+                        theme: {
+                          ...(prev?.customCardData?.theme || {}),
+                          backgroundColor: ''
+                        }
+                      }
+                    }))}
+                    className="px-3 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
+                  >
+                    Clear
+                  </button>
+                </div>
+              </div>
+
+              {/* Background Gradient */}
+              <div className="space-y-3">
+                <label className="block text-sm font-medium text-gray-700">
+                  Background Gradient
+                </label>
+                <div className="grid grid-cols-2 gap-3 mb-2">
+                  <div>
+                    <label className="block text-xs text-gray-600 mb-1">Start Color</label>
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="color"
+                        value={cardData?.customCardData?.theme?.gradientStart || '#000000'}
+                        onChange={(e) => onCardDataChange(prev => ({
+                          ...(prev || {}),
+                          customCardData: {
+                            ...(prev?.customCardData || {}),
+                            theme: {
+                              ...(prev?.customCardData?.theme || {}),
+                              gradientStart: e.target.value
+                            }
+                          }
+                        }))}
+                        className="w-12 h-10 border border-gray-300 rounded cursor-pointer"
+                      />
+                      <input
+                        type="text"
+                        value={cardData?.customCardData?.theme?.gradientStart || ''}
+                        onChange={(e) => onCardDataChange(prev => ({
+                          ...(prev || {}),
+                          customCardData: {
+                            ...(prev?.customCardData || {}),
+                            theme: {
+                              ...(prev?.customCardData?.theme || {}),
+                              gradientStart: e.target.value
+                            }
+                          }
+                        }))}
+                        className="flex-1 px-2 py-2 border rounded text-sm"
+                        placeholder="#000000"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-600 mb-1">End Color</label>
+                    <div className="flex items-center space-x-2">
+                      <input
+                        type="color"
+                        value={cardData?.customCardData?.theme?.gradientEnd || '#ffffff'}
+                        onChange={(e) => onCardDataChange(prev => ({
+                          ...(prev || {}),
+                          customCardData: {
+                            ...(prev?.customCardData || {}),
+                            theme: {
+                              ...(prev?.customCardData?.theme || {}),
+                              gradientEnd: e.target.value
+                            }
+                          }
+                        }))}
+                        className="w-12 h-10 border border-gray-300 rounded cursor-pointer"
+                      />
+                      <input
+                        type="text"
+                        value={cardData?.customCardData?.theme?.gradientEnd || ''}
+                        onChange={(e) => onCardDataChange(prev => ({
+                          ...(prev || {}),
+                          customCardData: {
+                            ...(prev?.customCardData || {}),
+                            theme: {
+                              ...(prev?.customCardData?.theme || {}),
+                              gradientEnd: e.target.value
+                            }
+                          }
+                        }))}
+                        className="flex-1 px-2 py-2 border rounded text-sm"
+                        placeholder="#ffffff"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="mb-2">
+                  <label className="block text-xs text-gray-600 mb-1">Direction</label>
+                  <select
+                    value={cardData?.customCardData?.theme?.gradientDirection || 'to bottom'}
+                    onChange={(e) => onCardDataChange(prev => ({
+                      ...(prev || {}),
+                      customCardData: {
+                        ...(prev?.customCardData || {}),
+                        theme: {
+                          ...(prev?.customCardData?.theme || {}),
+                          gradientDirection: e.target.value
+                        }
+                      }
+                    }))}
+                    className="w-full px-3 py-2 border rounded text-sm"
+                  >
+                    <option value="to bottom">Top to Bottom</option>
+                    <option value="to top">Bottom to Top</option>
+                    <option value="to right">Left to Right</option>
+                    <option value="to left">Right to Left</option>
+                    <option value="to bottom right">Top Left to Bottom Right</option>
+                    <option value="to bottom left">Top Right to Bottom Left</option>
+                  </select>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onCardDataChange(prev => ({
+                    ...(prev || {}),
+                    customCardData: {
+                      ...(prev?.customCardData || {}),
+                      theme: {
+                        ...(prev?.customCardData?.theme || {}),
+                        gradientStart: '',
+                        gradientEnd: '',
+                        gradientDirection: ''
+                      }
+                    }
+                  }))}
+                  className="w-full px-3 py-2 bg-gray-200 text-gray-700 rounded hover:bg-gray-300 text-sm"
+                >
+                  Clear Gradient
+                </button>
+              </div>
+            </div>
+          </div>
+
+
+          {/* Section Management */}
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center space-x-2">
+              <GripVertical className="h-5 w-5" />
+              <span>Section Order & Visibility</span>
+            </h3>
+            
+            <p className="text-sm text-gray-600 mb-4">
+              Toggle visibility to show/hide sections.
+            </p>
+
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <SortableContext
+                items={localCustomizations.sectionOrder}
+                strategy={verticalListSortingStrategy}
+              >
+                <div className="space-y-3">
+                  {localCustomizations.sectionOrder.map((sectionId) => {
+                    const sectionInfo = getSectionInfo(sectionId);
+                    const isVisible = localCustomizations.sectionVisibility[sectionId];
+                    const sectionIcon = localCustomizations.sectionIcons[sectionId];
+                    
+                    return (
+                      <SortableSection
+                        key={sectionId}
+                        sectionId={sectionId}
+                        sectionInfo={sectionInfo}
+                        isVisible={isVisible}
+                        onToggleVisibility={toggleSectionVisibility}
+                        onOpenMediaForIcon={(id) => openMediaForCustomization('icon', id)}
+                        onRemoveSectionIcon={removeSectionIcon}
+                        sectionIcon={sectionIcon}
+                      />
+                    );
+                  })}
+                </div>
+              </SortableContext>
+            </DndContext>
+          </div> 
+      </div>
+
+      <div className="flex items-center space-x-2 text-lg font-semibold text-gray-900">
+        {/* <Settings className="h-5 w-5" /> */}
+        <span>Customised Card Fields</span>
       </div>
 
       {/* Header & About (custom card fields) */}
@@ -1118,134 +1507,8 @@ const CustomisedCardBuilder = ({
           </div>
         </div>
       </div>
-
-
-      {/* Section Headings */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Section Headings</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[
-            { key: 'about', label: 'About Section', default: 'About' },
-            { key: 'services', label: 'Services Section', default: 'Services' },
-            { key: 'achievements', label: 'Achievements Section', default: 'Achievements' },
-            { key: 'clients', label: 'Clients Section', default: 'Our Clients' },
-            { key: 'team', label: 'Team Section', default: 'Our Team' },
-            { key: 'contact', label: 'Contact Section', default: 'Contact' },
-            { key: 'socialLinks', label: 'Social Links Section', default: 'Follow Us' },
-            { key: 'testimonials', label: 'Testimonials Section', default: 'Testimonials' }
-          ].map(({ key, label, default: defaultValue }) => (
-            <div key={key}>
-              <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
-              <input 
-                className="w-full px-3 py-2 border rounded" 
-                placeholder={defaultValue}
-                value={cardData?.customCardData?.sectionHeadings?.[key] || ''}
-                onChange={(e)=> onCardDataChange(prev => ({ 
-                  ...(prev||{}), 
-                  customCardData: { 
-                    ...(prev?.customCardData||{}), 
-                    sectionHeadings: { 
-                      ...(prev?.customCardData?.sectionHeadings||{}), 
-                      [key]: e.target.value 
-                    } 
-                  } 
-                }))}
-              />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Media Uploads Section */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Media & Images</h3>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Cover Images (multiple) */}
-          <div className="space-y-3">
-            <label className="block text-sm font-medium text-gray-700">
-              Cover Images
-            </label>
-            <div className="space-y-2">
-              <div className="flex items-center space-x-3">
-                <button
-                  type="button"
-                  onClick={() => openMediaForCustomization('cover', String((localCustomizations.coverImages || []).length))}
-                  className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center space-x-2"
-                >
-                  <Upload className="h-4 w-4" />
-                  <span>Add Cover</span>
-                </button>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                {(localCustomizations.coverImages || []).map((url, idx) => (
-                  <div key={`cover-${idx}`} className="relative">
-                    <img 
-                      src={url} 
-                      alt={`Cover ${idx+1}`} 
-                      className="h-16 w-16 object-cover rounded border"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLocalCustomizations(prev => {
-                          const arr = Array.isArray(prev.coverImages) ? [...prev.coverImages] : [];
-                          arr.splice(idx, 1);
-                          return { ...prev, coverImages: arr };
-                        });
-                        onCardDataChange && onCardDataChange(prev => {
-                          const cc = { ...(prev?.customCardData || {}) };
-                          const next = Array.isArray(cc.coverImages) ? [...cc.coverImages] : [];
-                          next.splice(idx, 1);
-                          cc.coverImages = next;
-                          return { ...(prev || {}), customCardData: cc };
-                        });
-                      }}
-                      className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full h-6 w-6 text-xs"
-                    >
-                      ×
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Background Image */}
-          <div className="space-y-3">
-            <label className="block text-sm font-medium text-gray-700">
-              Background Image
-            </label>
-            <div className="flex items-center space-x-3">
-              <button
-                type="button"
-                onClick={() => openMediaForCustomization('background')}
-                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center space-x-2"
-              >
-                <Upload className="h-4 w-4" />
-                <span>Select Background</span>
-              </button>
-              {localCustomizations.backgroundImage && (
-                <div className="relative">
-                  <img 
-                    src={localCustomizations.backgroundImage} 
-                    alt="Background" 
-                    className="h-16 w-16 object-cover rounded border"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setLocalCustomizations(prev => ({ ...prev, backgroundImage: '' }))}
-                    className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full h-6 w-6 text-xs"
-                  >
-                    ×
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
+     
+      
       {/* Color Customization */}
       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
         <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center space-x-2">
@@ -1302,49 +1565,6 @@ const CustomisedCardBuilder = ({
         </div>
       </div>
 
-      {/* Section Management */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center space-x-2">
-          <GripVertical className="h-5 w-5" />
-          <span>Section Order & Visibility</span>
-        </h3>
-        
-        <p className="text-sm text-gray-600 mb-4">
-          Toggle visibility to show/hide sections.
-        </p>
-
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext
-            items={localCustomizations.sectionOrder}
-            strategy={verticalListSortingStrategy}
-          >
-            <div className="space-y-3">
-              {localCustomizations.sectionOrder.map((sectionId) => {
-                const sectionInfo = getSectionInfo(sectionId);
-                const isVisible = localCustomizations.sectionVisibility[sectionId];
-                const sectionIcon = localCustomizations.sectionIcons[sectionId];
-                
-                return (
-                  <SortableSection
-                    key={sectionId}
-                    sectionId={sectionId}
-                    sectionInfo={sectionInfo}
-                    isVisible={isVisible}
-                    onToggleVisibility={toggleSectionVisibility}
-                    onOpenMediaForIcon={(id) => openMediaForCustomization('icon', id)}
-                    onRemoveSectionIcon={removeSectionIcon}
-                    sectionIcon={sectionIcon}
-                  />
-                );
-              })}
-            </div>
-          </SortableContext>
-        </DndContext>
-      </div>
 
       {/* Customization Summary */}
       <div className="bg-gray-50 p-4 rounded-lg">

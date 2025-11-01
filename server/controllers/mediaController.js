@@ -133,4 +133,103 @@ export const deleteMedia = async (req, res) => {
   }
 };
 
+export const uploadMultipleMedia = async (req, res) => {
+  try {
+    const { type, customFolder } = req.body;
+    if (!type || !['icon', 'image', 'background'].includes(type)) {
+      return res.status(400).json({ error: 'Invalid type. Use icon, image, or background.' });
+    }
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({ error: 'No files uploaded' });
+    }
+
+    const baseFolder = FOLDERS[type];
+    const custom = (customFolder || '').trim();
+    const cloudinaryFolder = custom ? `${baseFolder}/${custom}` : baseFolder;
+
+    const results = [];
+    const errors = [];
+
+    for (const file of req.files) {
+      try {
+        const timestamp = Date.now();
+        const originalName = file.originalname.replace(/\s+/g, '-').toLowerCase();
+        const baseName = originalName.replace(/\.[^.]+$/, '');
+        const publicId = `${cloudinaryFolder}/${baseName}-${timestamp}`;
+
+        const hash = fileBufferHash(file.buffer);
+        const duplicate = await Media.findOne({ hash });
+        
+        let result;
+        if (duplicate) {
+          try {
+            await cloudinary.api.resource(duplicate.publicId);
+            result = { public_id: duplicate.publicId, secure_url: duplicate.url, bytes: duplicate.bytes, width: duplicate.width, height: duplicate.height, format: duplicate.format };
+            results.push({ duplicate: true, media: duplicate });
+            continue;
+          } catch (e) {
+            try { await duplicate.deleteOne(); } catch {}
+          }
+        }
+
+        let existingCloudinaryResource = null;
+        try {
+          existingCloudinaryResource = await cloudinary.api.resource(publicId);
+        } catch (e) {}
+
+        if (existingCloudinaryResource) {
+          result = existingCloudinaryResource;
+        } else {
+          result = await new Promise((resolve, reject) => {
+            const uploadStream = cloudinary.uploader.upload_stream(
+              { folder: cloudinaryFolder, public_id: publicId, resource_type: 'image' },
+              (error, result) => {
+                if (error) reject(error);
+                else resolve(result);
+              }
+            );
+            uploadStream.end(file.buffer);
+          });
+        }
+
+        const media = await Media.create({
+          type,
+          name: baseName,
+          publicId: result.public_id,
+          url: result.secure_url,
+          folder: custom,
+          bytes: result.bytes,
+          width: result.width,
+          height: result.height,
+          format: result.format,
+          hash
+        });
+
+        results.push({ success: true, media });
+      } catch (err) {
+        errors.push({ file: file.originalname, error: err.message });
+      }
+    }
+
+    return res.json({ success: true, results, errors });
+  } catch (err) {
+    console.error('Mass upload error:', err);
+    return res.status(500).json({ error: 'Upload error', details: err.message });
+  }
+};
+
+export const deleteMultipleMedia = async (req, res) => {
+  try {
+    const { ids } = req.body;
+    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ error: 'No IDs provided' });
+    }
+
+    const results = await Media.deleteMany({ _id: { $in: ids } });
+    return res.json({ success: true, deletedCount: results.deletedCount });
+  } catch (err) {
+    return res.status(500).json({ error: 'Delete error', details: err.message });
+  }
+};
+
 
