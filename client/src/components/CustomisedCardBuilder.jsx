@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   DndContext,
   closestCenter,
@@ -25,7 +25,10 @@ import {
   GripVertical,
   Settings,
   Image as ImageIcon,
-  Type
+  Type,
+  ChevronDown,
+  ChevronUp,
+  Navigation
 } from 'lucide-react';
 import { useToast } from '../contexts/ToastContext';
 
@@ -138,6 +141,42 @@ const SortableSection = ({
   );
 };
 
+// Collapsible Section Component
+const CollapsibleSection = ({ 
+  title, 
+  sectionKey, 
+  isExpanded, 
+  onToggle, 
+  children,
+  icon: Icon,
+  className = ""
+}) => {
+  return (
+    <div className={`bg-white rounded-xl shadow-sm border border-gray-100 ${className}`}>
+      <button
+        type="button"
+        onClick={() => onToggle(sectionKey)}
+        className="w-full p-6 flex items-center justify-between hover:bg-gray-50 transition-colors rounded-t-xl"
+      >
+        <div className="flex items-center space-x-2">
+          {Icon && <Icon className="h-5 w-5 text-gray-600" />}
+          <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+        </div>
+        {isExpanded ? (
+          <ChevronUp className="h-5 w-5 text-gray-600" />
+        ) : (
+          <ChevronDown className="h-5 w-5 text-gray-600" />
+        )}
+      </button>
+      {isExpanded && (
+        <div className="px-6 pb-6">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const CustomisedCardBuilder = ({ 
   cardData, 
   onCardDataChange, 
@@ -189,6 +228,92 @@ const CustomisedCardBuilder = ({
   });
 
   const [newCertTag, setNewCertTag] = useState('');
+
+  // State to track which sections are expanded
+  const [expandedSections, setExpandedSections] = useState({
+    sectionHeadings: true,
+    mediaImages: true,
+    sectionManagement: true,
+    headerAbout: true,
+    quickStats: true,
+    certifications: true,
+    achievements: true,
+    services: true,
+    products: true,
+    clients: true,
+    features: true,
+    affiliation: true,
+    socialLinks: true,
+    officeApps: true,
+    founderTeam: true,
+    gallery: true,
+    contact: true,
+    appLinks: true,
+    testimonials: true,
+    youtubeVideo: true,
+    callToAction: true,
+    textColors: true,
+  });
+
+  // Refs for scrolling to sections
+  const sectionRefs = useRef({});
+
+  // All available sections for navigation dropdown
+  const navigationSections = [
+    { key: 'sectionHeadings', label: 'Section Headings' },
+    { key: 'mediaImages', label: 'Media & Images' },
+    { key: 'sectionManagement', label: 'Section Order & Visibility' },
+    { key: 'headerAbout', label: 'Header & About' },
+    { key: 'quickStats', label: 'Quick Stats' },
+    { key: 'certifications', label: 'Certifications' },
+    { key: 'achievements', label: 'Achievements' },
+    { key: 'services', label: 'Services' },
+    { key: 'products', label: 'Products' },
+    { key: 'clients', label: 'Clients' },
+    { key: 'features', label: 'Features' },
+    { key: 'affiliation', label: 'Affiliation' },
+    { key: 'socialLinks', label: 'Social Links' },
+    { key: 'officeApps', label: 'Office & Apps' },
+    { key: 'founderTeam', label: 'Founder & Team' },
+    { key: 'gallery', label: 'Gallery' },
+    { key: 'contact', label: 'Contact' },
+    { key: 'appLinks', label: 'App Links' },
+    { key: 'testimonials', label: 'Client Testimonials' },
+    { key: 'youtubeVideo', label: 'YouTube Video' },
+    { key: 'callToAction', label: 'Call to Action' },
+    { key: 'textColors', label: 'Text Colors' },
+  ];
+
+  // Function to navigate to a section
+  const navigateToSection = (sectionKey) => {
+    // Expand the section if it's collapsed
+    if (!expandedSections[sectionKey]) {
+      setExpandedSections(prev => ({
+        ...prev,
+        [sectionKey]: true
+      }));
+    }
+    
+    // Scroll to the section
+    setTimeout(() => {
+      const sectionElement = sectionRefs.current[sectionKey];
+      if (sectionElement) {
+        sectionElement.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'start',
+          inline: 'nearest'
+        });
+      }
+    }, 100);
+  };
+
+  // Toggle section expansion
+  const toggleSection = (sectionKey) => {
+    setExpandedSections(prev => ({
+      ...prev,
+      [sectionKey]: !prev[sectionKey]
+    }));
+  };
 
   // Update parent when local customizations change
   useEffect(() => {
@@ -483,21 +608,51 @@ const CustomisedCardBuilder = ({
   };
 
   return (
-
-    // Custom card Feilds Section Start
     <div className="space-y-6">
-      {/* Header */}
-      {/* <div className="flex items-center space-x-2 text-lg font-semibold text-gray-900">
-        <Settings className="h-5 w-5" />
-        <span>Customised Card Builder</span>
-      </div> */}
-
+      {/* Header with Navigation Dropdown */}
+      <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2 text-lg font-semibold text-gray-900">
+            <Settings className="h-5 w-5" />
+            <span>Customised Card Builder</span>
+          </div>
+          {/* <div className="relative">
+            <label className="flex items-center space-x-2 text-sm font-medium text-gray-700">
+              <Navigation className="h-4 w-4" />
+              <span>Navigate to Section:</span>
+            </label>
+            <select
+              onChange={(e) => {
+                if (e.target.value) {
+                  navigateToSection(e.target.value);
+                  e.target.value = ''; // Reset dropdown
+                }
+              }}
+              className="mt-2 w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:ring-2 focus:ring-purple-500 focus:border-transparent cursor-pointer"
+              defaultValue=""
+            >
+              <option value="" disabled>Select a section...</option>
+              {navigationSections.map((section) => (
+                <option key={section.key} value={section.key}>
+                  {section.label}
+                </option>
+              ))}
+            </select>
+          </div> */}
+        </div>
+      </div>
 
       <div className="bg-gray-200 p-2 rounded-xl space-y-2 border border-gray-100">
         
           {/* Section Headings */}
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Section Headings</h3>
+          <div ref={(el) => sectionRefs.current['sectionHeadings'] = el}>
+            <CollapsibleSection
+              title="Section Headings"
+              sectionKey="sectionHeadings"
+              isExpanded={expandedSections.sectionHeadings}
+              onToggle={toggleSection}
+              icon={Type}
+            >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
                 { key: 'about', label: 'About Section', default: 'About' },
@@ -531,12 +686,18 @@ const CustomisedCardBuilder = ({
                 </div>
               ))}
             </div>
+          </CollapsibleSection>
           </div>
 
           {/* Media Uploads Section */}
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Media & Images</h3>
-            
+          <div ref={(el) => sectionRefs.current['mediaImages'] = el}>
+            <CollapsibleSection
+            title="Media & Images"
+            sectionKey="mediaImages"
+            isExpanded={expandedSections.mediaImages}
+            onToggle={toggleSection}
+            icon={ImageIcon}
+          >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Cover Images (multiple) */}
               <div className="space-y-3">
@@ -824,16 +985,18 @@ const CustomisedCardBuilder = ({
                 </button>
               </div>
             </div>
+          </CollapsibleSection>
           </div>
 
-
           {/* Section Management */}
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center space-x-2">
-              <GripVertical className="h-5 w-5" />
-              <span>Section Order & Visibility</span>
-            </h3>
-            
+          <div ref={(el) => sectionRefs.current['sectionManagement'] = el}>
+            <CollapsibleSection
+            title="Section Order & Visibility"
+            sectionKey="sectionManagement"
+            isExpanded={expandedSections.sectionManagement}
+            onToggle={toggleSection}
+            icon={GripVertical}
+          >
             <p className="text-sm text-gray-600 mb-4">
               Toggle visibility to show/hide sections.
             </p>
@@ -869,6 +1032,7 @@ const CustomisedCardBuilder = ({
                 </div>
               </SortableContext>
             </DndContext>
+          </CollapsibleSection>
           </div> 
       </div>
 
@@ -878,8 +1042,13 @@ const CustomisedCardBuilder = ({
       </div>
 
       {/* Header & About (custom card fields) */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Header & About</h3>
+      <div ref={(el) => sectionRefs.current['headerAbout'] = el}>
+        <CollapsibleSection
+        title="Header & About"
+        sectionKey="headerAbout"
+        isExpanded={expandedSections.headerAbout}
+        onToggle={toggleSection}
+      >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-sm font-medium text-gray-700">Company Name</label>
@@ -934,11 +1103,17 @@ const CustomisedCardBuilder = ({
             />
           </div>
         </div>
+      </CollapsibleSection>
       </div>
       
       {/* Quick Stats (after About) */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Stats</h3>
+      <div ref={(el) => sectionRefs.current['quickStats'] = el}>
+        <CollapsibleSection
+          title="Quick Stats"
+          sectionKey="quickStats"
+          isExpanded={expandedSections.quickStats}
+          onToggle={toggleSection}
+        >
         <p className="text-xs text-gray-500 mb-2">Add items like Projects Done, Happy Clients etc.</p>
         <div className="space-y-3">
           {(cardData?.customCardData?.stats || []).map((item, idx) => (
@@ -950,12 +1125,18 @@ const CustomisedCardBuilder = ({
           ))}
           <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.stats)?[...cc.stats]:[]; arr.push({ label:'', value:'' }); cc.stats = arr; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-1 bg-gray-800 text-white rounded">Add Stat</button>
         </div>
+      </CollapsibleSection>
       </div>
 
 
       {/* Certifications */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Certifications</h3>
+      <div ref={(el) => sectionRefs.current['certifications'] = el}>
+        <CollapsibleSection
+          title="Certifications"
+          sectionKey="certifications"
+          isExpanded={expandedSections.certifications}
+          onToggle={toggleSection}
+        >
         <div className="space-y-3">
           <div>
             <label className="block text-sm font-medium text-gray-700">Description</label>
@@ -990,11 +1171,17 @@ const CustomisedCardBuilder = ({
             </div>
           </div>
         </div>
+      </CollapsibleSection>
       </div>
       
       {/* Achievements Grid */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Achievements</h3>
+      <div ref={(el) => sectionRefs.current['achievements'] = el}>
+        <CollapsibleSection
+        title="Achievements"
+        sectionKey="achievements"
+        isExpanded={expandedSections.achievements}
+        onToggle={toggleSection}
+      >
         <div className="space-y-3">
           {(cardData?.customCardData?.achievements || []).map((item, idx) => (
             <div key={`ach-${idx}`} className="flex items-center space-x-3">
@@ -1010,12 +1197,18 @@ const CustomisedCardBuilder = ({
           ))}
           <button type="button" onClick={()=> onCardDataChange(prev => { const cc = { ...(prev?.customCardData||{}) }; const arr = Array.isArray(cc.achievements)?[...cc.achievements]:[]; arr.push({ image:'', title:'' }); cc.achievements = arr; return { ...(prev||{}), customCardData: cc }; })} className="px-3 py-1 bg-gray-800 text-white rounded">Add Achievement</button>
         </div>
+      </CollapsibleSection>
       </div>
 
       
       {/* Services */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Services</h3>
+      <div ref={(el) => sectionRefs.current['services'] = el}>
+        <CollapsibleSection
+        title="Services"
+        sectionKey="services"
+        isExpanded={expandedSections.services}
+        onToggle={toggleSection}
+      >
         <div className="space-y-4">
           {(cardData?.customCardData?.services || []).map((service, idx) => (
             <div key={`srv-${idx}`} className="border border-gray-200 rounded-lg p-4">
@@ -1102,11 +1295,17 @@ const CustomisedCardBuilder = ({
             Add Service
           </button>
         </div>
+      </CollapsibleSection>
       </div>
 
       {/* Products */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Products</h3>
+      <div ref={(el) => sectionRefs.current['products'] = el}>
+        <CollapsibleSection
+        title="Products"
+        sectionKey="products"
+        isExpanded={expandedSections.products}
+        onToggle={toggleSection}
+      >
         <div className="space-y-4">
           {(cardData?.customCardData?.products || []).map((product, idx) => (
             <div key={`prd-${idx}`} className="border border-gray-200 rounded-lg p-4">
@@ -1162,11 +1361,17 @@ const CustomisedCardBuilder = ({
             Add Product
           </button>
         </div>
+      </CollapsibleSection>
       </div>
 
       {/* Clients */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Clients</h3>
+      <div ref={(el) => sectionRefs.current['clients'] = el}>
+        <CollapsibleSection
+        title="Clients"
+        sectionKey="clients"
+        isExpanded={expandedSections.clients}
+        onToggle={toggleSection}
+      >
         <div className="space-y-4">
           <div>
             <h4 className="text-sm font-medium mb-2">Logos</h4>
@@ -1195,12 +1400,18 @@ const CustomisedCardBuilder = ({
             </div>
           </div> */}
         </div>
+      </CollapsibleSection>
       </div>
 
 
       {/* Features */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Features</h3>
+      <div ref={(el) => sectionRefs.current['features'] = el}>
+        <CollapsibleSection
+        title="Features"
+        sectionKey="features"
+        isExpanded={expandedSections.features}
+        onToggle={toggleSection}
+      >
         <div className="space-y-3">
           {(cardData?.customCardData?.features || []).map((f, idx) => (
             <div key={`feat-${idx}`} className="grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
@@ -1220,12 +1431,18 @@ const CustomisedCardBuilder = ({
           ))}
           <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.features)?[...cc.features]:[]; arr.push({ image:'', text:'' }); cc.features = arr; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-1 bg-gray-800 text-white rounded">Add Feature</button>
         </div>
+      </CollapsibleSection>
       </div>
 
 
       {/* Affiliation (image + text) */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Affiliation</h3>
+      <div ref={(el) => sectionRefs.current['affiliation'] = el}>
+        <CollapsibleSection
+        title="Affiliation"
+        sectionKey="affiliation"
+        isExpanded={expandedSections.affiliation}
+        onToggle={toggleSection}
+      >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-sm font-medium text-gray-700">Affiliation Image</label>
@@ -1255,22 +1472,34 @@ const CustomisedCardBuilder = ({
             />
           </div>
         </div>
+      </CollapsibleSection>
       </div>
 
       {/* Social Links */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Social Links</h3>
+      <div ref={(el) => sectionRefs.current['socialLinks'] = el}>
+        <CollapsibleSection
+        title="Social Links"
+        sectionKey="socialLinks"
+        isExpanded={expandedSections.socialLinks}
+        onToggle={toggleSection}
+      >
         {['instagram','linkedin','facebook','youtube','twitter','behance','pinterest'].map((k)=> (
           <div key={k} className="mb-3">
             <label className="block text-sm font-medium text-gray-700 capitalize">{k}</label>
             <input className="w-full px-3 py-2 border rounded" value={cardData?.customCardData?.socialLinks?.[k] || ''} onChange={(e)=> onCardDataChange(prev => ({ ...(prev||{}), customCardData: { ...(prev?.customCardData||{}), socialLinks: { ...(prev?.customCardData?.socialLinks||{}), [k]: e.target.value } } }))} />
           </div>
         ))}
+      </CollapsibleSection>
       </div>
 
       {/* Visit Office & App Links */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Office & Apps</h3>
+      <div ref={(el) => sectionRefs.current['officeApps'] = el}>
+        <CollapsibleSection
+        title="Office & Apps"
+        sectionKey="officeApps"
+        isExpanded={expandedSections.officeApps}
+        onToggle={toggleSection}
+      >
         <div className="mb-3">
           <label className="block text-sm font-medium text-gray-700">Map URL</label>
           <input className="w-full px-3 py-2 border rounded" value={cardData?.customCardData?.visitOffice?.mapUrl || ''} onChange={(e)=> onCardDataChange(prev => ({ ...(prev||{}), customCardData: { ...(prev?.customCardData||{}), visitOffice: { ...(prev?.customCardData?.visitOffice||{}), mapUrl: e.target.value } } }))} />
@@ -1290,11 +1519,17 @@ const CustomisedCardBuilder = ({
           </div>
         </div>
        
+      </CollapsibleSection>
       </div>
 
       {/* Founder & Team */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Founder & Team</h3>
+      <div ref={(el) => sectionRefs.current['founderTeam'] = el}>
+        <CollapsibleSection
+        title="Founder & Team"
+        sectionKey="founderTeam"
+        isExpanded={expandedSections.founderTeam}
+        onToggle={toggleSection}
+      >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
           <div>
             <label className="block text-sm font-medium text-gray-700">Founder Name</label>
@@ -1324,11 +1559,17 @@ const CustomisedCardBuilder = ({
           ))}
           <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.team)?[...cc.team]:[]; arr.push({ name:'', role:'', photo:'' }); cc.team=arr; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-1 bg-gray-800 text-white rounded">Add Team Member</button>
         </div>
+      </CollapsibleSection>
       </div>
 
       {/* Gallery (masonry) */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Gallery</h3>
+      <div ref={(el) => sectionRefs.current['gallery'] = el}>
+        <CollapsibleSection
+        title="Gallery"
+        sectionKey="gallery"
+        isExpanded={expandedSections.gallery}
+        onToggle={toggleSection}
+      >
         <div className="mb-4">
           <label className="block text-sm font-medium text-gray-700">Gallery Link</label>
           <input
@@ -1351,23 +1592,35 @@ const CustomisedCardBuilder = ({
           ))}
           <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.gallery)?[...cc.gallery]:[]; arr.push(''); cc.gallery = arr; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-1 bg-gray-800 text-white rounded">Add Image</button>
         </div>
+      </CollapsibleSection>
       </div>
 
       
       {/* Contact */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Contact</h3>
+      <div ref={(el) => sectionRefs.current['contact'] = el}>
+        <CollapsibleSection
+        title="Contact"
+        sectionKey="contact"
+        isExpanded={expandedSections.contact}
+        onToggle={toggleSection}
+      >
         {['email','phone','website','location','whatsapp'].map((k)=> (
           <div key={k} className="mb-3">
             <label className="block text-sm font-medium text-gray-700 capitalize">{k}</label>
             <input className="w-full px-3 py-2 border rounded" value={cardData?.customCardData?.contact?.[k] || ''} onChange={(e)=> onCardDataChange(prev => ({ ...(prev||{}), customCardData: { ...(prev?.customCardData||{}), contact: { ...(prev?.customCardData?.contact||{}), [k]: e.target.value } } }))} />
           </div>
         ))}
+      </CollapsibleSection>
       </div>
 
       {/* App Links */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">App Links</h3>
+      <div ref={(el) => sectionRefs.current['appLinks'] = el}>
+        <CollapsibleSection
+        title="App Links"
+        sectionKey="appLinks"
+        isExpanded={expandedSections.appLinks}
+        onToggle={toggleSection}
+      >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-sm font-medium text-gray-700">App Store</label>
@@ -1378,12 +1631,18 @@ const CustomisedCardBuilder = ({
             <input className="w-full px-3 py-2 border rounded" value={cardData?.customCardData?.appLinks?.playStore || ''} onChange={(e)=> onCardDataChange(prev => ({ ...(prev||{}), customCardData: { ...(prev?.customCardData||{}), appLinks: { ...(prev?.customCardData?.appLinks||{}), playStore: e.target.value } } }))} />
           </div>
         </div>
+      </CollapsibleSection>
       </div>
 
       {/* Testimonials */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-gray-900">Client Testimonials</h3>
+      <div ref={(el) => sectionRefs.current['testimonials'] = el}>
+        <CollapsibleSection
+        title="Client Testimonials"
+        sectionKey="testimonials"
+        isExpanded={expandedSections.testimonials}
+        onToggle={toggleSection}
+      >
+        <div className="flex items-center justify-end mb-4">
           <div className="flex items-center gap-2">
             <button type="button" onClick={()=> openMediaForCustomization('icon', 'testimonials')} className="px-3 py-1 text-xs bg-gray-100 text-gray-700 rounded hover:bg-gray-200">Section Icon</button>
             {localCustomizations.sectionIcons?.testimonials && (
@@ -1439,11 +1698,17 @@ const CustomisedCardBuilder = ({
           ))}
           <button type="button" onClick={()=> onCardDataChange(prev => { const cc={...(prev?.customCardData||{})}; const arr=Array.isArray(cc.testimonials)?[...cc.testimonials]:[]; arr.push({ image:'', name:'', text:'', rating:'' }); cc.testimonials = arr; return { ...(prev||{}), customCardData: cc}; })} className="px-3 py-1 bg-gray-800 text-white rounded">Add Testimonial</button>
         </div>
+      </CollapsibleSection>
       </div>
 
       {/* YouTube Video */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">YouTube Video</h3>
+      <div ref={(el) => sectionRefs.current['youtubeVideo'] = el}>
+        <CollapsibleSection
+          title="YouTube Video"
+          sectionKey="youtubeVideo"
+          isExpanded={expandedSections.youtubeVideo}
+          onToggle={toggleSection}
+        >
         <div>
           <label className="block text-sm font-medium text-gray-700">YouTube Video URL</label>
           <input 
@@ -1463,11 +1728,17 @@ const CustomisedCardBuilder = ({
           />
           <p className="text-xs text-gray-500 mt-1">Enter the full YouTube URL (e.g., https://www.youtube.com/watch?v=VIDEO_ID)</p>
         </div>
+      </CollapsibleSection>
       </div>
 
       {/* Call to Action */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Call to Action</h3>
+      <div ref={(el) => sectionRefs.current['callToAction'] = el}>
+        <CollapsibleSection
+          title="Call to Action"
+          sectionKey="callToAction"
+          isExpanded={expandedSections.callToAction}
+          onToggle={toggleSection}
+        >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-sm font-medium text-gray-700">CTA Title</label>
@@ -1506,15 +1777,19 @@ const CustomisedCardBuilder = ({
             />
           </div>
         </div>
+      </CollapsibleSection>
       </div>
      
       
       {/* Color Customization */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center space-x-2">
-          <Palette className="h-5 w-5" />
-          <span>Text Colors</span>
-        </h3>
+      <div ref={(el) => sectionRefs.current['textColors'] = el}>
+        <CollapsibleSection
+          title="Text Colors"
+          sectionKey="textColors"
+          isExpanded={expandedSections.textColors}
+          onToggle={toggleSection}
+          icon={Palette}
+        >
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Heading Color */}
@@ -1563,6 +1838,7 @@ const CustomisedCardBuilder = ({
             </div>
           </div>
         </div>
+      </CollapsibleSection>
       </div>
 
 
@@ -1580,5 +1856,4 @@ const CustomisedCardBuilder = ({
     </div>
   );
 };
-
 export default CustomisedCardBuilder;

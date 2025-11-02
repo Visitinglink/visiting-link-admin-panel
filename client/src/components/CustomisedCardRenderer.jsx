@@ -35,6 +35,11 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
   const [activeTab, setActiveTab] = useState('services'); // 'services' | 'products'
   const [coverIndex, setCoverIndex] = useState(0);
   const [testimonialIndex, setTestimonialIndex] = useState(0);
+  const [touchStart, setTouchStart] = useState(null);
+  const [touchEnd, setTouchEnd] = useState(null);
+  const [mouseStart, setMouseStart] = useState(null);
+  const [mouseEnd, setMouseEnd] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
 
   // Support the new structured customCardData API as the primary source
   const structured = cardData?.customCardData || {};
@@ -389,6 +394,80 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
 
   const handleDotClick = (index) => {
     setCoverIndex(index);
+  };
+
+  // Swipe handlers for touch events
+  const minSwipeDistance = 50;
+
+  const onTouchStart = (e) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const onTouchMove = (e) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+    // Prevent scrolling while swiping
+    if (touchStart !== null) {
+      e.preventDefault();
+    }
+  };
+
+  const onTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+    
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+    
+    const covers = normalized.coverImages || [];
+    if (covers.length <= 1) return;
+    
+    if (isLeftSwipe) {
+      handleNextCover();
+    } else if (isRightSwipe) {
+      handlePrevCover();
+    }
+    
+    setTouchStart(null);
+    setTouchEnd(null);
+  };
+
+  // Swipe handlers for mouse events (desktop)
+  const onMouseDown = (e) => {
+    setIsDragging(true);
+    setMouseEnd(null);
+    setMouseStart(e.clientX);
+  };
+
+  const onMouseMove = (e) => {
+    if (!isDragging) return;
+    setMouseEnd(e.clientX);
+  };
+
+  const onMouseUp = () => {
+    if (!isDragging || !mouseStart) {
+      setIsDragging(false);
+      return;
+    }
+    
+    if (mouseEnd !== null) {
+      const distance = mouseStart - mouseEnd;
+      const isLeftSwipe = distance > minSwipeDistance;
+      const isRightSwipe = distance < -minSwipeDistance;
+      
+      const covers = normalized.coverImages || [];
+      if (covers.length > 1) {
+        if (isLeftSwipe) {
+          handleNextCover();
+        } else if (isRightSwipe) {
+          handlePrevCover();
+        }
+      }
+    }
+    
+    setIsDragging(false);
+    setMouseStart(null);
+    setMouseEnd(null);
   };
 
   // Auto rotate testimonials every 3 seconds
@@ -951,16 +1030,26 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       style={getBackgroundStyle()}
     >
       {/* Top cover (manual slider with dots) */}
-      <div className="relative h-[465px] m-4 overflow-hidden rounded-2xl">
+      <div 
+        className="relative h-[465px] m-4 rounded-2xl"
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        onMouseDown={onMouseDown}
+        onMouseMove={onMouseMove}
+        onMouseUp={onMouseUp}
+        onMouseLeave={onMouseUp}
+      >
         {Array.isArray(normalized.coverImages) && normalized.coverImages.length > 0 ? (
           <>
-            <div className="absolute inset-0">
+            <div className="absolute rounded-2xl overflow-hidden inset-0 select-none pointer-events-none">
               {normalized.coverImages.map((url, idx) => (
                 <img
                   key={`cover-${idx}`}
                   src={url}
                   alt={`cover-${idx}`}
                   className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-in-out ${idx === coverIndex ? 'opacity-100' : 'opacity-0'}`}
+                  draggable="false"
                 />
               ))}
             </div>
@@ -985,15 +1074,15 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             )} */}
             {/* Dot indicators */}
             {normalized.coverImages.length > 1 && (
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+              <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 flex gap-1 z-10 items-center pointer-events-auto">
                 {normalized.coverImages.map((_, idx) => (
                   <button
                     key={`dot-${idx}`}
                     onClick={() => handleDotClick(idx)}
                     className={`transition-all rounded-full ${
                       idx === coverIndex
-                        ? 'w-2.5 h-2.5 bg-white'
-                        : 'w-2 h-2 bg-white/50 hover:bg-white/75'
+                        ? 'w-2 h-2 bg-white'
+                        : 'w-1.5 h-1.5 bg-white/50 hover:bg-white/75'
                     }`}
                     aria-label={`Go to image ${idx + 1}`}
                   />
@@ -1002,15 +1091,15 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             )}
           </>
         ) : normalized.coverImage ? (
-          <img src={normalized.coverImage} alt="Cover" className="absolute inset-0 w-full h-full object-cover" />
+          <img src={normalized.coverImage} alt="Cover" className="absolute inset-0 w-full h-full rounded-2xl object-cover" />
         ) : (
           <div className="absolute inset-0 bg-gradient-to-b from-indigo-200 to-indigo-300" />
         )}
-        <div className="absolute inset-0 bg-black/10" />
+        <div className="absolute inset-0 bg-black/10 rounded-2xl" />
       </div>
 
       {/* Header card */}
-      <div className="px-5 mb-4">
+      <div className="px-5 pt-2 mb-4">
         <div className="rounded-2xl py-4 flex items-center gap-4">
           <div className="mb-2 flex justify-center">
             <div className="relative">

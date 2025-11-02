@@ -1257,9 +1257,9 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="flex gap-6">
         {/* Form Section */}
-        <div className="space-y-6 overflow-y-auto h-[90vh]">
+        <div className="space-y-6 overflow-y-auto w-[70%] h-[90vh]">
           {/* Card Type Toggle */}
           <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Card Type</h3>
@@ -1345,7 +1345,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         </div>
 
         {/* Preview Section */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 min-w-[450px] w-[30%]">
           <h3 className="text-lg font-semibold text-gray-900">Preview</h3>
         <div className="bg-gray-50 p-6 rounded-xl overflow-y-auto h-[85vh]">
           <div className="flex justify-center">
