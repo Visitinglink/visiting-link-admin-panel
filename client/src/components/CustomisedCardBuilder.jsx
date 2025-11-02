@@ -574,6 +574,17 @@ const CustomisedCardBuilder = ({
           ...prev.sectionIcons,
           [sectionId]: media.url
         };
+      } else if (type === 'mapImage') {
+        onCardDataChange && onCardDataChange(prevData => ({
+          ...(prevData || {}),
+          customCardData: {
+            ...(prevData?.customCardData || {}),
+            visitOffice: {
+              ...(prevData?.customCardData?.visitOffice || {}),
+              mapImage: media.url
+            }
+          }
+        }));
       }
       
       return newCustomizations;
@@ -1503,6 +1514,55 @@ const CustomisedCardBuilder = ({
         <div className="mb-3">
           <label className="block text-sm font-medium text-gray-700">Map URL</label>
           <input className="w-full px-3 py-2 border rounded" value={cardData?.customCardData?.visitOffice?.mapUrl || ''} onChange={(e)=> onCardDataChange(prev => ({ ...(prev||{}), customCardData: { ...(prev?.customCardData||{}), visitOffice: { ...(prev?.customCardData?.visitOffice||{}), mapUrl: e.target.value } } }))} />
+        </div>
+        <div className="mb-3">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Map Image
+          </label>
+          <div className="flex items-center space-x-3">
+            <button
+              type="button"
+              onClick={() => openMediaForCustomization('mapImage')}
+              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center space-x-2"
+            >
+              <Upload className="h-4 w-4" />
+              <span>Select Map Image</span>
+            </button>
+            {cardData?.customCardData?.visitOffice?.mapImage && 
+             cardData.customCardData.visitOffice.mapImage.trim() !== '' && (
+              <div className="relative">
+                <img 
+                  src={cardData.customCardData.visitOffice.mapImage} 
+                  alt="Map" 
+                  className="h-16 w-16 object-cover rounded border"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    onCardDataChange && onCardDataChange(prev => {
+                      const currentCustomCardData = prev?.customCardData || {};
+                      const currentVisitOffice = currentCustomCardData.visitOffice || {};
+                      return {
+                        ...(prev || {}),
+                        customCardData: {
+                          ...currentCustomCardData,
+                          visitOffice: {
+                            ...currentVisitOffice,
+                            mapImage: ''
+                          }
+                        }
+                      };
+                    });
+                  }}
+                  className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600"
+                  title="Remove image"
+                >
+                  ×
+                </button>
+              </div>
+            )}
+          </div>
+          <p className="text-xs text-gray-500 mt-1">Leave empty to use default map image</p>
         </div>
         <div className="mb-4">
           <h4 className="text-sm font-medium text-gray-900 mb-2">Headquarters</h4>

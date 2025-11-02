@@ -490,6 +490,11 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
             next.customCardData.testimonialsTopImage = media.url;
           } else if (type === 'testimonialBottom') {
             next.customCardData.testimonialsBottomImage = media.url;
+          } else if (type === 'mapImage') {
+            next.customCardData.visitOffice = {
+              ...(custom.visitOffice || {}),
+              mapImage: media.url
+            };
           }
 
           return next;

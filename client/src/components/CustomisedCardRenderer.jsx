@@ -236,6 +236,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
 
     const officeAddress = cardData?.officeAddress || address;
     const directionsLink = (structured.visitOffice && structured.visitOffice.mapUrl) || cardData?.directionsLink || '';
+    const mapImage = (structured.visitOffice && structured.visitOffice.mapImage) || cardData?.mapImage || cardData?.officeImage || '';
 
     const appStoreUrl = (structured.appLinks && structured.appLinks.appStore) || cardData?.appStoreUrl || cardData?.appDownload?.appStoreUrl || '';
     const playStoreUrl = (structured.appLinks && structured.appLinks.playStore) || cardData?.playStoreUrl || cardData?.appDownload?.playStoreUrl || '';
@@ -306,6 +307,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       address,
       officeAddress,
       directionsLink,
+      mapImage,
       appStoreUrl,
       playStoreUrl,
       founderName,
@@ -1331,9 +1333,13 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             {getSectionIcon('visitOffice') && <img src={getSectionIcon('visitOffice')} alt="Visit Office" className="h-7 w-7" />}
             <div className="text-base font-semibold" style={{ color: textColors.heading }}>Visit Our Office</div>
           </div> */}
-          <div className="flex items-center gap-2">
-            <div className="w-2/5">
-              <img src="/map-img-2.png" alt="Visit Office" className="w-full h-full object-cover" />
+          <div className="flex items-center gap-3">
+            <div className="w-2/5 h-32 rounded-xl overflow-hidden">
+              <img 
+                src={normalized.mapImage || '/map-img-2.png'} 
+                alt="Visit Office" 
+                className="w-full h-full object-cover" 
+              />
             </div>
             <div className="w-3/5">
               <h3 className="text-lg font-semibold mb-1" style={{ color: textColors.heading }}>Your Landmark</h3>
