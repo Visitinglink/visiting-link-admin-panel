@@ -1076,7 +1076,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             )} */}
             {/* Dot indicators */}
             {normalized.coverImages.length > 1 && (
-              <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 flex gap-1 z-10 items-center pointer-events-auto">
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1 z-10 items-center pointer-events-auto">
                 {normalized.coverImages.map((_, idx) => (
                   <button
                     key={`dot-${idx}`}
@@ -1101,7 +1101,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       </div>
 
       {/* Header card */}
-      <div className="px-5 pt-2 mb-4">
+      <div className="px-5 pt-1 mb-4">
         <div className="rounded-2xl py-4 flex items-center gap-4">
           <div className="mb-2 flex justify-center">
             <div className="relative">

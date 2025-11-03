@@ -17,7 +17,7 @@ import UserAuthModal from './UserAuthModal';
 import AdminNotificationModal from './AdminNotificationModal';
 import UnsaveConfirmModal from './UnsaveConfirmModal';
 import { useAuth } from '../contexts/AuthContext';
-import { saveCard, getSavedCards, removeSavedCard } from '../api/auth';
+import { saveCard, getSavedCards, removeSavedCard, getAuthData, authenticatedFetch } from '../api/auth';
 
 const PublicCardViewer = () => {
   const { cardId } = useParams();
@@ -31,6 +31,7 @@ const PublicCardViewer = () => {
   const [isCardSaved, setIsCardSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedCards, setSavedCards] = useState([]);
+  const [showSavePrompt, setShowSavePrompt] = useState(false);
 
   useEffect(() => {
     fetchCard();
@@ -44,6 +45,16 @@ const PublicCardViewer = () => {
       }
     }
   }, [isAuthenticated, user, cardId]);
+
+  // Show save prompt after 3 seconds for non-admin users
+  useEffect(() => {
+    // Don't prompt if already saved or admin/superadmin
+    if (user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin') return;
+    let timer = setTimeout(() => {
+      setShowSavePrompt(true);
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [user]);
 
   const fetchCard = async () => {
     try {
@@ -76,6 +87,26 @@ const PublicCardViewer = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const redirectToUserPanelViaCode = async () => {
+    try {
+      const resp = await authenticatedFetch(`/auth/mint-code`, {
+        method: 'POST',
+        body: JSON.stringify({ allowedOrigin: 'https://card-gen-landing-page.vercel.app' })
+      });
+      const code = resp?.code;
+      if (code) {
+        const dest = new URL('https://card-gen-landing-page.vercel.app/auth/callback');
+        dest.searchParams.set('code', code);
+        dest.searchParams.set('state', 'card-viewer');
+        window.location.href = dest.toString();
+        return;
+      }
+    } catch (e) {
+      // fall through to saved-cards
+    }
+    window.location.href = 'https://card-gen-landing-page.vercel.app/saved-cards';
   };
 
   const updateViewCount = async () => {
@@ -176,7 +207,8 @@ const PublicCardViewer = () => {
       // Save the card
       await saveCard(cardId);
       setIsCardSaved(true);
-      alert('Card saved successfully!');
+      // Redirect to user panel via short-lived code
+      await redirectToUserPanelViaCode();
     } catch (error) {
       // console.error('Error saving card:', error);
       if (error.message.includes('Admin users cannot save cards')) {
@@ -210,7 +242,8 @@ const PublicCardViewer = () => {
     try {
       await saveCard(cardIdToSave);
       setIsCardSaved(true);
-      alert('Card saved successfully!');
+      // Redirect via short-lived code
+      await redirectToUserPanelViaCode();
     } catch (error) {
       // console.error('Error saving card after auth:', error);
       alert('Failed to save card. Please try again.');
@@ -299,7 +332,7 @@ const PublicCardViewer = () => {
         </div> */}
 
         {/* Card Preview using CardRenderer */}
-        <div className="bg-white rounded-2xl shadow-xl lg:p-8 lg:mb-8">
+        <div className="bg-white rounded-2xl lg:p-4">
           <div className="flex items-center justify-center gap-2 mb-2">
             
             {/* <button 
@@ -383,6 +416,20 @@ const PublicCardViewer = () => {
           {console.log("Card data by me", card.card.views)}
         </div> */}
       </div>
+
+      {/* Save Prompt Modal */}
+      {showSavePrompt && !isCardSaved && !(user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin') && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white rounded-xl w-[90%] max-w-sm p-5 relative">
+            <h3 className="text-lg font-semibold mb-2">Save this card?</h3>
+            <p className="text-sm text-gray-600 mb-4">Quick access later from your saved cards.</p>
+            <div className="flex items-center justify-end gap-2">
+              <button onClick={() => setShowSavePrompt(false)} className="px-3 py-1.5 rounded-lg bg-gray-200 text-gray-800">Not now</button>
+              <button onClick={() => { setShowSavePrompt(false); handleSaveCard(); }} className="px-3 py-1.5 rounded-lg bg-blue-600 text-white">Save</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* User Authentication Modal */}
       <UserAuthModal

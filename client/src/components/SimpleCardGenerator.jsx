@@ -652,6 +652,21 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
     }
   };
 
+  const handleViewCard = async () => {
+    try {
+      if (!inquiry?.cardId) return;
+      const resp = await getCardById(inquiry.cardId);
+      const card = resp.card || resp;
+      const link = resp.shareableLink || resp.publicUrl || card?.shareableLink || card?.publicUrl || `/cards/${inquiry.cardId}`;
+      window.open(link, '_blank', 'noopener');
+    } catch (e) {
+      // Fallback to app route if API fails
+      if (inquiry?.cardId) {
+        window.open(`/cards/${inquiry.cardId}`, '_blank', 'noopener');
+      }
+    }
+  };
+
   const getCurrentSchema = () => {
     return cardSchemas[selectedCategory];
   };
@@ -1238,14 +1253,24 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           <ArrowLeft className="h-5 w-5" />
           <span>Back</span>
         </button>
+        <div className="flex items-center space-x-2">
+          <button
+           onClick={handleViewCard}
+           disabled={!inquiry?.cardId}
+           className="flex items-center space-x-2 bg-gray-800 text-gray-100 px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors duration-300 disabled:opacity-50"
+          >
+            <Eye className="h-4 w-4" />
+            <span>View Card</span>
+          </button>
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+          className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-300 disabled:opacity-50"
         >
           <Save className="h-4 w-4" />
           <span>{saving ? 'Saving...' : 'Save Card'}</span>
         </button>
+        </div>
       </div>
 
       {success && (

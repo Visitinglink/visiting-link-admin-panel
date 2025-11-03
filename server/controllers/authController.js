@@ -1,6 +1,8 @@
 import User from "../models/User.js";
 import Admin from "../models/Admin.js";
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
+import AuthCode from "../models/AuthCode.js";
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "30d" });
@@ -237,5 +239,67 @@ export const adminLogin = async (req, res) => {
       success: false,
       error: err.message 
     });
+  }
+};
+
+// Mint a short-lived one-time auth code (for cross-origin handoff)
+export const mintAuthCode = async (req, res) => {
+  try {
+    // Only regular users should mint codes (not admins)
+    if (req.user?.role === 'admin' || req.user?.role === 'superadmin') {
+      return res.status(403).json({ success: false, error: 'Admins cannot mint user auth codes' });
+    }
+    const userId = req.user?._id || req.user?.id;
+    if (!userId) return res.status(401).json({ success: false, error: 'Not authorized' });
+
+    const { allowedOrigin } = req.body || {};
+    // TTL 120 seconds
+    const ttlMs = 120 * 1000;
+    const code = crypto.randomBytes(24).toString('hex');
+    const expiresAt = new Date(Date.now() + ttlMs);
+
+    await AuthCode.create({ code, userId, expiresAt, allowedOrigin });
+
+    return res.json({ success: true, code, expiresAt });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+// Exchange a one-time auth code for a user token (consumed by public site)
+export const exchangeAuthCode = async (req, res) => {
+  try {
+    const { code, origin } = req.body || {};
+    if (!code) return res.status(400).json({ success: false, error: 'code is required' });
+
+    const rec = await AuthCode.findOne({ code });
+    if (!rec) return res.status(400).json({ success: false, error: 'Invalid code' });
+    if (rec.used) return res.status(400).json({ success: false, error: 'Code already used' });
+    if (rec.expiresAt.getTime() < Date.now()) return res.status(400).json({ success: false, error: 'Code expired' });
+    if (rec.allowedOrigin && origin && rec.allowedOrigin !== origin) {
+      return res.status(400).json({ success: false, error: 'Origin not allowed' });
+    }
+
+    const user = await User.findById(rec.userId);
+    if (!user) return res.status(404).json({ success: false, error: 'User not found' });
+
+    // Mark code as used
+    rec.used = true;
+    await rec.save();
+
+    const token = generateToken(user._id);
+    return res.json({
+      success: true,
+      token,
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        businessType: user.businessType,
+      }
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
   }
 };
