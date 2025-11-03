@@ -238,7 +238,7 @@ cardSchema.index({ status: 1, createdAt: -1 });
 
 // Virtual for shareable link generation
 cardSchema.virtual('publicUrl').get(function() {
-  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+  const frontendUrl = 'https://teamserver.cloud';
   return `${frontendUrl}/cards/${this._id}`;
 });
 

@@ -1272,8 +1272,8 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             <div className="grid grid-cols-4 gap-2">
               {normalized.features.map((f, idx) => (
                 <div key={`f-${idx}`} className="flex flex-col items-center gap-3 p-2">
-                  {f?.image ? <img src={f.image} alt="feature" className="w-14 h-14 object-cover rounded" /> : <div className="w-14 h-14 bg-white/60 rounded" />}
-                  <div className="text-sm font-bold" style={{ color: textColors.paragraph }}>{f?.text}</div>
+                  {f?.image ? <img src={f.image} alt="feature" className="w-12 h-12 object-cover rounded" /> : <div className="w-14 h-14 bg-white/60 rounded" />}
+                  <div className="text-sm font-bold text-center" style={{ color: textColors.paragraph }}>{f?.text}</div>
                 </div>
               ))}
             </div>
