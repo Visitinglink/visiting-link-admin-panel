@@ -10,7 +10,7 @@ const app = express();
 
 // Middlewares
 app.use(cors({
-  origin: ["https://teamserver.cloud", "https://visitinglinks.com","https://visitinglink.com", "http://localhost:5173","https://card-gen-landing-page.vercel.app"], // allowed domains
+  origin: ["https://teamserver.cloud", "https://visitinglink.com", "http://localhost:5173","https://card-gen-landing-page.vercel.app"], // allowed domains
   methods: ["GET", "POST", "PUT", "DELETE"],
   credentials: true,  // if you're using cookies or tokens
 }));
