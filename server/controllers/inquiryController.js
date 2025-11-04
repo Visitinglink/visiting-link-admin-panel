@@ -297,3 +297,97 @@ export const getInquiryStats = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
+
+// Update payment status for an inquiry (admin only)
+export const updatePaymentStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { paymentStatus, amount, paymentId, paymentDate, notes } = req.body;
+    
+    // Validate ObjectId format
+    if (!validateObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid inquiry ID format'
+      });
+    }
+    
+    const inquiry = await Inquiry.findById(id);
+    if (!inquiry) {
+      return res.status(404).json({
+        success: false,
+        error: 'Inquiry not found'
+      });
+    }
+    
+    // Initialize payment object if it doesn't exist
+    if (!inquiry.payment) {
+      inquiry.payment = {
+        status: 'Pending',
+        currency: 'INR',
+        gateway: 'manual'
+      };
+    }
+    
+    // Update payment status
+    if (paymentStatus) {
+      const validStatuses = ['Pending', 'Processing', 'Completed', 'Failed', 'Refunded'];
+      if (validStatuses.includes(paymentStatus)) {
+        inquiry.payment.status = paymentStatus;
+      } else {
+        return res.status(400).json({
+          success: false,
+          error: `Invalid payment status. Must be one of: ${validStatuses.join(', ')}`
+        });
+      }
+    }
+    
+    // Update other payment fields
+    if (amount !== undefined) {
+      inquiry.payment.amount = amount;
+    }
+    
+    if (paymentId) {
+      inquiry.payment.paymentId = paymentId;
+    }
+    
+    if (paymentDate) {
+      inquiry.payment.paymentDate = new Date(paymentDate);
+    } else if (paymentStatus === 'Completed' && !inquiry.payment.paymentDate) {
+      inquiry.payment.paymentDate = new Date();
+    }
+    
+    // Store admin notes in gatewayResponse if provided
+    if (notes) {
+      inquiry.payment.gatewayResponse = {
+        ...inquiry.payment.gatewayResponse,
+        adminNotes: notes,
+        updatedAt: new Date(),
+        updatedBy: req.user?.id || req.user?.username || 'admin'
+      };
+    }
+    
+    await inquiry.save();
+    
+    // Update card payment status if card exists
+    if (inquiry.cardId && paymentStatus === 'Completed') {
+      const Card = (await import('../models/Card.js')).default;
+      await Card.findByIdAndUpdate(inquiry.cardId, {
+        paymentStatus: 'Done'
+      });
+    }
+    
+    res.json({
+      success: true,
+      message: 'Payment status updated successfully',
+      data: inquiry
+    });
+  } catch (err) {
+    console.error('Error updating payment status:', err);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to update payment status',
+      message: err.message
+    });
+  }
+};

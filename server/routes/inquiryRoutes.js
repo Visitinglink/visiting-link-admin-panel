@@ -6,7 +6,8 @@ import {
   createInquiry,
   updateInquiry,
   deleteInquiry,
-  getInquiryStats
+  getInquiryStats,
+  updatePaymentStatus
 } from '../controllers/inquiryController.js';
 import { protect } from '../middleware/authMiddleware.js';
 
@@ -40,6 +41,7 @@ router.get('/', protect, getInquiries);
 router.get('/stats', protect, getInquiryStats);
 router.get('/:id', protect, getInquiryById);
 router.put('/:id', protect, updateInquiry);
+router.put('/:id/payment-status', protect, updatePaymentStatus);
 router.delete('/:id', protect, deleteInquiry);
 
 export default router;

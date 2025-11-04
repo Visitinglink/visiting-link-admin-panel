@@ -91,6 +91,37 @@ const inquirySchema = new mongoose.Schema({
     type: String,
     trim: true,
     default: null
+  },
+  // Payment information
+  payment: {
+    status: {
+      type: String,
+      enum: ['Pending', 'Processing', 'Completed', 'Failed', 'Refunded'],
+      default: 'Pending'
+    },
+    amount: { type: Number },
+    currency: { type: String, default: 'INR' },
+    gateway: { type: String },
+    paymentId: { type: String },
+    orderId: { type: String },
+    paymentDate: { type: Date },
+    gatewayResponse: { type: mongoose.Schema.Types.Mixed }
+  },
+  // User-submitted card data (text only) - stored after payment
+  userCardData: {
+    type: mongoose.Schema.Types.Mixed,
+    default: {}
+  },
+  userCardDataSubmitted: {
+    type: Boolean,
+    default: false
+  },
+  userCardDataSubmittedAt: {
+    type: Date
+  },
+  isCustomCard: {
+    type: Boolean,
+    default: false
   }
 }, {
   timestamps: true,

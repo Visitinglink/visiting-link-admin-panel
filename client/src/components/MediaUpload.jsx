@@ -100,7 +100,7 @@ const MediaUpload = ({ onUploaded, defaultType = 'image', currentFolder = '' }) 
         />
         <input 
           type="file" 
-          accept="image/*" 
+          accept="image/*,.gif,image/gif"
           onChange={handleFileChange}
           multiple
           className="text-sm"

@@ -231,28 +231,28 @@ const CustomisedCardBuilder = ({
 
   // State to track which sections are expanded
   const [expandedSections, setExpandedSections] = useState({
-    sectionHeadings: true,
-    mediaImages: true,
-    sectionManagement: true,
-    headerAbout: true,
-    quickStats: true,
-    certifications: true,
-    achievements: true,
-    services: true,
-    products: true,
-    clients: true,
-    features: true,
-    affiliation: true,
-    socialLinks: true,
-    officeApps: true,
-    founderTeam: true,
-    gallery: true,
-    contact: true,
-    appLinks: true,
-    testimonials: true,
-    youtubeVideo: true,
-    callToAction: true,
-    textColors: true,
+    sectionHeadings: false,
+    mediaImages: false,
+    sectionManagement: false,
+    headerAbout: false,
+    quickStats: false,
+    certifications: false,
+    achievements: false,
+    services: false,
+    products: false,
+    clients: false,
+    features: false,
+    affiliation: false,
+    socialLinks: false,
+    officeApps: false,
+    founderTeam: false,
+    gallery: false,
+    contact: false,
+    appLinks: false,
+    testimonials: false,
+    youtubeVideo: false,
+    callToAction: false,
+    textColors: false,
   });
 
   // Refs for scrolling to sections
@@ -1483,6 +1483,23 @@ const CustomisedCardBuilder = ({
             />
           </div>
         </div>
+        <div className="mt-4">
+          <label className="block text-sm font-medium text-gray-700">Affiliation Link</label>
+          <input
+            type="url"
+            className="w-full px-3 py-2 border rounded"
+            placeholder="https://example.com"
+            value={cardData?.customCardData?.affiliation?.link || ''}
+            onChange={(e)=> onCardDataChange(prev => ({
+              ...(prev||{}),
+              customCardData: {
+                ...(prev?.customCardData||{}),
+                affiliation: { ...(prev?.customCardData?.affiliation||{}), link: e.target.value }
+              }
+            }))}
+          />
+          <p className="text-xs text-gray-500 mt-1">URL for the "Visit Us" button in affiliation section</p>
+        </div>
       </CollapsibleSection>
       </div>
 
@@ -1563,6 +1580,25 @@ const CustomisedCardBuilder = ({
             )}
           </div>
           <p className="text-xs text-gray-500 mt-1">Leave empty to use default map image</p>
+        </div>
+        <div className="mb-3">
+          <label className="block text-sm font-medium text-gray-700">Landmark Address</label>
+          <input 
+            className="w-full px-3 py-2 border rounded" 
+            placeholder="Address displayed after 'Your Landmark' heading"
+            value={cardData?.customCardData?.visitOffice?.address || ''} 
+            onChange={(e)=> onCardDataChange(prev => ({ 
+              ...(prev||{}), 
+              customCardData: { 
+                ...(prev?.customCardData||{}), 
+                visitOffice: { 
+                  ...(prev?.customCardData?.visitOffice||{}), 
+                  address: e.target.value 
+                } 
+              } 
+            }))} 
+          />
+          <p className="text-xs text-gray-500 mt-1">Address text to display after "Your Landmark" heading</p>
         </div>
         <div className="mb-4">
           <h4 className="text-sm font-medium text-gray-900 mb-2">Headquarters</h4>
@@ -1713,7 +1749,8 @@ const CustomisedCardBuilder = ({
             )}
           </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+        {/* Testimonial Top and Bottom Images - Commented out */}
+        {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Top Decoration Image</label>
             <button type="button" onClick={()=> openMediaForCustomization('testimonialTop')} className="px-3 py-1 bg-purple-600 text-white rounded">Select Image</button>
@@ -1728,7 +1765,7 @@ const CustomisedCardBuilder = ({
               <img src={cardData.customCardData.testimonialsBottomImage} alt="bottom" className="h-16 w-24 object-cover border rounded mt-2" />
             )}
           </div>
-        </div>
+        </div> */}
         <div className="space-y-4">
           {(cardData?.customCardData?.testimonials || []).map((t, idx) => (
             <div key={`t-${idx}`} className="border border-gray-200 rounded-lg p-4">

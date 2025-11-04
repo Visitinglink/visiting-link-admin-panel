@@ -24,6 +24,181 @@ function isVisible(fieldName, hiddenFields) {
   return !(hiddenFields || []).includes(fieldName);
 }
 
+// Animated counter component
+const AnimatedCounter = ({ value, duration = 2000, style, className = '' }) => {
+  const [count, setCount] = useState(0);
+  const [hasAnimated, setHasAnimated] = useState(false);
+  const counterRef = React.useRef(null);
+
+  // Extract numeric value from string (handles formats like "100+", "50", "1.5K", etc.)
+  const extractNumber = (val) => {
+    if (typeof val === 'number') return val;
+    if (typeof val !== 'string') return 0;
+    
+    // Remove non-numeric characters except +, ., K, M
+    const clean = val.replace(/[^\d.+KMkm]/g, '');
+    const num = parseFloat(clean);
+    
+    if (isNaN(num)) return 0;
+    
+    // Handle K and M suffixes
+    if (/k/i.test(val)) return num * 1000;
+    if (/m/i.test(val)) return num * 1000000;
+    
+    return num;
+  };
+
+  const targetValue = extractNumber(value);
+  // Extract suffix (preserves +, %, etc. but removes K/M since we handle those in formatting)
+  const suffix = typeof value === 'string' 
+    ? value.replace(/[\d.]+/g, '').replace(/[km]/gi, '') 
+    : '';
+
+  useEffect(() => {
+    if (hasAnimated || targetValue === 0) return;
+
+    let observer = null;
+    let scrollTimeout = null;
+
+    // Helper function to start the animation (defined inside useEffect to avoid stale closures)
+    const startAnimation = () => {
+      setHasAnimated((prev) => {
+        if (!prev) {
+          const startTime = Date.now();
+          const animate = () => {
+            const elapsed = Date.now() - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            
+            const easeOutQuart = 1 - Math.pow(1 - progress, 4);
+            const current = Math.floor(easeOutQuart * targetValue);
+            
+            setCount(current);
+            
+            if (progress < 1) {
+              requestAnimationFrame(animate);
+            } else {
+              setCount(targetValue);
+            }
+          };
+          
+          requestAnimationFrame(animate);
+          return true;
+        }
+        return prev;
+      });
+    };
+
+    // Check if element is already visible on mount (using requestAnimationFrame for DOM readiness)
+    const checkInitialVisibility = () => {
+      requestAnimationFrame(() => {
+        if (!counterRef.current) return;
+        
+        const rect = counterRef.current.getBoundingClientRect();
+        const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+        const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+        
+        // Check if element is partially or fully visible
+        const isPartiallyVisible = (
+          rect.top < viewportHeight &&
+          rect.bottom > 0 &&
+          rect.left < viewportWidth &&
+          rect.right > 0
+        );
+        
+        if (isPartiallyVisible) {
+          // Start animation after a small delay to ensure everything is ready
+          setTimeout(() => {
+            startAnimation(); // Function updater in startAnimation will check hasAnimated
+          }, 150);
+        }
+      });
+    };
+
+    // Check immediately
+    checkInitialVisibility();
+
+    // Set up Intersection Observer with more lenient settings
+    const setupObserver = () => {
+      if (!counterRef.current) return;
+      
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              startAnimation(); // Function updater will check hasAnimated
+            }
+          });
+        },
+        { 
+          threshold: 0.1, // Lower threshold - triggers when 10% visible
+          rootMargin: '0px 0px -50px 0px' // Trigger a bit before fully visible
+        }
+      );
+
+      observer.observe(counterRef.current);
+    };
+
+    // Set up observer after a small delay to ensure ref is set
+    setTimeout(setupObserver, 50);
+
+    // Also check on scroll as a fallback
+    const handleScroll = () => {
+      if (!counterRef.current) return;
+      
+      clearTimeout(scrollTimeout);
+      scrollTimeout = setTimeout(() => {
+        if (!counterRef.current) return;
+        
+        const rect = counterRef.current.getBoundingClientRect();
+        const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+        const isVisible = rect.top < viewportHeight && rect.bottom > 0;
+        
+        if (isVisible) {
+          startAnimation(); // Function updater will check hasAnimated
+        }
+      }, 100);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', checkInitialVisibility, { passive: true });
+
+    return () => {
+      if (observer && counterRef.current) {
+        observer.unobserve(counterRef.current);
+      }
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', checkInitialVisibility);
+      clearTimeout(scrollTimeout);
+    };
+  }, [targetValue, duration, hasAnimated]);
+
+  // Format the number for display
+  const formatNumber = (num) => {
+    if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
+    if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
+    return Math.floor(num).toString();
+  };
+
+  // Determine display value
+  const displayValue = () => {
+    if (!hasAnimated) return '0' + suffix;
+    
+    // If original value had K/M suffix, use formatting
+    if (typeof value === 'string' && /[km]/i.test(value)) {
+      return formatNumber(count) + suffix;
+    }
+    
+    // Otherwise, show the count with suffix (preserves +, %, etc.)
+    return Math.floor(count).toString() + suffix;
+  };
+
+  return (
+    <div ref={counterRef} className={className} style={style}>
+      {displayValue()}
+    </div>
+  );
+};
+
 const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisations = {} }) => {
   const { user, isAuthenticated } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
@@ -171,8 +346,8 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
     const gallery = Array.isArray(structured.gallery) ? structured.gallery : [];
     const galleryLink = structured.galleryLink || cardData?.customCardData?.galleryLink || cardData?.galleryLink || '';
     const testimonials = Array.isArray(structured.testimonials) ? structured.testimonials : [];
-    const testimonialsTopImage = structured.testimonialsTopImage || '';
-    const testimonialsBottomImage = structured.testimonialsBottomImage || '';
+    // const testimonialsTopImage = structured.testimonialsTopImage || '';
+    // const testimonialsBottomImage = structured.testimonialsBottomImage || '';
     if (portfolio.length === 0) {
       // Collect keys like work1Image, portfolio1Image, gallery1
       const imageEntries = Object.entries(cardData || {})
@@ -237,6 +412,8 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
     const officeAddress = cardData?.officeAddress || address;
     const directionsLink = (structured.visitOffice && structured.visitOffice.mapUrl) || cardData?.directionsLink || '';
     const mapImage = (structured.visitOffice && structured.visitOffice.mapImage) || cardData?.mapImage || cardData?.officeImage || '';
+    // Address field to display after "Your Landmark"
+    const landmarkAddress = (structured.visitOffice && structured.visitOffice.address) || cardData?.landmarkAddress || '';
 
     const appStoreUrl = (structured.appLinks && structured.appLinks.appStore) || cardData?.appStoreUrl || cardData?.appDownload?.appStoreUrl || '';
     const playStoreUrl = (structured.appLinks && structured.appLinks.playStore) || cardData?.playStoreUrl || cardData?.appDownload?.playStoreUrl || '';
@@ -267,6 +444,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
 
     const affiliationImage = (structured.affiliation && structured.affiliation.image) || cardData?.affiliationImage || '';
     const affiliationText = (structured.affiliation && structured.affiliation.text) || cardData?.affiliationText || '';
+    const affiliationLink = (structured.affiliation && structured.affiliation.link) || cardData?.affiliationLink || '';
 
     return {
       coverImage,
@@ -293,8 +471,8 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       gallery,
       galleryLink,
       testimonials,
-      testimonialsTopImage,
-      testimonialsBottomImage,
+      // testimonialsTopImage,
+      // testimonialsBottomImage,
       achievements,
       clients,
       clientsLogos,
@@ -327,6 +505,8 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       cta3Link,
       affiliationImage,
       affiliationText,
+      affiliationLink,
+      landmarkAddress,
       whatsappNumber,
       whatsapp,
     };
@@ -441,13 +621,13 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
     setMouseStart(e.clientX);
   };
 
-  const onMouseMove = (e) => {
+  const handleMouseMove = React.useCallback((e) => {
     if (!isDragging) return;
     setMouseEnd(e.clientX);
-  };
+  }, [isDragging]);
 
-  const onMouseUp = () => {
-    if (!isDragging || !mouseStart) {
+  const handleMouseUp = React.useCallback(() => {
+    if (!isDragging || mouseStart === null) {
       setIsDragging(false);
       return;
     }
@@ -460,9 +640,9 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
       const covers = normalized.coverImages || [];
       if (covers.length > 1) {
         if (isLeftSwipe) {
-          handleNextCover();
+          setCoverIndex((prev) => (prev + 1) % covers.length);
         } else if (isRightSwipe) {
-          handlePrevCover();
+          setCoverIndex((prev) => (prev - 1 + covers.length) % covers.length);
         }
       }
     }
@@ -470,7 +650,19 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
     setIsDragging(false);
     setMouseStart(null);
     setMouseEnd(null);
-  };
+  }, [isDragging, mouseStart, mouseEnd, normalized.coverImages]);
+
+  // Add global event listeners for mouse drag
+  useEffect(() => {
+    if (isDragging) {
+      window.addEventListener('mousemove', handleMouseMove);
+      window.addEventListener('mouseup', handleMouseUp);
+      return () => {
+        window.removeEventListener('mousemove', handleMouseMove);
+        window.removeEventListener('mouseup', handleMouseUp);
+      };
+    }
+  }, [isDragging, handleMouseMove, handleMouseUp]);
 
   // Auto rotate testimonials every 3 seconds
   useEffect(() => {
@@ -642,8 +834,8 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
                   </div>
                   <div className="flex items-center justify-center">
                     {normalized.whatsapp && (
-                      <a href={`${normalized.whatsapp}`} target="_blank" rel="noreferrer" className='text-blue-600 font-semibold bg-transparent text-center text-[4px] flex items-center justify-center flex-col'>
-                        <img src={'/Enquire-now.svg'} alt="Enquire Now" className="w-5 h-5" />
+                      <a href={`${normalized.whatsapp}`} target="_blank" rel="noreferrer" className='font-semibold bg-transparent text-center text-[6px] flex items-center justify-center flex-col' style={{ color: textColors.paragraph }}>
+                        <img src={'/Enquire-now.svg'} alt="Enquire Now" className="w-6 h-6" />
                         Enquire Now
                       </a>
                     )}
@@ -666,7 +858,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
                             )}
                           </div>
                           {typeof service === 'object' && service.description && (
-                            <p className="text-[12px] leading-[1.25]" style={{ color: textColors.paragraph }}>
+                            <p className="text-[10px] leading-[1.25]" style={{ color: textColors.paragraph }}>
                               {service.description}
                             </p>
                           )}
@@ -691,8 +883,8 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
                   </div>
                   <div className="flex items-center justify-center">
                     {normalized.whatsapp && (
-                      <a href={`${normalized.whatsapp}`} target="_blank" rel="noreferrer" className='text-blue-600 font-semibold bg-transparent text-center text-[4px] flex items-center justify-center flex-col'>
-                        <img src={'/Enquire-now.svg'} alt="Enquire Now" className="w-5 h-5" />
+                      <a href={`${normalized.whatsapp}`} target="_blank" rel="noreferrer" className='font-semibold bg-transparent text-center text-[6px] flex items-center justify-center flex-col' style={{ color: textColors.paragraph }}>
+                        <img src={'/Enquire-now.svg'} alt="Enquire Now" className="w-6 h-6" />
                         Enquire Now
                       </a>
                     )}
@@ -735,9 +927,9 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
                 <button onClick={()=>setActiveTab('products')} className={`ml-2 px-2 py-1 text-base font-bold ${activeTab==='products' ? ' text-white bg-[#FF0000] rounded-full ' : 'text-black hover:bg-[#ffffff51] transition-colors duration-300 rounded-full'}`}>Our Products</button>
               </div>
               <div className="flex items-center justify-center">
-                {normalized.whatsapp && (
-                  <a href={`${normalized.whatsapp}`} target="_blank" rel="noreferrer" className='text-blue-600 font-semibold bg-transparent text-center text-[4px] flex items-center justify-center flex-col'>
-                    <img src={'/Enquire-now.svg'} alt="Enquire Now" className="w-5 h-5" />
+                  {normalized.whatsapp && (
+                  <a href={`${normalized.whatsapp}`} target="_blank" rel="noreferrer" className='font-semibold bg-transparent text-center text-[6px] flex items-center justify-center flex-col' style={{ color: textColors.paragraph }}>
+                    <img src={'/Enquire-now.svg'} alt="Enquire Now" className="w-6 h-6" />
                     Enquire Now
                   </a>
                 )}
@@ -761,7 +953,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
                           )}
                         </div>
                         {typeof service === 'object' && service.description && (
-                          <p className="text-[12px] leading-[1.25]" style={{ color: textColors.paragraph }}>
+                          <p className="text-[10px] leading-[1.25]" style={{ color: textColors.paragraph }}>
                             {service.description}
                           </p>
                         )}
@@ -867,9 +1059,9 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             </div>
             <div className="grid grid-cols-4 gap-x-2 gap-y-4 mt-8">
               {team.map((member, index) => (
-                <div key={index} className="flex items-center flex-col space-y-2">
+                <div key={index} className="flex items-center flex-col space-y-2 group">
                   {member.photo ? (
-                    <img src={member.photo} alt={member.name} className="w-16 h-16 object-cover rounded-full" />
+                    <img src={member.photo} alt={member.name} className="w-16 h-16 object-cover rounded-full group-hover:translate-y-[-5px] transition-all duration-300" />
                   ) : (
                     <div className="w-16 h-16 rounded-full bg-white/60" />
                   )}       
@@ -1038,22 +1230,33 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
         onMouseDown={onMouseDown}
-        onMouseMove={onMouseMove}
-        onMouseUp={onMouseUp}
-        onMouseLeave={onMouseUp}
+        style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
       >
         {Array.isArray(normalized.coverImages) && normalized.coverImages.length > 0 ? (
           <>
             <div className="absolute rounded-2xl overflow-hidden inset-0 select-none pointer-events-none">
-              {normalized.coverImages.map((url, idx) => (
-                <img
-                  key={`cover-${idx}`}
-                  src={url}
-                  alt={`cover-${idx}`}
-                  className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-in-out ${idx === coverIndex ? 'opacity-100' : 'opacity-0'}`}
-                  draggable="false"
-                />
-              ))}
+              <div 
+                className="flex h-full transition-transform duration-500 ease-in-out"
+                style={{ 
+                  transform: `translateX(calc(-100% / ${normalized.coverImages.length} * ${coverIndex}))`, 
+                  width: `${normalized.coverImages.length * 100}%` 
+                }}
+              >
+                {normalized.coverImages.map((url, idx) => (
+                  <img
+                    key={`cover-${idx}`}
+                    src={url}
+                    alt={`cover-${idx}`}
+                    className="h-full object-cover"
+                    style={{ 
+                      flex: `0 0 ${100 / normalized.coverImages.length}%`,
+                      width: `${100 / normalized.coverImages.length}%`
+                    }}
+                    draggable="false"
+                    loading="eager"
+                  />
+                ))}
+              </div>
             </div>
             {/* Navigation buttons
             {normalized.coverImages.length > 1 && (
@@ -1152,7 +1355,12 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
           <div className="flex gap-2 overflow-x-auto scrollbar-hide px-6">
             {normalized.stats.map((s, idx) => (
               <div key={`stat-${idx}`} className="rounded-lg text-center transition min-w-[23%]">
-                <div className="text-2xl font-bold" style={{ color: textColors.heading }}>{s?.value}</div>
+                <AnimatedCounter 
+                  value={s?.value} 
+                  duration={2000}
+                  style={{ color: textColors.heading }}
+                  className="text-2xl font-bold"
+                />
                 <div className="text-[12px] font-normal" style={{ color: textColors.paragraph }}>{s?.label}</div>
               </div>
             ))}
@@ -1178,7 +1386,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             {Array.isArray(normalized.certifications.tags) && normalized.certifications.tags.length > 0 && (
               <div className="flex flex-wrap gap-2 px-6">
                 {normalized.certifications.tags.map((tag, idx) => (
-                  <span key={`ct-${idx}`} className="px-2 py-0.5 text-xs rounded-lg border bg-white/40" style={{ color: textColors.paragraph, borderColor: textColors.heading }}>{tag}</span>
+                  <span key={`ct-${idx}`} className="px-2 py-0.5 text-xs rounded-lg border bg-white/40 active:scale-95 transition-all duration-300" style={{ color: textColors.paragraph, borderColor: textColors.heading }}>{tag}</span>
                 ))}
               </div>
             )}
@@ -1201,10 +1409,10 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
               {normalized.achievementsGrid.map((item, index) => (
                 <div key={`ach-${index}`} className="relative">
                   {item.image ? (
-                    <>
+                    <div className="hover:bg-white/40 transition-all duration-300 rounded-2xl overflow-hidden">
                     <img src={item.image} alt={item.title || `ach-${index}`} className="w-full aspect-square object-cover rounded-2xl" />
-                    <p className="text-sm font-light py-1 px-2 text-center">{item.title}</p>
-                    </>
+                    <p className="text-sm font-light py-1 px-2 text-center" style={{ color: textColors.paragraph }}>{item.title}</p>
+                    </div>
                   ) : (
                     <div className="w-full h-24 bg-white/60 rounded" />
                   )}
@@ -1219,7 +1427,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         
         
         {/* Services and Products (tabbed when both visible, independent when one hidden) */}
-        <div className="px-6">
+        <div className="px-4">
         {(shouldShowSection('services') || shouldShowSection('products')) && renderSection('services')}
         </div>
 
@@ -1273,7 +1481,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
               {normalized.features.map((f, idx) => (
                 <div key={`f-${idx}`} className="flex flex-col items-center gap-3 p-2">
                   {f?.image ? <img src={f.image} alt="feature" className="w-12 h-12 object-cover rounded" /> : <div className="w-14 h-14 bg-white/60 rounded" />}
-                  <div className="text-sm font-bold text-center" style={{ color: textColors.paragraph }}>{f?.text}</div>
+                  <div className="text-[13px] font-semibold text-center" style={{ color: textColors.paragraph }}>{f?.text}</div>
                 </div>
               ))}
             </div>
@@ -1283,9 +1491,14 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
         {/* Affiliation section (use about/extraContent image if exists) */}
         {shouldShowSection('affiliation') && (normalized.affiliationText || normalized.affiliationImage) && (
           <div className="px-6">
-            <div className="flex items-center space-x-2 mb-1">
-              {getSectionIcon('affiliation') && <img src={getSectionIcon('affiliation')} alt="Affiliation" className="h-7 w-7" />}
-              <div className="text-lg font-semibold" style={{ color: textColors.heading }}>Affiliation & potential</div>
+            <div className="flex items-start justify-between">
+              <div className="flex items-center space-x-2 mb-1">
+                {getSectionIcon('affiliation') && <img src={getSectionIcon('affiliation')} alt="Affiliation" className="h-7 w-7" />}
+                <div className="text-lg font-semibold" style={{ color: textColors.heading }}>Affiliation & potential</div>
+              </div>
+              {normalized.affiliationLink && (
+                <a href={normalized.affiliationLink} target="_blank" rel="noreferrer" className="mt-1 px-3 py-[3px] rounded-2xl  bg-white/20 text-[10px] text-white text-center font-semibold hover:bg-blue-500 hover:text-white transition-colors duration-300 flex items-center justify-center w-fit"><span>Visit Us</span></a>
+              )}
             </div>
             {normalized.affiliationText && (
               <p className="text-xs leading-[1.25]" style={{ color: textColors.paragraph }}>{normalized.affiliationText}</p>
@@ -1343,7 +1556,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             </div>
             <div className="w-3/5">
               <h3 className="text-lg font-semibold mb-1" style={{ color: textColors.heading }}>Your Landmark</h3>
-              <p className="text-[10px] leading-[1.25]" style={{ color: textColors.paragraph }}>{normalized.officeAddress || 'Visit our office'}</p>
+              <p className="text-[10px] leading-[1.25]" style={{ color: textColors.paragraph }}>{normalized.landmarkAddress || normalized.officeAddress || 'Visit our office'}</p>
               <div className="mt-2">
               <a href={normalized.directionsLink || '#'} target="_blank" rel="noreferrer" className="px-3 py-1 rounded-2xl  bg-black text-[10px] text-white text-center font-semibold hover:bg-blue-700 hover:text-white transition-colors duration-300 flex items-center justify-center w-fit">
                 <MapPinIcon className="w-3 h-3 mr-[2px] mb-[1px]" />
@@ -1359,7 +1572,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
                 <div key={`hq-${idx}`} className="min-w-[40%]">
                   <div className="text-sm font-bold" style={{ color: textColors.heading }}>{hq?.name || 'Headquarters'}</div>
                   {hq?.address && (
-                    <div className="text-[9px] leading-[1.25] mt-1 mb-2" style={{ color: textColors.paragraph }}>{hq.address}</div>
+                    <div className="text-[9px] leading-[1.45] mt-1 mb-2" style={{ color: textColors.paragraph }}>{hq.address}</div>
                   )}
                   {hq?.mapUrl && (
                     <a href={hq.mapUrl} target="_blank" rel="noreferrer" className="px-2 py-1 rounded-2xl  bg-black text-[10px] text-white text-center font-semibold hover:bg-blue-700 hover:text-white transition-colors duration-300 flex items-center justify-center w-fit">
@@ -1491,10 +1704,8 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
               {getSectionIcon('testimonials') && <img src={getSectionIcon('testimonials')} alt="Testimonials" className="h-7 w-7" />}
               <h3 className="text-xl font-semibold" style={{ color: textColors.heading }}>{getSectionHeading('testimonials', 'Client Testimonials')}</h3>
             </div>
-            {normalized.testimonialsTopImage && (
-              <img src={normalized.testimonialsTopImage} alt="top" className="w-full h-6 object-cover" />
-            )}
-            <div className="p-4 relative min-h-[100px]">
+              <img src='/custom-testimonial-t.svg' alt="top" className="w-full object-cover" />
+            <div className="p-4 my-4 relative min-h-[100px]">
               {normalized.testimonials.map((t, idx) => {
                 const active = idx === (testimonialIndex % normalized.testimonials.length);
                 const stars = Math.max(0, Math.min(5, parseInt(t?.rating || '0', 10)));
@@ -1504,7 +1715,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
                     className={`absolute inset-0 px-0 transition-opacity duration-700 ease-in-out ${active ? 'opacity-100' : 'opacity-0'} flex flex-col justify-center`}
                   >
                     <div className="flex flex-col gap-1">
-                      <p className="text-sm leading-5" style={{ color: textColors.paragraph }}>&quot;{t?.text}&quot;</p>
+                      <p className="text-sm font-light leading-5" style={{ color: textColors.paragraph }}>{t?.text}</p>
                       <div className="flex items-center gap-1 mt-2">
                         {t?.image ? (
                           <img src={t.image} alt={t?.name} className="w-6 h-6 object-cover" />
@@ -1523,9 +1734,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
                 );
               })}
             </div>
-            {normalized.testimonialsBottomImage && (
-              <img src={normalized.testimonialsBottomImage} alt="bottom" className="w-full h-6 object-cover" />
-            )}
+              <img src='/custom-testimonial-b.svg' alt="bottom" className="w-full object-cover" />
           </div>
         )}
 
@@ -1571,17 +1780,17 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
             <p className='text-xs text-black/80 text-center leading-[1.25] border-t border-black/40 pt-2'>Thank you for your interest! Our team will connect with you within 24 hours to share details and discuss opportunities further</p>
           </div>
           <div className='px-6 py-4' style={{background: 'linear-gradient(to bottom, #EBAADF, #DDC7F9)'}}>
-            <a href={`${normalized.website || '#'}`} className='text-white font-semibold bg-[#231F20] text-center rounded-lg px-4 py-2 inline-block w-full mb-2'>
+            <a href={`${normalized.website || '#'}`} className='text-white font-semibold border border-white hover:bg-white/40 hover:text-[#231F20] transition-colors duration-300 bg-[#231F20] text-center rounded-lg px-4 py-2 inline-block w-full mb-2'>
               Visit Website
             </a>
-            <a href={`tel:${normalized.phone || '#'}`} className='text-white font-semibold bg-[#231F20] text-center rounded-lg px-4 py-2 w-full mb-2 flex items-center justify-center'>
+            <a href={`tel:${normalized.phone || '#'}`} className='text-white font-semibold border border-white hover:bg-white/40 hover:text-[#231F20] transition-colors duration-300 bg-[#231F20] text-center rounded-lg px-4 py-2 w-full mb-2 flex items-center justify-center'>
               <PhoneCall className='w-5 h-5 mr-2' />
               Need urgent Call
             </a>
             <button 
               onClick={handleSaveCard}
               disabled={saving || (user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin')}
-              className={`text-white font-semibold border text-center rounded-lg px-4 py-1 inline-block w-full mb-2 transition-colors ${
+              className={`text-white font-semibold border text-center rounded-lg px-4 py-1 inline-block w-full mb-2 transition-all duration-300 hover:scale-105${
                 (user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin')
                   ? 'bg-gray-400 border-gray-400 cursor-not-allowed'
                   : isCardSaved 
