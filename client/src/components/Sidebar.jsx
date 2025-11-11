@@ -7,7 +7,8 @@ import {
   LogOut, 
   Building2,
   UserCog,
-  Calendar
+  Calendar,
+  ExternalLink
 } from 'lucide-react';
 import { getAuthData } from '../api/auth';
 
@@ -31,11 +32,14 @@ const Sidebar = ({ currentPage, setCurrentPage, onLogout }) => {
     <div className="w-72 bg-white shadow-lg border-r border-gray-200">
       <div className="p-6 border-b border-gray-200">
         <div className="flex items-center space-x-3">
-          <div className="p-2 bg-blue-100 rounded-lg">
+          {/* <div className="p-2 bg-blue-100 rounded-lg">
             <Building2 className="h-6 w-6 text-blue-600" />
-          </div>
+          </div> */}
           <div>
-            <h1 className="text-xl font-bold text-gray-900">CardGen</h1>
+            <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
+              <span>Visiting Link</span>
+              <ExternalLink className="h-6 w-6 text-blue-600 mb-[2px]" />
+            </h1>
             {/* <p className="text-sm text-gray-500">{userRole}</p> */}
             <p className="text-sm text-gray-700">Welcome, {authData.user?.username}</p>
           </div>

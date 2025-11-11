@@ -1497,7 +1497,7 @@ const CustomisedCardRenderer = ({ cardData, cardId, hiddenFields = [], customisa
                 <div className="text-lg font-semibold" style={{ color: textColors.heading }}>Affiliation & potential</div>
               </div>
               {normalized.affiliationLink && (
-                <a href={normalized.affiliationLink} target="_blank" rel="noreferrer" className="mt-1 px-3 py-[3px] rounded-2xl  bg-white/20 text-[10px] text-white text-center font-semibold hover:bg-blue-500 hover:text-white transition-colors duration-300 flex items-center justify-center w-fit"><span>Visit Us</span></a>
+                <a href={normalized.affiliationLink} target="_blank" rel="noreferrer" className="mt-1 px-3 py-[3px] rounded-2xl  bg-blue-500/60 text-[10px] text-white text-center font-semibold hover:bg-blue-500 hover:text-white transition-colors duration-300 flex items-center justify-center w-fit"><span>Visit Us</span></a>
               )}
             </div>
             {normalized.affiliationText && (

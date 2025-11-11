@@ -29,10 +29,10 @@ const LoginForm = ({ onLogin }) => {
       <div className="max-w-md w-full space-y-8">
         <div>
           <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Card Generator Login
+            Dashboard Login
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            Enter your admin credentials to access the card generator
+            Enter your admin credentials to access the Dashboard
           </p>
         </div>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
