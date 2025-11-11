@@ -12,6 +12,7 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    identifier: '',
     password: '',
     phone: '',
     businessType: ''
@@ -32,7 +33,7 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
     try {
       let response;
       if (isLogin) {
-        response = await loginUser(formData.email, formData.password);
+        response = await loginUser(formData.identifier || formData.email, formData.password);
       } else {
         response = await registerUser(formData);
       }
@@ -56,6 +57,7 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
     setFormData({
       name: '',
       email: '',
+      identifier: '',
       password: '',
       phone: '',
       businessType: ''
@@ -108,23 +110,43 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
             </div>
           )}
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Email Address
-            </label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <input
-                type="email"
-                name="email"
-                required
-                value={formData.email}
-                onChange={handleInputChange}
-                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Enter your email"
-              />
+          {isLogin ? (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Email or Phone Number
+              </label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <input
+                  type="text"
+                  name="identifier"
+                  required={isLogin}
+                  value={formData.identifier}
+                  onChange={handleInputChange}
+                  className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Enter your email or phone number"
+                />
+              </div>
             </div>
-          </div>
+          ) : (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Email Address
+              </label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="Enter your email"
+                />
+              </div>
+            </div>
+          )}
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">

@@ -21,7 +21,10 @@ export const registerUser = async (req, res) => {
       });
     }
 
-    const userExists = await User.findOne({ email });
+    const normalizedEmail = email.trim().toLowerCase();
+    const trimmedPhone = phone ? phone.trim() : undefined;
+
+    const userExists = await User.findOne({ email: normalizedEmail });
     if (userExists) {
       return res.status(400).json({ 
         success: false,
@@ -31,9 +34,9 @@ export const registerUser = async (req, res) => {
 
     const user = await User.create({ 
       name, 
-      email, 
+      email: normalizedEmail, 
       password,
-      phone: phone || undefined,
+      phone: trimmedPhone || undefined,
       businessType: businessType || undefined
     });
 
@@ -60,16 +63,50 @@ export const registerUser = async (req, res) => {
 // Login
 export const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, phone, identifier, password } = req.body;
 
-    if (!email || !password) {
+    const loginIdentifierRaw = identifier ?? email ?? phone;
+
+    if (!loginIdentifierRaw || !password) {
       return res.status(400).json({ 
         success: false,
-        error: "Email and password are required" 
+        error: "Email or phone and password are required" 
       });
     }
 
-    const user = await User.findOne({ email });
+    const loginIdentifier = String(loginIdentifierRaw).trim();
+    const normalizedEmail = loginIdentifier.toLowerCase();
+    const normalizedPhone = loginIdentifier.replace(/\s+/g, '');
+    const sanitizedPhone = loginIdentifier.replace(/[^\d]/g, '');
+
+    let user = null;
+
+    if (loginIdentifier.includes("@")) {
+      user = await User.findOne({ email: loginIdentifier });
+      if (!user) {
+        user = await User.findOne({ email: normalizedEmail });
+      }
+    } else {
+      const phoneQueries = [{ phone: loginIdentifier }];
+      if (normalizedPhone && normalizedPhone !== loginIdentifier) {
+        phoneQueries.push({ phone: normalizedPhone });
+      }
+      if (sanitizedPhone) {
+        phoneQueries.push({ phone: sanitizedPhone });
+        phoneQueries.push({ phone: `+${sanitizedPhone}` });
+      }
+      user = await User.findOne({ $or: phoneQueries });
+
+      // Fallback: some users might try using their email without @ or with spaces,
+      // attempt a relaxed email lookup if nothing found yet.
+      if (!user && normalizedEmail.includes("@")) {
+        user = await User.findOne({ email: normalizedEmail });
+        if (!user) {
+          user = await User.findOne({ email: loginIdentifier });
+        }
+      }
+    }
+
     if (user && user.password && (await user.matchPassword(password))) {
       res.json({
         success: true,
@@ -78,13 +115,14 @@ export const loginUser = async (req, res) => {
           _id: user._id,
           name: user.name,
           email: user.email,
+          phone: user.phone,
           token: generateToken(user._id)
         }
       });
     } else {
       res.status(401).json({ 
         success: false,
-        error: "Invalid email or password" 
+        error: "Invalid email/phone or password" 
       });
     }
   } catch (err) {

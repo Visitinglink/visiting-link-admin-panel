@@ -3,10 +3,10 @@ import bcrypt from "bcryptjs";
 
 const userSchema = new mongoose.Schema(
   {
-    name: { type: String, required: true },
-    email: { type: String, required: true, unique: true },
+    name: { type: String, required: true, trim: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     password: { type: String, required: false }, // Optional for users who don't need authentication
-    phone: { type: String, required: false },
+    phone: { type: String, required: false, trim: true },
     // Reference to inquiries sent by this user
     inquiries: [{
       type: mongoose.Schema.Types.ObjectId,
