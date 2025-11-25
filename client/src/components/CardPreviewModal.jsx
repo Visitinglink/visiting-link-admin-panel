@@ -11,6 +11,7 @@ const CardPreviewModal = ({
   cardData, 
   category, 
   template, 
+  categories = [],
   hiddenFields = [],
   cardId,
   onRefresh
@@ -18,6 +19,13 @@ const CardPreviewModal = ({
   const { error: showError, success: showSuccess } = useToast();
   const [actualCardData, setActualCardData] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [resolvedCategory, setResolvedCategory] = useState(category);
+  const [resolvedTemplate, setResolvedTemplate] = useState(template);
+
+  useEffect(() => {
+    setResolvedCategory(category);
+    setResolvedTemplate(template);
+  }, [category, template]);
 
   // Fetch actual card data when cardId is available
   useEffect(() => {
@@ -54,6 +62,31 @@ const CardPreviewModal = ({
 
     fetchCardData();
   }, [cardId, isOpen, showError]);
+
+  // Update derived category/template when actual card data arrives
+  useEffect(() => {
+    const categoryIdFromCard =
+      actualCardData?.card?.categoryId ||
+      actualCardData?.categoryId ||
+      category?.categoryId;
+
+    if (categoryIdFromCard && Array.isArray(categories) && categories.length > 0) {
+      const matchedCategory = categories.find(cat => cat.categoryId === categoryIdFromCard);
+      if (matchedCategory) {
+        setResolvedCategory(matchedCategory);
+        const templateIdFromCard =
+          actualCardData?.card?.templateId ||
+          actualCardData?.templateId ||
+          template?.templateId;
+        if (templateIdFromCard && Array.isArray(matchedCategory.templates)) {
+          const matchedTemplate = matchedCategory.templates.find(t => t.templateId === templateIdFromCard);
+          if (matchedTemplate) {
+            setResolvedTemplate(matchedTemplate);
+          }
+        }
+      }
+    }
+  }, [actualCardData, categories, category?.categoryId, template?.templateId]);
 
   // Debug logging
   // console.log('CardPreviewModal props:', {
@@ -95,6 +128,10 @@ const CardPreviewModal = ({
 
   if (!isOpen) return null;
 
+  const maskedShareableLink = actualCardData?.shareableLink
+    ? actualCardData.shareableLink.replace('https://teamserver.cloud', 'https://www.visitinglink.com')
+    : actualCardData?.shareableLink;
+
   const handleRefresh = () => {
     if (onRefresh) {
       onRefresh();
@@ -105,11 +142,14 @@ const CardPreviewModal = ({
   };
 
   const CopyToClipboard = () => {
-    navigator.clipboard.writeText(actualCardData?.shareableLink);
+    if (maskedShareableLink) {
+      navigator.clipboard.writeText(maskedShareableLink);
+    }
     showSuccess('Copied');
   };
 
-  const safeCategory = category || { categoryId: 'business', categoryName: 'Business' };
+  const safeCategory = resolvedCategory || category || { categoryId: 'business', categoryName: 'Business' };
+  const safeTemplate = resolvedTemplate || template;
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
@@ -163,7 +203,7 @@ const CardPreviewModal = ({
                   <CardRenderer
                     cardData={actualCardData.data}
                     category={safeCategory}
-                    template={template}
+                    template={safeTemplate}
                     hiddenFields={actualCardData.hiddenFields || []}
                     isCustom={!!actualCardData.isCustom}
                     customisations={actualCardData.customizations || {}}
@@ -172,7 +212,7 @@ const CardPreviewModal = ({
                   <CardRenderer
                     cardData={cardData}
                     category={safeCategory}
-                    template={template}
+                    template={safeTemplate}
                     hiddenFields={hiddenFields}
                     isCustom={!!inquiry?.isCustom}
                     customisations={inquiry?.customizations || {}}
@@ -211,12 +251,12 @@ const CardPreviewModal = ({
                   </div> */}
                   <div>
                     <span className="font-medium text-gray-700">Shareable Link:</span>
-                    <a href={actualCardData?.shareableLink} className="ml-2 text-blue-600 hover:text-blue-800">
+                    <a href={maskedShareableLink} className="ml-2 text-blue-600 hover:text-blue-800">
                       Link
                     </a>
                     <Copy onClick={CopyToClipboard} className="ml-2 text-gray-600 hover:text-gray-800 w-4 h-4 inline-block" />
                   </div>
-                  <div>
+                  {/* <div>
                     <span className="font-medium text-gray-700">QR Code:</span>
                     <div className="ml-2">
                       {actualCardData?.qrCode ? (
@@ -229,7 +269,7 @@ const CardPreviewModal = ({
                         <span className="text-gray-500">Not available</span>
                       )}
                     </div>
-                  </div>
+                  </div> */}
                 </div>
               </div>
 

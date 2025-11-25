@@ -232,4 +232,44 @@ export const deleteMultipleMedia = async (req, res) => {
   }
 };
 
+export const renameFolder = async (req, res) => {
+  try {
+    const { oldFolder, newFolder } = req.body || {};
+
+    if (!oldFolder || !newFolder) {
+      return res.status(400).json({ error: 'Both oldFolder and newFolder are required' });
+    }
+
+    const trimmedOld = String(oldFolder).trim();
+    const trimmedNew = String(newFolder).trim();
+
+    if (!trimmedOld || !trimmedNew) {
+      return res.status(400).json({ error: 'Folder names cannot be empty' });
+    }
+
+    if (trimmedOld === trimmedNew) {
+      return res.status(400).json({ error: 'New folder name must be different' });
+    }
+
+    const disallowed = ['..'];
+    if (disallowed.some(token => trimmedNew.includes(token))) {
+      return res.status(400).json({ error: 'Invalid folder name' });
+    }
+
+    const result = await Media.updateMany(
+      { folder: trimmedOld },
+      { folder: trimmedNew }
+    );
+
+    return res.json({
+      success: true,
+      message: 'Folder renamed successfully',
+      modifiedCount: result.modifiedCount
+    });
+  } catch (err) {
+    console.error('Rename folder error:', err);
+    return res.status(500).json({ error: 'Rename error', details: err.message });
+  }
+};
+
 

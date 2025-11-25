@@ -126,14 +126,19 @@ export const createInquiry = async (req, res) => {
       });
     }
     
-    // Update user info if provided
-    if (phone && phone !== user.phone) {
-      user.phone = phone;
+    // Update user info only when it's missing (avoid overriding login identifiers)
+    let userUpdated = false;
+    const normalizedPhone = typeof phone === 'string' ? phone.trim() : phone;
+    if (normalizedPhone && !user.phone) {
+      user.phone = normalizedPhone;
+      userUpdated = true;
     }
-    if (businessType && businessType !== user.businessType) {
-      user.businessType = businessType;
+    const normalizedBusinessType = typeof businessType === 'string' ? businessType.trim() : businessType;
+    if (normalizedBusinessType && !user.businessType) {
+      user.businessType = normalizedBusinessType;
+      userUpdated = true;
     }
-    if (phone || businessType) {
+    if (userUpdated) {
       await user.save();
     }
     

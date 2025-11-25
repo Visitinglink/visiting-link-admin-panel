@@ -21,6 +21,14 @@ export async function deleteMultipleMedia(ids) {
   });
 }
 
+export async function renameFolder(oldFolder, newFolder) {
+  return authenticatedFetch(`/media/rename-folder`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ oldFolder, newFolder })
+  });
+}
+
 export async function uploadMedia({ file, type, customFolder }) {
   const form = new FormData();
   form.append('file', file);
@@ -46,5 +54,4 @@ export async function uploadMultipleMedia({ files, type, customFolder }) {
     headers: {} // let browser set multipart boundary
   });
 }
-
 

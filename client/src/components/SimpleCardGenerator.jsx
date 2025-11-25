@@ -658,7 +658,8 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
       const resp = await getCardById(inquiry.cardId);
       const card = resp.card || resp;
       const link = resp.shareableLink || resp.publicUrl || card?.shareableLink || card?.publicUrl || `/cards/${inquiry.cardId}`;
-      window.open(link, '_blank', 'noopener');
+      const maskedLink = link.replace('https://teamserver.cloud', 'https://www.visitinglink.com');
+      window.open(maskedLink, '_blank', 'noopener');
     } catch (e) {
       // Fallback to app route if API fails
       if (inquiry?.cardId) {

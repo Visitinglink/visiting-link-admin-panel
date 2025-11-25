@@ -1,6 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import { listMedia, deleteMedia, deleteMultipleMedia } from '../api/media';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { listMedia, deleteMedia, deleteMultipleMedia, renameFolder as renameFolderApi } from '../api/media';
 import { useToast } from '../contexts/ToastContext';
+
+const splitFolderParts = (folder = '') => folder.split('/').filter(Boolean);
+const getFolderLabel = (folder = '') => {
+  const parts = splitFolderParts(folder);
+  return parts.length ? parts[parts.length - 1] : folder;
+};
+const getFolderDepth = (folder = '') => {
+  const parts = splitFolderParts(folder);
+  return parts.length > 0 ? parts.length - 1 : 0;
+};
 
 const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentFolder: propCurrentFolder }) => {
   const { success: showSuccess, error: showError } = useToast();
@@ -14,6 +24,10 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
   const [deletingId, setDeletingId] = useState(null);
   const [showCreateFolder, setShowCreateFolder] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
+  const [showRenameFolder, setShowRenameFolder] = useState(false);
+  const [folderToRename, setFolderToRename] = useState('');
+  const [renameFolderName, setRenameFolderName] = useState('');
+  const [renamingFolder, setRenamingFolder] = useState(false);
   const [selectedItems, setSelectedItems] = useState(new Set());
   const [pinnedFolders, setPinnedFolders] = useState(() => {
     try {
@@ -85,6 +99,43 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
     }
   };
 
+  const openRenameFolderModal = (folder) => {
+    setFolderToRename(folder);
+    setRenameFolderName(folder);
+    setShowRenameFolder(true);
+  };
+
+  const handleRenameFolder = async () => {
+    if (!renameFolderName.trim()) {
+      showError('Folder name cannot be empty');
+      return;
+    }
+
+    const trimmedNewName = renameFolderName.trim();
+    if (trimmedNewName === folderToRename) {
+      setShowRenameFolder(false);
+      return;
+    }
+
+    try {
+      setRenamingFolder(true);
+      await renameFolderApi(folderToRename, trimmedNewName);
+      showSuccess('Folder renamed successfully');
+      setShowRenameFolder(false);
+      setFolderToRename('');
+      setRenameFolderName('');
+      if (currentFolder === folderToRename) {
+        handleFolderChange(trimmedNewName);
+      } else {
+        load();
+      }
+    } catch (err) {
+      showError(err.message || 'Failed to rename folder');
+    } finally {
+      setRenamingFolder(false);
+    }
+  };
+
   const togglePin = (folder) => {
     const newPinned = new Set(pinnedFolders);
     if (newPinned.has(folder)) {
@@ -115,14 +166,117 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
 
   useEffect(() => { load(); }, [activeTab, currentFolder, q]);
 
-  // Sort folders: pinned first, then alphabetically
-  const sortedFolders = [...folders].filter(f => f).sort((a, b) => {
-    const aPinned = pinnedFolders.has(a);
-    const bPinned = pinnedFolders.has(b);
-    if (aPinned && !bPinned) return -1;
-    if (!aPinned && bPinned) return 1;
-    return a.localeCompare(b);
-  });
+  const actualFoldersSet = useMemo(() => {
+    return new Set((folders || []).filter(Boolean));
+  }, [folders]);
+
+  const uniqueFolders = useMemo(() => {
+    const set = new Set();
+    actualFoldersSet.forEach(folder => {
+      const parts = splitFolderParts(folder);
+      let path = '';
+      parts.forEach(part => {
+        path = path ? `${path}/${part}` : part;
+        set.add(path);
+      });
+    });
+    return Array.from(set);
+  }, [actualFoldersSet]);
+
+  // Sort folders (for pinned section) alphabetically
+  const sortedFolders = useMemo(() => {
+    return [...(folders || [])]
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b));
+  }, [folders]);
+
+  const getImmediateChildren = useCallback((parentPath = '') => {
+    const childrenSet = new Set();
+    if (!parentPath) {
+      uniqueFolders.forEach(folder => {
+        const child = folder.split('/')[0];
+        if (child) childrenSet.add(child);
+      });
+    } else {
+      const prefix = `${parentPath}/`;
+      uniqueFolders.forEach(folder => {
+        if (folder.startsWith(prefix)) {
+          const remainder = folder.slice(prefix.length);
+          if (!remainder) return;
+          const childSegment = remainder.split('/')[0];
+          if (childSegment) {
+            childrenSet.add(`${parentPath}/${childSegment}`);
+          }
+        }
+      });
+    }
+    return Array.from(childrenSet).sort((a, b) => a.localeCompare(b));
+  }, [uniqueFolders]);
+
+  const rootFolders = useMemo(() => getImmediateChildren(''), [getImmediateChildren]);
+
+  const renderFolderNode = (folderPath, depth = 0) => {
+    const label = getFolderLabel(folderPath);
+    const isActive = currentFolder === folderPath;
+    const branchOpen = currentFolder && (currentFolder === folderPath || currentFolder.startsWith(`${folderPath}/`));
+    const children = getImmediateChildren(folderPath);
+    const canModifyFolder = actualFoldersSet.has(folderPath);
+    const paddingLeft = depth > 0 ? { paddingLeft: `${12 + depth * 12}px` } : {};
+
+    return (
+      <div key={folderPath}>
+        <button
+          onClick={() => handleFolderChange(folderPath)}
+          className={`w-full text-left px-3 py-2.5 rounded-md flex items-center justify-between group transition-colors ${
+            isActive
+              ? 'bg-blue-500 text-white shadow-sm'
+              : 'text-gray-700 hover:bg-gray-200'
+          }`}
+          style={paddingLeft}
+        >
+          <div className="flex items-center gap-2.5 flex-1 min-w-0">
+            <svg className={`w-5 h-5 flex-shrink-0 ${isActive ? 'text-white' : 'text-gray-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+            </svg>
+            <span className="text-sm truncate font-medium" title={folderPath}>{label}</span>
+          </div>
+          {canModifyFolder && (
+            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100">
+              <button
+                onClick={(e) => { e.stopPropagation(); togglePin(folderPath); }}
+                className={`${isActive ? 'hover:bg-blue-600' : 'hover:bg-gray-300'} p-1 rounded transition-all`}
+                title={pinnedFolders.has(folderPath) ? 'Unpin folder' : 'Pin folder'}
+              >
+                <svg
+                  className={`w-4 h-4 ${pinnedFolders.has(folderPath) ? (isActive ? 'text-white' : 'text-yellow-600') : (isActive ? 'text-white' : 'text-gray-400')}`}
+                  fill={pinnedFolders.has(folderPath) ? 'currentColor' : 'none'}
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                </svg>
+              </button>
+              <button
+                onClick={(e) => { e.stopPropagation(); openRenameFolderModal(folderPath); }}
+                className={`${isActive ? 'hover:bg-blue-600' : 'hover:bg-gray-300'} p-1 rounded transition-all`}
+                title="Rename folder"
+              >
+                <svg className={`w-4 h-4 ${isActive ? 'text-white' : 'text-gray-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 16.5V21h4.5l11-11-4.5-4.5-11 11z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 5.5l3.5 3.5" />
+                </svg>
+              </button>
+            </div>
+          )}
+        </button>
+        {branchOpen && children.length > 0 && (
+          <div className="space-y-0.5">
+            {children.map(child => renderFolderNode(child, depth + 1))}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="flex flex-1 overflow-hidden bg-gray-50">
@@ -208,64 +362,47 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
                       </svg>
                       <span className="text-sm truncate font-medium">{folder}</span>
                     </div>
-                    <button
-                      onClick={(e) => { e.stopPropagation(); togglePin(folder); }}
-                      className={`opacity-0 group-hover:opacity-100 p-1 rounded transition-all ${
-                        currentFolder === folder 
-                          ? 'hover:bg-blue-600' 
-                          : 'hover:bg-gray-300'
-                      }`}
-                      title="Unpin"
-                    >
-                      <svg className={`w-4 h-4 ${currentFolder === folder ? 'text-white' : 'text-yellow-600'}`} fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
-                    </button>
+                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100">
+                      <button
+                        onClick={(e) => { e.stopPropagation(); togglePin(folder); }}
+                        className={`p-1 rounded transition-all ${
+                          currentFolder === folder 
+                            ? 'hover:bg-blue-600' 
+                            : 'hover:bg-gray-300'
+                        }`}
+                        title="Unpin folder"
+                      >
+                        <svg className={`w-4 h-4 ${currentFolder === folder ? 'text-white' : 'text-yellow-600'}`} fill="currentColor" viewBox="0 0 20 20">
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                        </svg>
+                      </button>
+                      {actualFoldersSet.has(folder) && (
+                        <button
+                          onClick={(e) => { e.stopPropagation(); openRenameFolderModal(folder); }}
+                          className={`p-1 rounded transition-all ${
+                            currentFolder === folder 
+                              ? 'hover:bg-blue-600' 
+                              : 'hover:bg-gray-300'
+                          }`}
+                          title="Rename folder"
+                        >
+                          <svg className={`w-4 h-4 ${currentFolder === folder ? 'text-white' : 'text-gray-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 16.5V21h4.5l11-11-4.5-4.5-11 11z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 5.5l3.5 3.5" />
+                          </svg>
+                        </button>
+                      )}
+                    </div>
                   </button>
                 ))}
               </>
             )}
 
             {/* Regular Folders */}
-            {sortedFolders.filter(f => !pinnedFolders.has(f)).length > 0 && (
-              <>
-                {sortedFolders.filter(f => !pinnedFolders.has(f)).length > 0 && pinnedFolders.size > 0 && (
-                  <div className="px-3 py-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mt-3 mb-1">
-                    Folders
-                  </div>
-                )}
-                {sortedFolders.filter(f => !pinnedFolders.has(f)).map(folder => (
-                  <button
-                    key={folder}
-                    onClick={() => handleFolderChange(folder)}
-                    className={`w-full text-left px-3 py-2.5 rounded-md flex items-center justify-between group transition-colors ${
-                      currentFolder === folder 
-                        ? 'bg-blue-500 text-white shadow-sm' 
-                        : 'text-gray-700 hover:bg-gray-200'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                      <svg className={`w-5 h-5 flex-shrink-0 ${currentFolder === folder ? 'text-white' : 'text-gray-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-                      </svg>
-                      <span className="text-sm truncate font-medium">{folder}</span>
-                    </div>
-                    <button
-                      onClick={(e) => { e.stopPropagation(); togglePin(folder); }}
-                      className={`opacity-0 group-hover:opacity-100 p-1 rounded transition-all ${
-                        currentFolder === folder 
-                          ? 'hover:bg-blue-600' 
-                          : 'hover:bg-gray-300'
-                      }`}
-                      title="Pin folder"
-                    >
-                      <svg className={`w-4 h-4 ${currentFolder === folder ? 'text-white' : 'text-gray-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                      </svg>
-                    </button>
-                  </button>
-                ))}
-              </>
+            {rootFolders.length > 0 && (
+              <div className="mt-3 space-y-0.5">
+                {rootFolders.map(folder => renderFolderNode(folder, 0))}
+              </div>
             )}
           </div>
         </div>
@@ -449,6 +586,104 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
                 }`}
               >
                 Create Folder
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Rename Folder Modal */}
+      {showRenameFolder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setShowRenameFolder(false)} />
+          <div className="bg-white rounded-lg p-6 max-w-md mx-4 relative">
+            <h3 className="text-lg font-semibold mb-4">Rename Folder</h3>
+            <p className="text-gray-600 mb-4">
+              Enter a new name for <span className="font-medium">{folderToRename}</span>.
+            </p>
+            <input
+              type="text"
+              value={renameFolderName}
+              onChange={(e) => setRenameFolderName(e.target.value)}
+              placeholder="New folder name"
+              className="w-full px-3 py-2 border rounded mb-4"
+              autoFocus
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && renameFolderName.trim()) {
+                  handleRenameFolder();
+                }
+              }}
+            />
+            <div className="flex space-x-3 justify-end">
+              <button
+                onClick={() => {
+                  setShowRenameFolder(false);
+                  setFolderToRename('');
+                  setRenameFolderName('');
+                }}
+                className="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleRenameFolder}
+                disabled={!renameFolderName.trim() || renamingFolder}
+                className={`px-4 py-2 rounded ${
+                  !renameFolderName.trim() || renamingFolder
+                    ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
+                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                }`}
+              >
+                {renamingFolder ? 'Renaming...' : 'Rename'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Rename Folder Modal */}
+      {showRenameFolder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setShowRenameFolder(false)} />
+          <div className="bg-white rounded-lg p-6 max-w-md mx-4 relative">
+            <h3 className="text-lg font-semibold mb-4">Rename Folder</h3>
+            <p className="text-gray-600 mb-4">
+              Enter a new name for <span className="font-medium">{folderToRename}</span>.
+            </p>
+            <input
+              type="text"
+              value={renameFolderName}
+              onChange={(e) => setRenameFolderName(e.target.value)}
+              placeholder="New folder name"
+              className="w-full px-3 py-2 border rounded mb-4"
+              autoFocus
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && renameFolderName.trim()) {
+                  handleRenameFolder();
+                }
+              }}
+            />
+            <div className="flex space-x-3 justify-end">
+              <button
+                onClick={() => {
+                  setShowRenameFolder(false);
+                  setFolderToRename('');
+                  setRenameFolderName('');
+                }}
+                className="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleRenameFolder}
+                disabled={!renameFolderName.trim() || renamingFolder}
+                className={`px-4 py-2 rounded ${
+                  !renameFolderName.trim() || renamingFolder
+                    ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
+                    : 'bg-blue-600 text-white hover:bg-blue-700'
+                }`}
+              >
+                {renamingFolder ? 'Renaming...' : 'Rename'}
               </button>
             </div>
           </div>

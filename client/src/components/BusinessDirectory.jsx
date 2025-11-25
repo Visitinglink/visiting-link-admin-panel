@@ -509,7 +509,7 @@ const BusinessDirectory = ({ onEditCard }) => {
                     </td>
                     <td className="py-4 px-6">
                       <div className="text-sm text-gray-600">
-                        <div>{inquiry.email}</div>
+                        {/* <div>{inquiry.email}</div> */}
                         <div>{inquiry.phone}</div>
                     </div>
                   </td>
@@ -599,6 +599,7 @@ const BusinessDirectory = ({ onEditCard }) => {
         <CardPreviewModal
           isOpen={showPreview}
           onClose={handleClosePreview}
+          categories={categories}
           inquiry={previewInquiry}
           cardData={previewInquiry.generatedCard?.data || {}}
           category={(() => {
