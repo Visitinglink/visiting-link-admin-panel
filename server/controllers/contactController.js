@@ -22,7 +22,7 @@ export const createContact = async (req, res) => {
       });
     }
 
-    const { userId, name, email, phone, company, designation, notes } = req.body;
+    const { userId, name, email, phone, whatsapp, notes } = req.body;
 
     if (!userId || !name) {
       return res.status(400).json({
@@ -52,8 +52,7 @@ export const createContact = async (req, res) => {
       name,
       email,
       phone,
-      company,
-      designation,
+      whatsapp,
       notes,
     });
 
@@ -94,7 +93,7 @@ export const getContactsByUser = async (req, res) => {
         { name: { $regex: search, $options: "i" } },
         { email: { $regex: search, $options: "i" } },
         { phone: { $regex: search, $options: "i" } },
-        { company: { $regex: search, $options: "i" } },
+        { whatsapp: { $regex: search, $options: "i" } },
       ];
     }
 
@@ -153,7 +152,7 @@ export const updateContact = async (req, res) => {
       });
     }
 
-    const allowedFields = ["name", "email", "phone", "company", "designation", "notes"];
+    const allowedFields = ["name", "email", "phone", "whatsapp", "notes"];
     allowedFields.forEach((field) => {
       if (field in updates) {
         contact[field] = updates[field];

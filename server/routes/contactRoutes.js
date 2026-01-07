@@ -19,8 +19,7 @@ const contactValidation = [
     .withMessage("name must be between 2 and 120 characters"),
   body("email").optional().isEmail().withMessage("email must be valid"),
   body("phone").optional().isString(),
-  body("company").optional().isString(),
-  body("designation").optional().isString(),
+  body("whatsapp").optional().isString(),
   body("notes").optional().isString(),
 ];
 
