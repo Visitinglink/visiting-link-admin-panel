@@ -47,14 +47,17 @@ export const createContact = async (req, res) => {
       });
     }
 
-    const contact = await Contact.create({
+    // Build contact object, explicitly including whatsapp if provided
+    const contactData = {
       userId,
       name,
-      email,
-      phone,
-      whatsapp,
-      notes,
-    });
+      email: email || undefined,
+      phone: phone || undefined,
+      whatsapp: whatsapp || undefined,  // Explicitly include whatsapp
+      notes: notes || undefined,
+    };
+
+    const contact = await Contact.create(contactData);
 
     res.status(201).json({
       success: true,
