@@ -239,7 +239,7 @@ const EcommerceCard = ({ cardData, hiddenFields = [], cardId }) => {
       )}
 
       {/* Certifications */}
-      {!isFieldHidden('certifications') && (cardData.certificationsText || cardData.certifications.length > 0) && (
+      {!isFieldHidden('certifications') && (cardData.certificationsText || (Array.isArray(cardData.certifications) && cardData.certifications.length > 0)) && (
         <div className="mb-6 pt-4 border-t border-purple-200">
           <div className="flex items-center mb-2">
             <h4 className="text-xl font-bold text-black flex items-center">

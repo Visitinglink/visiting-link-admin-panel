@@ -1,20 +1,20 @@
-import React, { useState, useEffect } from 'react';
-import { X, Eye, RefreshCw, Copy } from 'lucide-react';
-import CardRenderer from './CardRenderer';
-import { useToast } from '../contexts/ToastContext';
-import { getCardById } from '../api/cards';
+import React, { useState, useEffect } from "react";
+import { X, Eye, RefreshCw, Copy } from "lucide-react";
+import CardRenderer from "./CardRenderer";
+import { useToast } from "../contexts/ToastContext";
+import { getCardById } from "../api/cards";
 
-const CardPreviewModal = ({ 
-  isOpen, 
-  onClose, 
-  inquiry, 
-  cardData, 
-  category, 
-  template, 
+const CardPreviewModal = ({
+  isOpen,
+  onClose,
+  inquiry,
+  cardData,
+  category,
+  template,
   categories = [],
   hiddenFields = [],
   cardId,
-  onRefresh
+  onRefresh,
 }) => {
   const { error: showError, success: showSuccess } = useToast();
   const [actualCardData, setActualCardData] = useState(null);
@@ -31,7 +31,7 @@ const CardPreviewModal = ({
   useEffect(() => {
     const fetchCardData = async () => {
       if (!cardId || !isOpen) return;
-      
+
       setLoading(true);
       try {
         // console.log('Fetching card data for cardId:', cardId);
@@ -42,11 +42,15 @@ const CardPreviewModal = ({
         // console.log('Extracted card data:', card);
         // console.log('Card data field:', card.data);
         // console.log('Card data type:', typeof card.data);
-        
+
         // Check for problematic data in the card data
-        if (card.data && typeof card.data === 'object') {
+        if (card.data && typeof card.data === "object") {
           Object.entries(card.data).forEach(([key, value]) => {
-            if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+            if (
+              typeof value === "object" &&
+              value !== null &&
+              !Array.isArray(value)
+            ) {
               // console.log(`Warning: Card data field '${key}' is an object:`, value);
             }
           });
@@ -54,7 +58,7 @@ const CardPreviewModal = ({
         setActualCardData(card);
       } catch (error) {
         // console.error('Error fetching card data:', error);
-        showError('Failed to load card data');
+        showError("Failed to load card data");
       } finally {
         setLoading(false);
       }
@@ -70,8 +74,14 @@ const CardPreviewModal = ({
       actualCardData?.categoryId ||
       category?.categoryId;
 
-    if (categoryIdFromCard && Array.isArray(categories) && categories.length > 0) {
-      const matchedCategory = categories.find(cat => cat.categoryId === categoryIdFromCard);
+    if (
+      categoryIdFromCard &&
+      Array.isArray(categories) &&
+      categories.length > 0
+    ) {
+      const matchedCategory = categories.find(
+        (cat) => cat.categoryId === categoryIdFromCard
+      );
       if (matchedCategory) {
         setResolvedCategory(matchedCategory);
         const templateIdFromCard =
@@ -79,7 +89,9 @@ const CardPreviewModal = ({
           actualCardData?.templateId ||
           template?.templateId;
         if (templateIdFromCard && Array.isArray(matchedCategory.templates)) {
-          const matchedTemplate = matchedCategory.templates.find(t => t.templateId === templateIdFromCard);
+          const matchedTemplate = matchedCategory.templates.find(
+            (t) => t.templateId === templateIdFromCard
+          );
           if (matchedTemplate) {
             setResolvedTemplate(matchedTemplate);
           }
@@ -99,20 +111,28 @@ const CardPreviewModal = ({
   //   cardId,
   //   actualCardData
   // });
-  
+
   // Check for problematic data types in cardData
-  if (cardData && typeof cardData === 'object') {
+  if (cardData && typeof cardData === "object") {
     Object.entries(cardData).forEach(([key, value]) => {
-      if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+      if (
+        typeof value === "object" &&
+        value !== null &&
+        !Array.isArray(value)
+      ) {
         // console.log(`Warning: CardPreviewModal cardData field '${key}' is an object:`, value);
       }
     });
   }
-  
+
   // Check for problematic data types in actualCardData
-  if (actualCardData?.data && typeof actualCardData.data === 'object') {
+  if (actualCardData?.data && typeof actualCardData.data === "object") {
     Object.entries(actualCardData.data).forEach(([key, value]) => {
-      if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+      if (
+        typeof value === "object" &&
+        value !== null &&
+        !Array.isArray(value)
+      ) {
         // console.log(`Warning: CardPreviewModal actualCardData.data field '${key}' is an object:`, value);
       }
     });
@@ -120,7 +140,7 @@ const CardPreviewModal = ({
 
   // Validate required props
   if (!inquiry) {
-    showError('No inquiry data available for preview');
+    showError("No inquiry data available for preview");
     return null;
   }
 
@@ -129,7 +149,10 @@ const CardPreviewModal = ({
   if (!isOpen) return null;
 
   const maskedShareableLink = actualCardData?.shareableLink
-    ? actualCardData.shareableLink.replace('https://teamserver.cloud', 'https://www.visitinglink.com')
+    ? actualCardData.shareableLink.replace(
+        "https://teamserver.cloud",
+        "https://www.visitinglink.com"
+      )
     : actualCardData?.shareableLink;
 
   const handleRefresh = () => {
@@ -145,20 +168,54 @@ const CardPreviewModal = ({
     if (maskedShareableLink) {
       navigator.clipboard.writeText(maskedShareableLink);
     }
-    showSuccess('Copied');
+    showSuccess("Copied");
   };
 
-  const safeCategory = resolvedCategory || category || { categoryId: 'business', categoryName: 'Business' };
+  // Better fallback that handles link-pro and other categories
+  const getDefaultCategory = () => {
+    // Try to get category from actualCardData first
+    const categoryIdFromData =
+      actualCardData?.card?.categoryId ||
+      actualCardData?.categoryId ||
+      category?.categoryId;
+
+    if (
+      categoryIdFromData &&
+      Array.isArray(categories) &&
+      categories.length > 0
+    ) {
+      const found = categories.find(
+        (cat) => cat.categoryId === categoryIdFromData
+      );
+      if (found) return found;
+    }
+
+    // Fallback to provided category
+    if (category) return category;
+
+    // Last resort: try to find link-pro or default to first category
+    const linkProCategory = categories.find(
+      (cat) => cat.categoryId === "link-pro"
+    );
+    if (linkProCategory) return linkProCategory;
+
+    // Default fallback
+    return (
+      categories[0] || { categoryId: "business", categoryName: "Business" }
+    );
+  };
+
+  const safeCategory = resolvedCategory || getDefaultCategory();
   const safeTemplate = resolvedTemplate || template;
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       {/* Backdrop */}
-      <div 
+      <div
         className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
         onClick={onClose}
       />
-      
+
       {/* Modal */}
       <div className="flex min-h-full items-center justify-center p-4">
         <div className="relative bg-white rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
@@ -167,9 +224,11 @@ const CardPreviewModal = ({
             <div className="flex items-center space-x-3">
               <Eye className="h-6 w-6 text-blue-600" />
               <div>
-                <h2 className="text-xl font-semibold text-gray-900">Card Preview</h2>
+                <h2 className="text-xl font-semibold text-gray-900">
+                  Card Preview
+                </h2>
                 <p className="text-sm text-gray-600">
-                  {inquiry?.name} - {safeCategory?.categoryName || 'Business'}
+                  {inquiry?.name} - {safeCategory?.categoryName || "Business"}
                 </p>
               </div>
             </div>
@@ -200,47 +259,85 @@ const CardPreviewModal = ({
                     <p>Loading card data...</p>
                   </div>
                 ) : actualCardData && actualCardData.data ? (
-                  <CardRenderer
-                    cardData={actualCardData.data}
-                    category={safeCategory}
-                    template={safeTemplate}
-                    hiddenFields={actualCardData.hiddenFields || []}
-                    isCustom={!!actualCardData.isCustom}
-                    customisations={actualCardData.customizations || {}}
-                  />
+                  (() => {
+                    // Debug: Log category resolution
+                    console.log(
+                      "CardPreviewModal - actualCardData:",
+                      actualCardData
+                    );
+                    console.log(
+                      "CardPreviewModal - safeCategory:",
+                      safeCategory
+                    );
+                    console.log(
+                      "CardPreviewModal - categoryId from card:",
+                      actualCardData.card?.categoryId ||
+                        actualCardData.categoryId
+                    );
+                    return (
+                      <CardRenderer
+                        cardData={actualCardData.data}
+                        category={safeCategory}
+                        template={safeTemplate}
+                        hiddenFields={actualCardData.hiddenFields || []}
+                        isCustom={!!actualCardData.isCustom}
+                        customisations={actualCardData.customizations || {}}
+                      />
+                    );
+                  })()
                 ) : cardData && Object.keys(cardData).length > 0 ? (
-                  <CardRenderer
-                    cardData={cardData}
-                    category={safeCategory}
-                    template={safeTemplate}
-                    hiddenFields={hiddenFields}
-                    isCustom={!!inquiry?.isCustom}
-                    customisations={inquiry?.customizations || {}}
-                  />
+                  (() => {
+                    // Debug: Log category resolution
+                    console.log("CardPreviewModal - Using cardData prop");
+                    console.log(
+                      "CardPreviewModal - safeCategory:",
+                      safeCategory
+                    );
+                    return (
+                      <CardRenderer
+                        cardData={cardData}
+                        category={safeCategory}
+                        template={safeTemplate}
+                        hiddenFields={hiddenFields}
+                        isCustom={!!inquiry?.isCustom}
+                        customisations={inquiry?.customizations || {}}
+                      />
+                    );
+                  })()
                 ) : (
                   <div className="bg-gray-100 p-8 rounded-lg text-center text-gray-500">
                     <p>No card data available for preview</p>
-                    <p className="text-sm mt-2">Card may not be fully generated yet</p>
+                    <p className="text-sm mt-2">
+                      Card may not be fully generated yet
+                    </p>
                   </div>
                 )}
               </div>
 
               {/* Card Details */}
               <div className="bg-gray-50 rounded-lg p-4">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">Card Details</h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-3">
+                  Card Details
+                </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                   <div>
                     <span className="font-medium text-gray-700">Category:</span>
-                    <span className="ml-2 text-gray-600">{safeCategory?.categoryName || 'Business'}</span>
+                    <span className="ml-2 text-gray-600">
+                      {safeCategory?.categoryName || "Business"}
+                    </span>
                   </div>
                   {/* <div>
                     <span className="font-medium text-gray-700">Template:</span>
                     <span className="ml-2 text-gray-600">{template?.name || 'Default'}</span>
                   </div> */}
                   <div>
-                    <span className="font-medium text-gray-700">Hidden Fields:</span>
+                    <span className="font-medium text-gray-700">
+                      Hidden Fields:
+                    </span>
                     <span className="ml-2 text-gray-600">
-                      {actualCardData?.hiddenFields.length > 0 ? actualCardData?.hiddenFields.join(', ') : 'None'}
+                      {actualCardData?.hiddenFields.length > 0
+                        ? actualCardData?.hiddenFields.join(", ")
+                        : "None"}
                     </span>
                   </div>
                   {/* <div>
@@ -250,11 +347,19 @@ const CardPreviewModal = ({
                     </span>
                   </div> */}
                   <div>
-                    <span className="font-medium text-gray-700">Shareable Link:</span>
-                    <a href={maskedShareableLink} className="ml-2 text-blue-600 hover:text-blue-800">
+                    <span className="font-medium text-gray-700">
+                      Shareable Link:
+                    </span>
+                    <a
+                      href={maskedShareableLink}
+                      className="ml-2 text-blue-600 hover:text-blue-800"
+                    >
                       Link
                     </a>
-                    <Copy onClick={CopyToClipboard} className="ml-2 text-gray-600 hover:text-gray-800 w-4 h-4 inline-block" />
+                    <Copy
+                      onClick={CopyToClipboard}
+                      className="ml-2 text-gray-600 hover:text-gray-800 w-4 h-4 inline-block"
+                    />
                   </div>
                   {/* <div>
                     <span className="font-medium text-gray-700">QR Code:</span>

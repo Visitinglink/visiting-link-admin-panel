@@ -1,391 +1,571 @@
 // Card schemas for different card types
 export const cardSchemas = {
-  'makeup-artist': {
-    name: 'Makeup Artist',
+  "makeup-artist": {
+    name: "Makeup Artist",
     fields: {
       // Basic Info
-      profileImage: { type: 'image', label: 'Profile Image', required: false },
-      companyName: { type: 'text', label: 'Company Name', required: true },
-      tagline: { type: 'text', label: 'Tagline', required: false },
-      aboutUs: { type: 'textarea', label: 'About Us', required: false },
+      profileImage: { type: "image", label: "Profile Image", required: false },
+      companyName: { type: "text", label: "Company Name", required: true },
+      tagline: { type: "text", label: "Tagline", required: false },
+      aboutUs: { type: "textarea", label: "About Us", required: false },
 
       // Features
       features: {
-        type: 'array',
-        label: 'Features',
+        type: "array",
+        label: "Features",
         itemSchema: {
-          title: { type: 'text', label: 'Feature Title', required: true },
-          description: { type: 'text', label: 'Feature Description', required: false },
-          image: { type: 'image', label: 'Feature Image', required: false }
+          title: { type: "text", label: "Feature Title", required: true },
+          description: {
+            type: "text",
+            label: "Feature Description",
+            required: false,
+          },
+          image: { type: "image", label: "Feature Image", required: false },
         },
-        required: false
+        required: false,
       },
 
       // Certifications
-      certifications: { type: 'array', label: 'Certifications', itemType: 'text', required: false },
-      certificationsText: { type: 'text', label: 'Certification Description', required: false },
-            
-      // Work & Services
-      workImages: { type: 'array', label: 'Work Images', itemType: 'image', required: false },
-      services: { 
-        type: 'array', 
-        label: 'Services', 
-        itemSchema: {
-          serviceName: { type: 'text', label: 'Service Name', required: true },
-          serviceDescription: { type: 'textarea', label: 'Service Description', required: false },
-          serviceImage: { type: 'image', label: 'Service Image', required: false },
-          price: { type: 'text', label: 'Price', required: false }
-        },
-        required: false 
+      certifications: {
+        type: "array",
+        label: "Certifications",
+        itemType: "text",
+        required: false,
       },
-      
-      // Social & Clients
-      socialLinks: {
-        type: 'object',
-        label: 'Social Links',
-        schema: {
-          instagram: { type: 'url', label: 'Instagram URL', required: false },
-          linkedin: { type: 'url', label: 'LinkedIn URL', required: false },
-          facebook: { type: 'url', label: 'Facebook URL', required: false }
-        },
-        required: false
-      },
-      clientLogos: { type: 'array', label: 'Client Logos', itemType: 'image', required: false },
-
-      
-      // Contact Info
-      email: { type: 'email', label: 'Email', required: false },
-      phoneNumber: { type: 'tel', label: 'Phone Number', required: false },
-      website: { type: 'url', label: 'Website', required: false },
-      address: { type: 'textarea', label: 'Address', required: false },
-      mapEmbedLink: { type: 'url', label: 'Map Embed Link', required: false },
-      appStoreUrl: { type: 'url', label: 'App Store URL', required: false },
-      playStoreUrl: { type: 'url', label: 'Play Store URL', required: false },
-      
-      // Founder & Team
-      founderImage: { type: 'image', label: 'Founder Image', required: false },
-      founderName: { type: 'text', label: 'Founder Name', required: false },
-      founderDescription: { type: 'textarea', label: 'Founder Description', required: false },
-      teamMembers: {
-        type: 'array',
-        label: 'Team Members',
-        itemSchema: {
-          name: { type: 'text', label: 'Name', required: true },
-          post: { type: 'text', label: 'Post/Position', required: false },
-          image: { type: 'image', label: 'Profile Image', required: false }
-        },
-        required: false
-      },
-      
-      // Testimonials
-      testimonials: {
-        type: 'array',
-        label: 'Testimonials',
-        itemSchema: {
-          name: { type: 'text', label: 'Customer Name', required: true },
-          reviewText: { type: 'textarea', label: 'Review Text', required: true },
-          rating: { type: 'select', label: 'Rating', options: ['1', '2', '3', '4', '5'], required: false },
-          image: { type: 'image', label: 'Customer Image', required: false }
-        },
-        required: false
-      },      
-      // YouTube Video
-      youtubeVideo: { type: 'url', label: 'YouTube Video URL', required: false },
-      // CTA
-      ctaTitle: { type: 'text', label: 'CTA Title', required: false },
-      ctaSubtitle: { type: 'text', label: 'CTA Subtitle', required: false },
-      buttons: {
-        type: 'array',
-        label: 'Buttons',
-        itemSchema: {
-          label: { type: 'text', label: 'Button Label', required: true },
-          url: { type: 'url', label: 'Button URL', required: true }
-        },
-        required: false
-      }
-    }
-  },
-  
-  'interior-designer': {
-    name: 'Interior Designer',
-    fields: {
-      // Basic Info
-      profileImage: { type: 'image', label: 'Profile Image', required: false },
-      companyName: { type: 'text', label: 'Company Name', required: true },
-      tagline: { type: 'text', label: 'Tagline', required: false },
-      aboutUs: { type: 'textarea', label: 'About Us', required: false },
-      
-      // Features
-      features: {
-        type: 'array',
-        label: 'Features',
-        itemSchema: {
-          title: { type: 'text', label: 'Feature Title', required: true },
-          description: { type: 'text', label: 'Feature Description', required: false },
-          image: { type: 'image', label: 'Feature Image', required: false }
-        },
-        required: false
+      certificationsText: {
+        type: "text",
+        label: "Certification Description",
+        required: false,
       },
 
-      // Certifications
-      certifications: { type: 'array', label: 'Certifications', itemType: 'text', required: false },
-      certificationsText: { type: 'text', label: 'Certification Description', required: false },
-            
       // Work & Services
-      workImages: { type: 'array', label: 'Work Images', itemType: 'image', required: false },
-      services: { 
-        type: 'array', 
-        label: 'Services', 
-        itemSchema: {
-          serviceName: { type: 'text', label: 'Service Name', required: true },
-          serviceDescription: { type: 'textarea', label: 'Service Description', required: false },
-          serviceImage: { type: 'image', label: 'Service Image', required: false },
-          price: { type: 'text', label: 'Price', required: false }
-        },
-        required: false 
+      workImages: {
+        type: "array",
+        label: "Work Images",
+        itemType: "image",
+        required: false,
       },
-      
+      services: {
+        type: "array",
+        label: "Services",
+        itemSchema: {
+          serviceName: { type: "text", label: "Service Name", required: true },
+          serviceDescription: {
+            type: "textarea",
+            label: "Service Description",
+            required: false,
+          },
+          serviceImage: {
+            type: "image",
+            label: "Service Image",
+            required: false,
+          },
+          price: { type: "text", label: "Price", required: false },
+        },
+        required: false,
+      },
+
       // Social & Clients
       socialLinks: {
-        type: 'object',
-        label: 'Social Links',
+        type: "object",
+        label: "Social Links",
         schema: {
-          instagram: { type: 'url', label: 'Instagram URL', required: false },
-          linkedin: { type: 'url', label: 'LinkedIn URL', required: false },
-          facebook: { type: 'url', label: 'Facebook URL', required: false }
+          instagram: { type: "url", label: "Instagram URL", required: false },
+          linkedin: { type: "url", label: "LinkedIn URL", required: false },
+          facebook: { type: "url", label: "Facebook URL", required: false },
         },
-        required: false
+        required: false,
       },
-      clientLogos: { type: 'array', label: 'Client Logos', itemType: 'image', required: false },
-      
+      clientLogos: {
+        type: "array",
+        label: "Client Logos",
+        itemType: "image",
+        required: false,
+      },
+
       // Contact Info
-      email: { type: 'email', label: 'Email', required: false },
-      phoneNumber: { type: 'tel', label: 'Phone Number', required: false },
-      website: { type: 'url', label: 'Website', required: false },
-      address: { type: 'textarea', label: 'Address', required: false },
-      mapEmbedLink: { type: 'url', label: 'Map Embed Link', required: false },
-      appStoreUrl: { type: 'url', label: 'App Store URL', required: false },
-      playStoreUrl: { type: 'url', label: 'Play Store URL', required: false },
-      
+      email: { type: "email", label: "Email", required: false },
+      phoneNumber: { type: "tel", label: "Phone Number", required: false },
+      website: { type: "url", label: "Website", required: false },
+      address: { type: "textarea", label: "Address", required: false },
+      mapEmbedLink: { type: "url", label: "Map Embed Link", required: false },
+      appStoreUrl: { type: "url", label: "App Store URL", required: false },
+      playStoreUrl: { type: "url", label: "Play Store URL", required: false },
+
       // Founder & Team
-      founderImage: { type: 'image', label: 'Founder Image', required: false },
-      founderName: { type: 'text', label: 'Founder Name', required: false },
-      founderDescription: { type: 'textarea', label: 'Founder Description', required: false },
+      founderImage: { type: "image", label: "Founder Image", required: false },
+      founderName: { type: "text", label: "Founder Name", required: false },
+      founderDescription: {
+        type: "textarea",
+        label: "Founder Description",
+        required: false,
+      },
       teamMembers: {
-        type: 'array',
-        label: 'Team Members',
+        type: "array",
+        label: "Team Members",
         itemSchema: {
-          name: { type: 'text', label: 'Name', required: true },
-          post: { type: 'text', label: 'Post/Position', required: false },
-          image: { type: 'image', label: 'Profile Image', required: false }
+          name: { type: "text", label: "Name", required: true },
+          post: { type: "text", label: "Post/Position", required: false },
+          image: { type: "image", label: "Profile Image", required: false },
         },
-        required: false
+        required: false,
       },
 
       // Testimonials
       testimonials: {
-        type: 'array',
-        label: 'Testimonials',
+        type: "array",
+        label: "Testimonials",
         itemSchema: {
-          name: { type: 'text', label: 'Customer Name', required: true },
-          reviewText: { type: 'textarea', label: 'Review Text', required: true },
-          rating: { type: 'select', label: 'Rating', options: ['1', '2', '3', '4', '5'], required: false },
-          image: { type: 'image', label: 'Customer Image', required: false }
+          name: { type: "text", label: "Customer Name", required: true },
+          reviewText: {
+            type: "textarea",
+            label: "Review Text",
+            required: true,
+          },
+          rating: {
+            type: "select",
+            label: "Rating",
+            options: ["1", "2", "3", "4", "5"],
+            required: false,
+          },
+          image: { type: "image", label: "Customer Image", required: false },
         },
-        required: false
+        required: false,
       },
-      
       // YouTube Video
-      youtubeVideo: { type: 'url', label: 'YouTube Video URL', required: false },
+      youtubeVideo: {
+        type: "url",
+        label: "YouTube Video URL",
+        required: false,
+      },
       // CTA
-      ctaTitle: { type: 'text', label: 'CTA Title', required: false },
-      ctaSubtitle: { type: 'text', label: 'CTA Subtitle', required: false },
+      ctaTitle: { type: "text", label: "CTA Title", required: false },
+      ctaSubtitle: { type: "text", label: "CTA Subtitle", required: false },
       buttons: {
-        type: 'array',
-        label: 'Buttons',
+        type: "array",
+        label: "Buttons",
         itemSchema: {
-          label: { type: 'text', label: 'Button Label', required: true },
-          url: { type: 'url', label: 'Button URL', required: true }
+          label: { type: "text", label: "Button Label", required: true },
+          url: { type: "url", label: "Button URL", required: true },
         },
-        required: false
-      }
-    }
+        required: false,
+      },
+    },
   },
-  
-  'travel-agent': {
-    name: 'Travel Agent',
+
+  "interior-designer": {
+    name: "Interior Designer",
     fields: {
       // Basic Info
-      profileImage: { type: 'image', label: 'Profile Image', required: false },
-      companyName: { type: 'text', label: 'Company Name', required: true },
-      tagline: { type: 'text', label: 'Tagline', required: false },
-      aboutUs: { type: 'textarea', label: 'About Us', required: false },
-      
-      // Certifications
-      certifications: { type: 'array', label: 'Certifications', itemType: 'text', required: false },
-      certificationsText: { type: 'text', label: 'Certification Description', required: false },
-      
+      profileImage: { type: "image", label: "Profile Image", required: false },
+      companyName: { type: "text", label: "Company Name", required: true },
+      tagline: { type: "text", label: "Tagline", required: false },
+      aboutUs: { type: "textarea", label: "About Us", required: false },
+
       // Features
       features: {
-        type: 'array',
-        label: 'Features',
+        type: "array",
+        label: "Features",
         itemSchema: {
-          title: { type: 'text', label: 'Feature Title', required: true },
-          description: { type: 'text', label: 'Feature Description', required: false },
-          image: { type: 'image', label: 'Feature Image', required: false }
+          title: { type: "text", label: "Feature Title", required: true },
+          description: {
+            type: "text",
+            label: "Feature Description",
+            required: false,
+          },
+          image: { type: "image", label: "Feature Image", required: false },
         },
-        required: false
+        required: false,
       },
-      
+
+      // Certifications
+      certifications: {
+        type: "array",
+        label: "Certifications",
+        itemType: "text",
+        required: false,
+      },
+      certificationsText: {
+        type: "text",
+        label: "Certification Description",
+        required: false,
+      },
+
+      // Work & Services
+      workImages: {
+        type: "array",
+        label: "Work Images",
+        itemType: "image",
+        required: false,
+      },
+      services: {
+        type: "array",
+        label: "Services",
+        itemSchema: {
+          serviceName: { type: "text", label: "Service Name", required: true },
+          serviceDescription: {
+            type: "textarea",
+            label: "Service Description",
+            required: false,
+          },
+          serviceImage: {
+            type: "image",
+            label: "Service Image",
+            required: false,
+          },
+          price: { type: "text", label: "Price", required: false },
+        },
+        required: false,
+      },
+
+      // Social & Clients
+      socialLinks: {
+        type: "object",
+        label: "Social Links",
+        schema: {
+          instagram: { type: "url", label: "Instagram URL", required: false },
+          linkedin: { type: "url", label: "LinkedIn URL", required: false },
+          facebook: { type: "url", label: "Facebook URL", required: false },
+        },
+        required: false,
+      },
+      clientLogos: {
+        type: "array",
+        label: "Client Logos",
+        itemType: "image",
+        required: false,
+      },
+
+      // Contact Info
+      email: { type: "email", label: "Email", required: false },
+      phoneNumber: { type: "tel", label: "Phone Number", required: false },
+      website: { type: "url", label: "Website", required: false },
+      address: { type: "textarea", label: "Address", required: false },
+      mapEmbedLink: { type: "url", label: "Map Embed Link", required: false },
+      appStoreUrl: { type: "url", label: "App Store URL", required: false },
+      playStoreUrl: { type: "url", label: "Play Store URL", required: false },
+
+      // Founder & Team
+      founderImage: { type: "image", label: "Founder Image", required: false },
+      founderName: { type: "text", label: "Founder Name", required: false },
+      founderDescription: {
+        type: "textarea",
+        label: "Founder Description",
+        required: false,
+      },
+      teamMembers: {
+        type: "array",
+        label: "Team Members",
+        itemSchema: {
+          name: { type: "text", label: "Name", required: true },
+          post: { type: "text", label: "Post/Position", required: false },
+          image: { type: "image", label: "Profile Image", required: false },
+        },
+        required: false,
+      },
+
+      // Testimonials
+      testimonials: {
+        type: "array",
+        label: "Testimonials",
+        itemSchema: {
+          name: { type: "text", label: "Customer Name", required: true },
+          reviewText: {
+            type: "textarea",
+            label: "Review Text",
+            required: true,
+          },
+          rating: {
+            type: "select",
+            label: "Rating",
+            options: ["1", "2", "3", "4", "5"],
+            required: false,
+          },
+          image: { type: "image", label: "Customer Image", required: false },
+        },
+        required: false,
+      },
+
+      // YouTube Video
+      youtubeVideo: {
+        type: "url",
+        label: "YouTube Video URL",
+        required: false,
+      },
+      // CTA
+      ctaTitle: { type: "text", label: "CTA Title", required: false },
+      ctaSubtitle: { type: "text", label: "CTA Subtitle", required: false },
+      buttons: {
+        type: "array",
+        label: "Buttons",
+        itemSchema: {
+          label: { type: "text", label: "Button Label", required: true },
+          url: { type: "url", label: "Button URL", required: true },
+        },
+        required: false,
+      },
+    },
+  },
+
+  "travel-agent": {
+    name: "Travel Agent",
+    fields: {
+      // Basic Info
+      profileImage: { type: "image", label: "Profile Image", required: false },
+      companyName: { type: "text", label: "Company Name", required: true },
+      tagline: { type: "text", label: "Tagline", required: false },
+      aboutUs: { type: "textarea", label: "About Us", required: false },
+
+      // Certifications
+      certifications: {
+        type: "array",
+        label: "Certifications",
+        itemType: "text",
+        required: false,
+      },
+      certificationsText: {
+        type: "text",
+        label: "Certification Description",
+        required: false,
+      },
+
+      // Features
+      features: {
+        type: "array",
+        label: "Features",
+        itemSchema: {
+          title: { type: "text", label: "Feature Title", required: true },
+          description: {
+            type: "text",
+            label: "Feature Description",
+            required: false,
+          },
+          image: { type: "image", label: "Feature Image", required: false },
+        },
+        required: false,
+      },
+
       // Destinations & Services
       destinations: {
-        type: 'array',
-        label: 'Destinations',
+        type: "array",
+        label: "Destinations",
         itemSchema: {
-          destinationName: { type: 'text', label: 'Destination Name', required: true },
+          destinationName: {
+            type: "text",
+            label: "Destination Name",
+            required: true,
+          },
           packages: {
-            type: 'array',
-            label: 'Packages',
+            type: "array",
+            label: "Packages",
             itemSchema: {
-              packageName: { type: 'text', label: 'Package Name', required: true },
-              description: { type: 'textarea', label: 'Description', required: false },
-              price: { type: 'text', label: 'Price', required: false },
-              packageImage: { type: 'image', label: 'Package Image', required: false }
+              packageName: {
+                type: "text",
+                label: "Package Name",
+                required: true,
+              },
+              description: {
+                type: "textarea",
+                label: "Description",
+                required: false,
+              },
+              price: { type: "text", label: "Price", required: false },
+              packageImage: {
+                type: "image",
+                label: "Package Image",
+                required: false,
+              },
             },
-            required: false
-          }
+            required: false,
+          },
         },
-        required: false
+        required: false,
       },
-      services: { 
-        type: 'array', 
-        label: 'Services', 
+      services: {
+        type: "array",
+        label: "Services",
         itemSchema: {
-          serviceName: { type: 'text', label: 'Service Name', required: true },
-          serviceDescription: { type: 'textarea', label: 'Service Description', required: false },
-          serviceImage: { type: 'image', label: 'Service Image', required: false },
-          price: { type: 'text', label: 'Price', required: false }
+          serviceName: { type: "text", label: "Service Name", required: true },
+          serviceDescription: {
+            type: "textarea",
+            label: "Service Description",
+            required: false,
+          },
+          serviceImage: {
+            type: "image",
+            label: "Service Image",
+            required: false,
+          },
+          price: { type: "text", label: "Price", required: false },
         },
-        required: false 
+        required: false,
       },
-      
-      
+
       // Testimonials
       testimonials: {
-        type: 'array',
-        label: 'Testimonials',
+        type: "array",
+        label: "Testimonials",
         itemSchema: {
-          name: { type: 'text', label: 'Customer Name', required: true },
-          reviewText: { type: 'textarea', label: 'Review Text', required: true },
-          rating: { type: 'select', label: 'Rating', options: ['1', '2', '3', '4', '5'], required: false },
-          image: { type: 'image', label: 'Customer Image', required: false }
+          name: { type: "text", label: "Customer Name", required: true },
+          reviewText: {
+            type: "textarea",
+            label: "Review Text",
+            required: true,
+          },
+          rating: {
+            type: "select",
+            label: "Rating",
+            options: ["1", "2", "3", "4", "5"],
+            required: false,
+          },
+          image: { type: "image", label: "Customer Image", required: false },
         },
-        required: false
+        required: false,
       },
-      
+
       // Social & Clients
       socialLinks: {
-        type: 'object',
-        label: 'Social Links',
+        type: "object",
+        label: "Social Links",
         schema: {
-          instagram: { type: 'url', label: 'Instagram URL', required: false },
-          linkedin: { type: 'url', label: 'LinkedIn URL', required: false },
-          facebook: { type: 'url', label: 'Facebook URL', required: false }
+          instagram: { type: "url", label: "Instagram URL", required: false },
+          linkedin: { type: "url", label: "LinkedIn URL", required: false },
+          facebook: { type: "url", label: "Facebook URL", required: false },
         },
-        required: false
+        required: false,
       },
-      clientLogos: { type: 'array', label: 'Client Logos', itemType: 'image', required: false },
-      
+      clientLogos: {
+        type: "array",
+        label: "Client Logos",
+        itemType: "image",
+        required: false,
+      },
+
       // Contact Info
-      email: { type: 'email', label: 'Email', required: false },
-      phoneNumber: { type: 'tel', label: 'Phone Number', required: false },
-      website: { type: 'url', label: 'Website', required: false },
-      address: { type: 'textarea', label: 'Address', required: false },
-      mapEmbedLink: { type: 'url', label: 'Map Embed Link', required: false },
-      appStoreUrl: { type: 'url', label: 'App Store URL', required: false },
-      playStoreUrl: { type: 'url', label: 'Play Store URL', required: false },
-      
+      email: { type: "email", label: "Email", required: false },
+      phoneNumber: { type: "tel", label: "Phone Number", required: false },
+      website: { type: "url", label: "Website", required: false },
+      address: { type: "textarea", label: "Address", required: false },
+      mapEmbedLink: { type: "url", label: "Map Embed Link", required: false },
+      appStoreUrl: { type: "url", label: "App Store URL", required: false },
+      playStoreUrl: { type: "url", label: "Play Store URL", required: false },
+
       // Founder & Team
-      founderImage: { type: 'image', label: 'Founder Image', required: false },
-      founderName: { type: 'text', label: 'Founder Name', required: false },
-      founderDescription: { type: 'textarea', label: 'Founder Description', required: false },
-      teamMembers: {
-        type: 'array',
-        label: 'Team Members',
-        itemSchema: {
-          name: { type: 'text', label: 'Name', required: true },
-          post: { type: 'text', label: 'Post/Position', required: false },
-          image: { type: 'image', label: 'Profile Image', required: false }
-        },
-        required: false
+      founderImage: { type: "image", label: "Founder Image", required: false },
+      founderName: { type: "text", label: "Founder Name", required: false },
+      founderDescription: {
+        type: "textarea",
+        label: "Founder Description",
+        required: false,
       },
-      
-      galleryImages: { type: 'array', label: 'Gallery Images', itemType: 'image', required: false },
-      
-      // YouTube Video
-      youtubeVideo: { type: 'url', label: 'YouTube Video URL', required: false },
-      // CTA
-      ctaTitle: { type: 'text', label: 'CTA Title', required: false },
-      ctaSubtitle: { type: 'text', label: 'CTA Subtitle', required: false },
-      buttons: {
-        type: 'array',
-        label: 'Buttons',
+      teamMembers: {
+        type: "array",
+        label: "Team Members",
         itemSchema: {
-          label: { type: 'text', label: 'Button Label', required: true },
-          url: { type: 'url', label: 'Button URL', required: true }
+          name: { type: "text", label: "Name", required: true },
+          post: { type: "text", label: "Post/Position", required: false },
+          image: { type: "image", label: "Profile Image", required: false },
         },
-        required: false
-      }
-    }
+        required: false,
+      },
+
+      galleryImages: {
+        type: "array",
+        label: "Gallery Images",
+        itemType: "image",
+        required: false,
+      },
+
+      // YouTube Video
+      youtubeVideo: {
+        type: "url",
+        label: "YouTube Video URL",
+        required: false,
+      },
+      // CTA
+      ctaTitle: { type: "text", label: "CTA Title", required: false },
+      ctaSubtitle: { type: "text", label: "CTA Subtitle", required: false },
+      buttons: {
+        type: "array",
+        label: "Buttons",
+        itemSchema: {
+          label: { type: "text", label: "Button Label", required: true },
+          url: { type: "url", label: "Button URL", required: true },
+        },
+        required: false,
+      },
+    },
   },
-  
-  'ecommerce': {
-    name: 'Local Shops / E-commerce',
+
+  ecommerce: {
+    name: "Local Shops / E-commerce",
     fields: {
       // Basic Info
-      logo: { type: 'image', label: 'Logo', required: false },
-      storeName: { type: 'text', label: 'Store Name', required: true },
-      tagline: { type: 'text', label: 'Tagline', required: false },
-      aboutUs: { type: 'textarea', label: 'About Us', required: false },
-      
-      
+      logo: { type: "image", label: "Logo", required: false },
+      storeName: { type: "text", label: "Store Name", required: true },
+      tagline: { type: "text", label: "Tagline", required: false },
+      aboutUs: { type: "textarea", label: "About Us", required: false },
+
       // Features
       features: {
-        type: 'array',
-        label: 'Features',
+        type: "array",
+        label: "Features",
         itemSchema: {
-          title: { type: 'text', label: 'Feature Title', required: true },
-          description: { type: 'text', label: 'Feature Description', required: false },
-          image: { type: 'image', label: 'Feature Image', required: false }
+          title: { type: "text", label: "Feature Title", required: true },
+          description: {
+            type: "text",
+            label: "Feature Description",
+            required: false,
+          },
+          image: { type: "image", label: "Feature Image", required: false },
         },
-        required: false
+        required: false,
       },
-            
-      
-      // Certifications
-      certifications: { type: 'array', label: 'Certifications', itemType: 'text', required: false },
-      certificationsText: { type: 'text', label: 'Certification Description', required: false },
 
+      // Certifications
+      certifications: {
+        type: "array",
+        label: "Certifications",
+        itemType: "text",
+        required: false,
+      },
+      certificationsText: {
+        type: "text",
+        label: "Certification Description",
+        required: false,
+      },
 
       // Products & Categories
       categories: {
-        type: 'array',
-        label: 'Categories',
+        type: "array",
+        label: "Categories",
         itemSchema: {
-          categoryName: { type: 'text', label: 'Category Name', required: true },
-          categoryImage: { type: 'image', label: 'Category Image', required: false }
+          categoryName: {
+            type: "text",
+            label: "Category Name",
+            required: true,
+          },
+          categoryImage: {
+            type: "image",
+            label: "Category Image",
+            required: false,
+          },
         },
-        required: false
+        required: false,
       },
       products: {
-        type: 'array',
-        label: 'Products',
+        type: "array",
+        label: "Products",
         itemSchema: {
-          productName: { type: 'text', label: 'Product Name', required: true },
-          price: { type: 'text', label: 'Price', required: false },
-          productImage: { type: 'image', label: 'Product Image', required: false }
+          productName: { type: "text", label: "Product Name", required: true },
+          price: { type: "text", label: "Price", required: false },
+          productImage: {
+            type: "image",
+            label: "Product Image",
+            required: false,
+          },
         },
-        required: false
+        required: false,
       },
       // specialOffers: {
       //   type: 'array',
@@ -404,105 +584,320 @@ export const cardSchemas = {
       //   },
       //   required: false
       // },
-      
-      
+
       // Social Links
       socialLinks: {
-        type: 'object',
-        label: 'Social Links',
+        type: "object",
+        label: "Social Links",
         schema: {
-          instagram: { type: 'url', label: 'Instagram URL', required: false },
-          linkedin: { type: 'url', label: 'LinkedIn URL', required: false },
-          facebook: { type: 'url', label: 'Facebook URL', required: false }
+          instagram: { type: "url", label: "Instagram URL", required: false },
+          linkedin: { type: "url", label: "LinkedIn URL", required: false },
+          facebook: { type: "url", label: "Facebook URL", required: false },
         },
-        required: false
-      },
-      
-      // Contact Info
-      email: { type: 'email', label: 'Email', required: false },
-      phoneNumber: { type: 'tel', label: 'Phone Number', required: false },
-      website: { type: 'url', label: 'Website', required: false },
-      address: { type: 'textarea', label: 'Address', required: false },
-      mapEmbedLink: { type: 'url', label: 'Map Embed Link', required: false },
-      appStoreUrl: { type: 'url', label: 'App Store URL', required: false },
-      playStoreUrl: { type: 'url', label: 'Play Store URL', required: false },
-      
-      // Founder & Team
-      founderImage: { type: 'image', label: 'Founder Image', required: false },
-      founderName: { type: 'text', label: 'Founder Name', required: false },
-      founderDescription: { type: 'textarea', label: 'Founder Description', required: false },
-      teamMembers: {
-        type: 'array',
-        label: 'Team Members',
-        itemSchema: {
-          name: { type: 'text', label: 'Name', required: true },
-          post: { type: 'text', label: 'Post/Position', required: false },
-          image: { type: 'image', label: 'Profile Image', required: false }
-        },
-        required: false
+        required: false,
       },
 
-        // Testimonials
-        testimonials: {
-          type: 'array',
-          label: 'Testimonials',
-          itemSchema: {
-            name: { type: 'text', label: 'Customer Name', required: true },
-            reviewText: { type: 'textarea', label: 'Review Text', required: true },
-            rating: { type: 'select', label: 'Rating', options: ['1', '2', '3', '4', '5'], required: false },
-            image: { type: 'image', label: 'Customer Image', required: false }
-          },
-          required: false
-        },
-      
-      // YouTube Video
-      youtubeVideo: { type: 'url', label: 'YouTube Video URL', required: false },
-      // CTA
-      ctaTitle: { type: 'text', label: 'CTA Title', required: false },
-      ctaSubtitle: { type: 'text', label: 'CTA Subtitle', required: false },
-      buttons: {
-        type: 'array',
-        label: 'Buttons',
+      // Contact Info
+      email: { type: "email", label: "Email", required: false },
+      phoneNumber: { type: "tel", label: "Phone Number", required: false },
+      website: { type: "url", label: "Website", required: false },
+      address: { type: "textarea", label: "Address", required: false },
+      mapEmbedLink: { type: "url", label: "Map Embed Link", required: false },
+      appStoreUrl: { type: "url", label: "App Store URL", required: false },
+      playStoreUrl: { type: "url", label: "Play Store URL", required: false },
+
+      // Founder & Team
+      founderImage: { type: "image", label: "Founder Image", required: false },
+      founderName: { type: "text", label: "Founder Name", required: false },
+      founderDescription: {
+        type: "textarea",
+        label: "Founder Description",
+        required: false,
+      },
+      teamMembers: {
+        type: "array",
+        label: "Team Members",
         itemSchema: {
-          label: { type: 'text', label: 'Button Label', required: true },
-          url: { type: 'url', label: 'Button URL', required: true }
+          name: { type: "text", label: "Name", required: true },
+          post: { type: "text", label: "Post/Position", required: false },
+          image: { type: "image", label: "Profile Image", required: false },
         },
-        required: false
-      }
-    }
-  }
+        required: false,
+      },
+
+      // Testimonials
+      testimonials: {
+        type: "array",
+        label: "Testimonials",
+        itemSchema: {
+          name: { type: "text", label: "Customer Name", required: true },
+          reviewText: {
+            type: "textarea",
+            label: "Review Text",
+            required: true,
+          },
+          rating: {
+            type: "select",
+            label: "Rating",
+            options: ["1", "2", "3", "4", "5"],
+            required: false,
+          },
+          image: { type: "image", label: "Customer Image", required: false },
+        },
+        required: false,
+      },
+
+      // YouTube Video
+      youtubeVideo: {
+        type: "url",
+        label: "YouTube Video URL",
+        required: false,
+      },
+      // CTA
+      ctaTitle: { type: "text", label: "CTA Title", required: false },
+      ctaSubtitle: { type: "text", label: "CTA Subtitle", required: false },
+      buttons: {
+        type: "array",
+        label: "Buttons",
+        itemSchema: {
+          label: { type: "text", label: "Button Label", required: true },
+          url: { type: "url", label: "Button URL", required: true },
+        },
+        required: false,
+      },
+    },
+  },
+
+  "link-pro": {
+    name: "Link Pro",
+    fields: {
+      // Basic Info
+      logo: { type: "image", label: "Logo", required: false },
+      CompanyName: { type: "text", label: "Company Name", required: true },
+      tagline: { type: "text", label: "Tagline", required: false },
+
+      // Contact Info
+      email: { type: "email", label: "Email", required: false },
+      phoneNumber: { type: "tel", label: "Phone Number", required: false },
+      whatsappNumber: {
+        type: "tel",
+        label: "Whatsapp Number",
+        required: false,
+      },
+      website: { type: "url", label: "Website", required: false },
+
+      // Social Links
+      socialLinks: {
+        type: "object",
+        label: "Social Links",
+        schema: {
+          instagram: { type: "url", label: "Instagram URL", required: false },
+          linkedin: { type: "url", label: "LinkedIn URL", required: false },
+          facebook: { type: "url", label: "Facebook URL", required: false },
+          twitter: { type: "url", label: "Twitter URL", required: false },
+          youtube: { type: "url", label: "YouTube URL", required: false },
+          behance: { type: "url", label: "Behance URL", required: false },
+          pinterest: { type: "url", label: "Pinterest URL", required: false },
+        },
+        required: false,
+      },
+
+      // Shop Links
+      shopLinks: {
+        type: "array",
+        label: "Shop Links",
+        itemSchema: {
+          label: { type: "text", label: "Shop Name", required: true },
+          url: { type: "url", label: "Shop URL", required: true },
+        },
+        required: false,
+      },
+
+      //company info
+      companyInfo: {
+        type: "textarea",
+        label: "Company Information",
+        required: false,
+      },
+      catalogue: {
+        type: "url",
+        label: "Catalogue URL",
+        required: false,
+      },
+      // Our Numbers
+      ourNumbers: {
+        type: "array",
+        label: "Our Numbers",
+        itemSchema: {
+          icon: { type: "icon", label: "Icon", required: false },
+          number: { type: "text", label: "Number", required: true },
+          description: { type: "text", label: "Description", required: true },
+        },
+        required: false,
+      },
+
+      // Founder & Team
+      founderImage: { type: "image", label: "Founder Image", required: false },
+      founderName: { type: "text", label: "Founder Name", required: false },
+      founderDescription: {
+        type: "textarea",
+        label: "Founder Description",
+        required: false,
+      },
+      founderMessage: {
+        type: "textarea",
+        label: "Founder Message",
+        required: false,
+      },
+      vission: {
+        type: "textarea",
+        label: "Vission",
+        required: false,
+      },
+
+      // Our Services
+      ourServices: {
+        type: "array",
+        label: "Our Services",
+        itemSchema: {
+          title: { type: "text", label: "Title", required: true },
+          description: { type: "text", label: "Description", required: true },
+        },
+      },
+
+      // Our Products
+      ourProducts: {
+        type: "array",
+        label: "Our Products",
+        itemSchema: {
+          image: { type: "image", label: "Product Image", required: false },
+          title: { type: "text", label: "Title", required: true },
+          price: { type: "text", label: "Price", required: false },
+          description: { type: "text", label: "Description", required: false },
+          link: { type: "url", label: "Link", required: false },
+        },
+        required: false,
+      },
+
+      whyChooseUs: {
+        type: "array",
+        label: "Why Choose Us",
+        itemSchema: {
+          description: { type: "text", label: "Description", required: true },
+        },
+        required: false,
+      },
+
+      // Map Embed Link
+      mapEmbedLink: { type: "url", label: "Map Embed Link", required: false },
+      // Headquarters
+      headquarters: {
+        type: "array",
+        label: "Headquarters",
+        itemSchema: {
+          city: { type: "text", label: "City", required: true },
+          address: { type: "textarea", label: "Address", required: true },
+          mapUrl: { type: "url", label: "Map URL", required: true },
+        },
+      },
+
+      // Our Clients
+      ourClients: {
+        type: "array",
+        label: "Our Clients",
+        itemSchema: {
+          image: { type: "image", label: "Client Image", required: false },
+        },
+        required: false,
+      },
+
+      // Testimonials
+      testimonials: {
+        type: "array",
+        label: "Testimonials",
+        itemSchema: {
+          name: { type: "text", label: "Customer Name", required: true },
+          reviewText: {
+            type: "textarea",
+            label: "Review Text",
+            required: true,
+          },
+          rating: {
+            type: "select",
+            label: "Rating",
+            options: ["1", "2", "3", "4", "5"],
+            required: false,
+          },
+          image: { type: "image", label: "Customer Image", required: false },
+        },
+        required: false,
+      },
+
+      //Gallery Images
+      galleryImages: {
+        type: "array",
+        label: "Gallery Images",
+        itemSchema: {
+          image: { type: "image", label: "Gallery Image", required: false },
+        },
+        required: false,
+      },
+
+      appStoreUrl: { type: "url", label: "App Store URL", required: false },
+      playStoreUrl: { type: "url", label: "Play Store URL", required: false },
+
+      // YouTube Video
+      youtubeVideo: {
+        type: "url",
+        label: "YouTube Video URL",
+        required: false,
+      },
+      // CTA
+      ctaTitle: { type: "text", label: "CTA Title", required: false },
+      ctaSubtitle: { type: "text", label: "CTA Subtitle", required: false },
+      buttons: {
+        type: "array",
+        label: "Buttons",
+        itemSchema: {
+          label: { type: "text", label: "Button Label", required: true },
+          url: { type: "url", label: "Button URL", required: true },
+        },
+        required: false,
+      },
+    },
+  },
 };
 
 // Helper function to get default values for a card type
 export const getDefaultCardData = (cardType) => {
   const schema = cardSchemas[cardType];
   if (!schema) return {};
-  
+
   const defaultData = {};
-  
+
   Object.entries(schema.fields).forEach(([fieldName, fieldConfig]) => {
     switch (fieldConfig.type) {
-      case 'text':
-      case 'textarea':
-      case 'email':
-      case 'tel':
-      case 'url':
-      case 'image':
-        defaultData[fieldName] = '';
+      case "text":
+      case "textarea":
+      case "email":
+      case "tel":
+      case "url":
+      case "image":
+        defaultData[fieldName] = "";
         break;
-      case 'array':
+      case "array":
         defaultData[fieldName] = [];
         break;
-      case 'object':
+      case "object":
         defaultData[fieldName] = {};
         break;
-      case 'select':
-        defaultData[fieldName] = '';
+      case "select":
+        defaultData[fieldName] = "";
         break;
       default:
-        defaultData[fieldName] = '';
+        defaultData[fieldName] = "";
     }
   });
-  
+
   return defaultData;
 };
