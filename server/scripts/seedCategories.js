@@ -717,7 +717,7 @@ const categoriesData = [
             type: "text",
             label: "Shop Links",
             multiple: true,
-            itemSchema: { label: "", url: "" },
+            itemSchema: { icon: "", label: "", url: "" },
           },
           {
             name: "companyInfo",

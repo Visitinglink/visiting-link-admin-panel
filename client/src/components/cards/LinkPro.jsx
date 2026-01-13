@@ -513,9 +513,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-2 px-4 py-2 bg-pink-600 text-white rounded-2xl hover:bg-pink-700 transition-colors w-1/6"
+                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-pink-600 text-white rounded-2xl hover:bg-pink-700 transition-colors w-1/6"
                     >
-                      <Instagram className="w-10 h-10" />
+                      {/* <Instagram className="w-10 h-10" /> */}
+                      <img src="/icons/instagram-icon.svg" alt="Instagram" className="w-10 h-10" />
                       <span className="text-sm font-light">Instagram</span>
                     </a>
                   )}
@@ -524,9 +525,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-2 px-4 py-2 bg-blue-700 text-white rounded-2xl hover:bg-blue-800 transition-colors w-1/6"
+                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-blue-700 text-white rounded-2xl hover:bg-blue-800 transition-colors w-1/6"
                     >
-                      <Linkedin className="w-10 h-10" />
+                      {/* <Linkedin className="w-10 h-10" /> */}
+                      <img src="/icons/linkedin-icon.svg" alt="LinkedIn" className="w-10 h-10" />
                       <span className="text-sm font-light">LinkedIn</span>
                     </a>
                   )}
@@ -535,9 +537,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.facebook}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition-colors w-1/6"
+                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-blue-600 text-white rounded-2xl hover:bg-blue-700 transition-colors w-1/6"
                     >
-                      <Facebook className="w-10 h-10" />
+                      {/* <Facebook className="w-10 h-10" /> */}
+                      <img src="/icons/facebook-icon.svg" alt="Facebook" className="w-10 h-10" />
                       <span className="text-sm font-light">Facebook</span>
                     </a>
                   )}
@@ -546,9 +549,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.twitter}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-2 px-4 py-2 bg-sky-500 text-white rounded-2xl hover:bg-sky-600 transition-colors w-1/6"
+                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-sky-500 text-white rounded-2xl hover:bg-sky-600 transition-colors w-1/6"
                     >
-                      <Twitter className="w-10 h-10" />
+                      {/* <Twitter className="w-10 h-10" /> */}
+                      <img src="/icons/twitter-icon.svg" alt="Twitter" className="w-10 h-10" />
                       <span className="text-sm font-light">Twitter</span>
                     </a>
                   )}
@@ -557,9 +561,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.youtube}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-2 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors w-1/6"
+                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-red-600 text-white rounded-2xl hover:bg-red-700 transition-colors w-1/6"
                     >
-                      <Youtube className="w-10 h-10" />
+                      {/* <Youtube className="w-10 h-10" /> */}
+                      <img src="/icons/youtube-icon.svg" alt="YouTube" className="w-10 h-10" />
                       <span className="text-sm font-light">YouTube</span>
                     </a>
                   )}
@@ -568,9 +573,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.behance}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-2xl hover:bg-blue-600 transition-colors w-1/6"
+                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-blue-500 text-white rounded-2xl hover:bg-blue-600 transition-colors w-1/6"
                     >
                       {/* <Behance className="w-12 h-12" /> */}
+                      <img src="/icons/behance-icon.svg" alt="Behance" className="w-12 h-12" />
                       <span className="text-sm font-light">Behance</span>
                     </a>
                   )}
@@ -579,9 +585,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.pinterest}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-2 px-4 py-2 bg-red-500 text-white rounded-2xl hover:bg-red-600 transition-colors w-1/6"
+                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-red-500 text-white rounded-2xl hover:bg-red-600 transition-colors w-1/6"
                     >
                       {/* <Pinterest className="w-12 h-12" /> */}
+                      <img src="/icons/pinterest-icon.svg" alt="Pinterest" className="w-12 h-12" />
                       <span className="text-sm font-light">Pinterest</span>
                     </a>
                   )}
@@ -624,6 +631,43 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   )}
               </div>
             )}
+
+
+                        {/* Shop Links Section */}
+                        {!isFieldHidden("shopLinks") &&
+              Array.isArray(cardData.shopLinks) &&
+              cardData.shopLinks.length > 0 && (
+                <div className="mb-6 pt-4 px-4">
+                  <h4 className="text-xl font-bold text-black mb-4 flex items-center gap-2">
+                    {/* <ShoppingBag className="h-6 w-6" /> */}
+                    Our Shop Links
+                  </h4>
+                  <div className="flex flex-wrap gap-4">
+                    {cardData.shopLinks.map((shop, idx) => (
+                      <a
+                        key={idx}
+                        href={shop.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`flex flex-col items-center justify-center gap-1 px-4 py-2 text-white rounded-lg transition-colors text-sm font-medium
+                          ${idx === 0 ? "bg-blue-700" : "bg-red-600"}
+                          `}
+                      >
+                        {shop.icon && (
+                          <div className="w-16 h-16">
+                            <img
+                            src={shop.icon}
+                            alt="Shop Icon"
+                            className="w-full h-full object-contain"
+                          />
+                          </div>
+                        )}
+                        {shop.label || "Shop Link"}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
 
             {/* Founder and Company Info Section */}
             <div className="shadow-2xl rounded-2xl p-4 mx-6">
@@ -809,30 +853,6 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               </div>
             </div>
 
-            {/* Shop Links Section */}
-            {!isFieldHidden("shopLinks") &&
-              Array.isArray(cardData.shopLinks) &&
-              cardData.shopLinks.length > 0 && (
-                <div className="mb-6 pt-4 border-t border-gray-200 px-4">
-                  <h4 className="text-xl font-bold text-black mb-4 flex items-center gap-2">
-                    <ShoppingBag className="h-6 w-6" />
-                    Shop Links
-                  </h4>
-                  <div className="grid grid-cols-3 gap-4">
-                    {cardData.shopLinks.map((shop, idx) => (
-                      <a
-                        key={idx}
-                        href={shop.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors text-sm font-medium"
-                      >
-                        {shop.label || "Shop Link"}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
 
             {/* Catalogue Section */}
             {!isFieldHidden("catalogue") && cardData.catalogue && (
@@ -1594,9 +1614,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-2 px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-colors"
+                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-colors"
                     >
-                      <Instagram className="w-12 h-12" />
+                      {/* <Instagram className="w-12 h-12" /> */}
+                      <img src="/icons/instagram-icon.svg" alt="Instagram" className="w-12 h-12" />
                       <span>Instagram</span>
                     </a>
                   )}
@@ -1605,9 +1626,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-2 px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 transition-colors"
+                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 transition-colors"
                     >
-                      <Linkedin className="w-12 h-12" />
+                      {/* <Linkedin className="w-12 h-12" /> */}
+                      <img src="/icons/linkedin-icon.svg" alt="LinkedIn" className="w-12 h-12" />
                       <span>LinkedIn</span>
                     </a>
                   )}
@@ -1616,9 +1638,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.facebook}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
                     >
-                      <Facebook className="w-12 h-12" />
+                      {/* <Facebook className="w-12 h-12" /> */}
+                      <img src="/icons/facebook-icon.svg" alt="Facebook" className="w-12 h-12" />
                       <span>Facebook</span>
                     </a>
                   )}
@@ -1627,9 +1650,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.twitter}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-2 px-4 py-2 bg-sky-500 text-white rounded-lg hover:bg-sky-600 transition-colors"
+                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-sky-500 text-white rounded-lg hover:bg-sky-600 transition-colors"
                     >
-                      <Twitter className="w-12 h-12" />
+                      {/* <Twitter className="w-12 h-12" /> */}
+                      <img src="/icons/twitter-icon.svg" alt="Twitter" className="w-12 h-12" />
                       <span>Twitter</span>
                     </a>
                   )}
@@ -1638,9 +1662,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.youtube}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
                     >
-                      <Youtube className="w-12 h-12" />
+                      {/* <Youtube className="w-12 h-12" /> */}
+                      <img src="/icons/youtube-icon.svg" alt="YouTube" className="w-12 h-12" />
                       <span>YouTube</span>
                     </a>
                   )}
@@ -1649,9 +1674,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.behance}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
                     >
                       {/* <Behance className="w-12 h-12" /> */}
+                      <img src="/icons/behance-icon.svg" alt="Behance" className="w-12 h-12" />
                       <span>Behance</span>
                     </a>
                   )}
@@ -1660,9 +1686,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.pinterest}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
                     >
                       {/* <Pinterest className="w-12 h-12" /> */}
+                      <img src="/icons/pinterest-icon.svg" alt="Pinterest" className="w-12 h-12" />
                       <span>Pinterest</span>
                     </a>
                   )}
@@ -1710,10 +1737,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
             {!isFieldHidden("shopLinks") &&
               Array.isArray(cardData.shopLinks) &&
               cardData.shopLinks.length > 0 && (
-                <div className="mb-6 pt-4 border-t border-gray-200 px-4">
-                  <h4 className="text-xl font-bold text-black mb-4 flex items-center gap-2">
-                    <ShoppingBag className="h-6 w-6" />
-                    Shop Links
+                <div className="mb-6 pt-4 px-4">
+                  <h4 className="text-xl font-bold text-center text-black mb-4">
+                    {/* <ShoppingBag className="h-6 w-6" /> */}
+                    Our Shop Links
                   </h4>
                   <div className="grid grid-cols-3 gap-4">
                     {cardData.shopLinks.map((shop, idx) => (
@@ -1722,8 +1749,19 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                         href={shop.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="block px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors text-sm font-medium"
+                        className={`flex flex-col items-center justify-center gap-1 px-4 py-2 text-white rounded-lg transition-colors text-sm font-medium
+                          ${idx === 0 ? "bg-blue-700" : "bg-red-600"}
+                          `}
                       >
+                        {shop.icon && (
+                          <div className="w-16 h-16">
+                            <img
+                            src={shop.icon}
+                            alt="Shop Icon"
+                            className="w-full h-full object-contain"
+                          />
+                          </div>
+                        )}
                         {shop.label || "Shop Link"}
                       </a>
                     ))}

@@ -717,6 +717,7 @@ export const cardSchemas = {
         type: "array",
         label: "Shop Links",
         itemSchema: {
+          icon: { type: "image", label: "Shop Icon", required: false },
           label: { type: "text", label: "Shop Name", required: true },
           url: { type: "url", label: "Shop URL", required: true },
         },
