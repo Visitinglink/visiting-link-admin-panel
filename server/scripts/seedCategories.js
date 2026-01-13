@@ -88,6 +88,7 @@ const categoriesData = [
           { name: "email", type: "email", label: "Email" },
           { name: "phoneNumber", type: "tel", label: "Phone Number" },
           { name: "website", type: "url", label: "Website" },
+          { name: "forDesktop", type: "checkbox", label: "For Desktop" },
           { name: "address", type: "textarea", label: "Address" },
           { name: "mapEmbedLink", type: "url", label: "Map Embed Link" },
           { name: "appStoreUrl", type: "url", label: "App Store URL" },
@@ -701,6 +702,17 @@ const categoriesData = [
             },
           },
           {
+            name: "socialCustomButtons",
+            type: "text",
+            label: "Custom Social Buttons",
+            multiple: true,
+            itemSchema: {
+              icon: "",
+              text: "",
+              url: "",
+            },
+          },
+          {
             name: "shopLinks",
             type: "text",
             label: "Shop Links",
@@ -754,6 +766,7 @@ const categoriesData = [
               title: "",
               price: "",
               description: "",
+              rating: "",
               link: "",
             },
           },

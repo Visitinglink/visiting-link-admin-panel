@@ -701,6 +701,16 @@ export const cardSchemas = {
         },
         required: false,
       },
+      socialCustomButtons: {
+        type: "array",
+        label: "Custom Social Buttons",
+        itemSchema: {
+          icon: { type: "image", label: "Button Icon", required: false },
+          text: { type: "text", label: "Button Text", required: false },
+          url: { type: "url", label: "Button URL", required: false },
+        },
+        required: false,
+      },
 
       // Shop Links
       shopLinks: {
@@ -774,6 +784,12 @@ export const cardSchemas = {
           title: { type: "text", label: "Title", required: true },
           price: { type: "text", label: "Price", required: false },
           description: { type: "text", label: "Description", required: false },
+          rating: {
+            type: "select",
+            label: "Rating (1-5)",
+            options: ["1", "2", "3", "4", "5"],
+            required: false,
+          },
           link: { type: "url", label: "Link", required: false },
         },
         required: false,

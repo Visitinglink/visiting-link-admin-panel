@@ -75,80 +75,93 @@ const cardSchema = new mongoose.Schema(
     // Reference to inquiry (client)
     clientId: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Inquiry',
-      required: true
+      ref: "Inquiry",
+      required: true,
     },
-    
+
     // Category and template reference
     categoryId: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
     templateId: {
       type: String,
       required: true,
-      trim: true
+      trim: true,
     },
 
     // Card data - all fields from the form
     data: {
       type: mongoose.Schema.Types.Mixed,
       required: true,
-      default: {}
+      default: {},
     },
 
     // Fields that are toggled OFF (hidden from display)
-    hiddenFields: [{
-      type: String,
-      trim: true
-    }],
+    hiddenFields: [
+      {
+        type: String,
+        trim: true,
+      },
+    ],
 
     // Customization options (for custom templates)
     customizations: {
       // Legacy customizations (for backward compatibility)
       background: {
         type: String,
-        default: '#ffffff'
+        default: "#ffffff",
       },
       icons: {
         type: String,
-        default: 'modern'
+        default: "modern",
       },
-      extraSections: [{
-        name: String,
-        enabled: { type: Boolean, default: false },
-        data: mongoose.Schema.Types.Mixed
-      }],
+      extraSections: [
+        {
+          name: String,
+          enabled: { type: Boolean, default: false },
+          data: mongoose.Schema.Types.Mixed,
+        },
+      ],
       layout: {
         type: String,
-        default: 'vertical'
+        default: "vertical",
       },
       typography: {
-        fontFamily: { type: String, default: 'Inter, sans-serif' },
-        fontSize: { type: String, default: '14px' },
-        fontWeight: { type: String, default: 'normal' }
+        fontFamily: { type: String, default: "Inter, sans-serif" },
+        fontSize: { type: String, default: "14px" },
+        fontWeight: { type: String, default: "normal" },
       },
-      
+
       // New customised card builder fields
       coverImage: { type: String },
       backgroundImage: { type: String },
       sectionIcons: {
         type: mongoose.Schema.Types.Mixed,
-        default: {}
+        default: {},
       },
       textColors: {
-        heading: { type: String, default: '#111827' },
-        paragraph: { type: String, default: '#374151' }
+        heading: { type: String, default: "#111827" },
+        paragraph: { type: String, default: "#374151" },
       },
       sectionOrder: {
         type: [String],
-        default: ['about', 'services', 'portfolio', 'achievements', 'clients', 'team', 'contact', 'social']
+        default: [
+          "about",
+          "services",
+          "portfolio",
+          "achievements",
+          "clients",
+          "team",
+          "contact",
+          "social",
+        ],
       },
       sectionVisibility: {
         type: mongoose.Schema.Types.Mixed,
-        default: {}
-      }
+        default: {},
+      },
     },
 
     // Presentation
@@ -170,9 +183,9 @@ const cardSchema = new mongoose.Schema(
     },
 
     // Admin reference
-    adminId: { 
+    adminId: {
       type: String,
-      default: 'admin'
+      default: "admin",
     },
 
     // Public sharing
@@ -184,6 +197,10 @@ const cardSchema = new mongoose.Schema(
 
     // Analytics
     views: { type: Number, default: 0 },
+    likes: { type: Number, default: 0 },
+    shares: { type: Number, default: 0 },
+    saves: { type: Number, default: 0 },
+    downloads: { type: Number, default: 0 },
     lastViewed: Date,
 
     // Legacy fields for backward compatibility
@@ -206,7 +223,7 @@ const cardSchema = new mongoose.Schema(
     contactForm: ContactFormSchema,
     cardData: {
       type: mongoose.Schema.Types.Mixed,
-      default: {}
+      default: {},
     },
     contact: {
       phone: String,
@@ -221,9 +238,9 @@ const cardSchema = new mongoose.Schema(
     },
     appointment: String,
   },
-  { 
+  {
     timestamps: true,
-    collection: 'cards' // Explicitly set collection name
+    collection: "cards", // Explicitly set collection name
   }
 );
 
@@ -237,62 +254,65 @@ cardSchema.index({ isPublic: 1 });
 cardSchema.index({ status: 1, createdAt: -1 });
 
 // Virtual for shareable link generation
-cardSchema.virtual('publicUrl').get(function() {
-  const frontendUrl = 'https://teamserver.cloud';
+cardSchema.virtual("publicUrl").get(function () {
+  const frontendUrl = "https://teamserver.cloud";
   return `${frontendUrl}/cards/${this._id}`;
 });
 
 // Pre-save middleware to generate shareable link
-cardSchema.pre('save', function(next) {
-  if (this.isNew || this.isModified('isPublic')) {
+cardSchema.pre("save", function (next) {
+  if (this.isNew || this.isModified("isPublic")) {
     this.shareableLink = this.publicUrl;
   }
   next();
 });
 
 // Instance method to validate card data against template
-cardSchema.methods.validateAgainstTemplate = async function() {
-  const Category = mongoose.model('Category');
+cardSchema.methods.validateAgainstTemplate = async function () {
+  const Category = mongoose.model("Category");
   const category = await Category.findByTemplateId(this.templateId);
-  
+
   if (!category) {
     return {
       isValid: false,
-      errors: [`Template '${this.templateId}' not found in any category`]
+      errors: [`Template '${this.templateId}' not found in any category`],
     };
   }
-  
+
   // Combine basic card data with template-specific cardData
   const allCardData = {
     ...this.toObject(),
-    ...this.cardData
+    ...this.cardData,
   };
-  
+
   return category.validateTemplateData(this.templateId, allCardData);
 };
 
 // Static method to get cards by client (inquiry)
-cardSchema.statics.findByClient = function(clientId) {
+cardSchema.statics.findByClient = function (clientId) {
   return this.find({ clientId: clientId });
 };
 
 // Static method to get cards by template
-cardSchema.statics.findByTemplate = function(templateId) {
+cardSchema.statics.findByTemplate = function (templateId) {
   return this.find({ templateId: templateId });
 };
 
 // Static method to get cards by category
-cardSchema.statics.findByCategory = function(categoryId) {
+cardSchema.statics.findByCategory = function (categoryId) {
   return this.find({ categoryId: categoryId });
 };
 
 // Static method to get cards by category and template
-cardSchema.statics.findByCategoryAndTemplate = function(categoryId, templateId) {
+cardSchema.statics.findByCategoryAndTemplate = function (
+  categoryId,
+  templateId
+) {
   return this.find({ categoryId: categoryId, templateId: templateId });
 };
 
 // Static method to get cards by admin
-cardSchema.statics.findByAdmin = function(adminId) {
+cardSchema.statics.findByAdmin = function (adminId) {
   return this.find({ adminId: adminId });
 };
 

@@ -1,16 +1,19 @@
 import express from "express";
-import { 
-  getAllCards, 
-  getCardById, 
+import {
+  getAllCards,
+  getCardById,
   getCardBySubmissionId,
   getCardByClientId,
-  createCard, 
-  updateCard, 
-  deleteCard, 
-  toggleCardPublic, 
+  createCard,
+  updateCard,
+  deleteCard,
+  toggleCardPublic,
   getCardAnalytics,
   updatePaymentStatus,
-  updateViewCount
+  updateViewCount,
+  updateShareCount,
+  updateDownloadCount,
+  updateLikeCount,
 } from "../controllers/cardController.js";
 import { protect } from "../middleware/authMiddleware.js";
 
@@ -22,6 +25,9 @@ router.get("/:id", getCardById); // Get specific card by ID
 router.get("/submission/:submissionId", getCardBySubmissionId); // Get card by submission ID
 router.get("/client/:clientId", getCardByClientId); // Get card by client ID
 router.post("/:id/view", updateViewCount); // Update view count for a card
+router.post("/:id/share", updateShareCount); // Update share count for a card
+router.post("/:id/download", updateDownloadCount); // Update download (vcf) count for a card
+router.post("/:id/like", updateLikeCount); // Update like count for a card
 
 // Protected routes (auth required)
 router.post("/", protect, createCard); // Create new card

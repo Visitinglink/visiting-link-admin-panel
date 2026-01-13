@@ -1,23 +1,29 @@
-import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
-import { 
-  Loader2, 
-  AlertCircle, 
-  Share2, 
+import React, { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
+import {
+  Loader2,
+  AlertCircle,
+  Share2,
   Download,
   Save,
   SaveIcon,
   SaveAll,
   DownloadIcon,
   Check,
-  Heart
-} from 'lucide-react';
-import CardRenderer from './CardRenderer';
-import UserAuthModal from './UserAuthModal';
-import AdminNotificationModal from './AdminNotificationModal';
-import UnsaveConfirmModal from './UnsaveConfirmModal';
-import { useAuth } from '../contexts/AuthContext';
-import { saveCard, getSavedCards, removeSavedCard, getAuthData, authenticatedFetch } from '../api/auth';
+  Heart,
+} from "lucide-react";
+import CardRenderer from "./CardRenderer";
+import UserAuthModal from "./UserAuthModal";
+import AdminNotificationModal from "./AdminNotificationModal";
+import UnsaveConfirmModal from "./UnsaveConfirmModal";
+import { useAuth } from "../contexts/AuthContext";
+import {
+  saveCard,
+  getSavedCards,
+  removeSavedCard,
+  getAuthData,
+  authenticatedFetch,
+} from "../api/auth";
 
 const PublicCardViewer = () => {
   const { cardId } = useParams();
@@ -40,7 +46,11 @@ const PublicCardViewer = () => {
   useEffect(() => {
     if (isAuthenticated && user) {
       // Only check saved cards for regular users, not admin users
-      if (!user?.isAdmin && user?.role !== 'admin' && user?.role !== 'superadmin') {
+      if (
+        !user?.isAdmin &&
+        user?.role !== "admin" &&
+        user?.role !== "superadmin"
+      ) {
         checkIfCardSaved();
       }
     }
@@ -49,7 +59,8 @@ const PublicCardViewer = () => {
   // Show save prompt after 3 seconds for non-admin users
   useEffect(() => {
     // Don't prompt if already saved or admin/superadmin
-    if (user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin') return;
+    if (user?.isAdmin || user?.role === "admin" || user?.role === "superadmin")
+      return;
     let timer = setTimeout(() => {
       setShowSavePrompt(true);
     }, 3000);
@@ -60,14 +71,14 @@ const PublicCardViewer = () => {
     try {
       setLoading(true);
       const response = await fetch(`/api/cards/${cardId}`);
-      
+
       if (!response.ok) {
         if (response.status === 404) {
-          throw new Error('Card not found');
+          throw new Error("Card not found");
         }
-        throw new Error('Failed to fetch card');
+        throw new Error("Failed to fetch card");
       }
-      
+
       const data = await response.json();
       // console.log('Card data received:', data);
       // console.log('Card structure:', {
@@ -78,7 +89,7 @@ const PublicCardViewer = () => {
       //   customizations: data.card?.customizations
       // });
       setCard(data);
-      
+
       // Update view count
       await updateViewCount();
     } catch (err) {
@@ -92,42 +103,47 @@ const PublicCardViewer = () => {
   const redirectToUserPanelViaCode = async () => {
     try {
       const resp = await authenticatedFetch(`/auth/mint-code`, {
-        method: 'POST',
-        body: JSON.stringify({ allowedOrigin: 'https://card-gen-landing-page.vercel.app' })
+        method: "POST",
+        body: JSON.stringify({
+          allowedOrigin: "https://card-gen-landing-page.vercel.app",
+        }),
       });
       const code = resp?.code;
       if (code) {
-        const dest = new URL('https://card-gen-landing-page.vercel.app/auth/callback');
-        dest.searchParams.set('code', code);
-        dest.searchParams.set('state', 'card-viewer');
+        const dest = new URL(
+          "https://card-gen-landing-page.vercel.app/auth/callback"
+        );
+        dest.searchParams.set("code", code);
+        dest.searchParams.set("state", "card-viewer");
         window.location.href = dest.toString();
         return;
       }
     } catch (e) {
       // fall through to saved-cards
     }
-    window.location.href = 'https://card-gen-landing-page.vercel.app/saved-cards';
+    window.location.href =
+      "https://card-gen-landing-page.vercel.app/saved-cards";
   };
 
   const updateViewCount = async () => {
     try {
       const response = await fetch(`/api/cards/${cardId}/view`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
       });
-      
+
       if (response.ok) {
         const result = await response.json();
         // console.log('View count updated:', result);
         // Update the local card state with new view count
-        setCard(prevCard => ({
+        setCard((prevCard) => ({
           ...prevCard,
           card: {
             ...prevCard.card,
-            views: result.views
-          }
+            views: result.views,
+          },
         }));
       } else {
         // console.error('Failed to update view count');
@@ -139,8 +155,8 @@ const PublicCardViewer = () => {
 
   const handleShare = async () => {
     const cardData = card.card?.data || card.data || {};
-    const companyName = cardData.companyName || 'Business';
-    
+    const companyName = cardData.companyName || "Business";
+
     if (navigator.share) {
       try {
         await navigator.share({
@@ -155,30 +171,46 @@ const PublicCardViewer = () => {
       // Fallback: copy to clipboard
       try {
         await navigator.clipboard.writeText(window.location.href);
-        alert('Link copied to clipboard!');
+        alert("Link copied to clipboard!");
       } catch (err) {
         // console.log('Error copying to clipboard:', err);
       }
+    }
+
+    // Best-effort: increment share count on server (ignore failures)
+    try {
+      await fetch(`/api/cards/${cardId}/share`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+    } catch (e) {
+      // console.warn('Failed to update share count', e);
     }
   };
 
   const checkIfCardSaved = async () => {
     try {
       // Skip checking saved cards for admin users
-      if (user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin') {
+      if (
+        user?.isAdmin ||
+        user?.role === "admin" ||
+        user?.role === "superadmin"
+      ) {
         setIsCardSaved(false);
         return;
       }
 
       const response = await getSavedCards();
       const userSavedCards = response.data.savedCards || [];
-      const isSaved = userSavedCards.some(savedCard => savedCard._id === cardId);
+      const isSaved = userSavedCards.some(
+        (savedCard) => savedCard._id === cardId
+      );
       setIsCardSaved(isSaved);
       setSavedCards(userSavedCards);
     } catch (error) {
       // console.error('Error checking saved cards:', error);
       // If it's an admin user error, just set as not saved
-      if (error.message.includes('Admin users cannot access saved cards')) {
+      if (error.message.includes("Admin users cannot access saved cards")) {
         setIsCardSaved(false);
       }
     }
@@ -191,7 +223,11 @@ const PublicCardViewer = () => {
     }
 
     // Check if user is admin/superadmin
-    if (user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin') {
+    if (
+      user?.isAdmin ||
+      user?.role === "admin" ||
+      user?.role === "superadmin"
+    ) {
       setShowAdminModal(true);
       return;
     }
@@ -211,10 +247,10 @@ const PublicCardViewer = () => {
       await redirectToUserPanelViaCode();
     } catch (error) {
       // console.error('Error saving card:', error);
-      if (error.message.includes('Admin users cannot save cards')) {
+      if (error.message.includes("Admin users cannot save cards")) {
         setShowAdminModal(true);
       } else {
-        alert('Failed to save card. Please try again.');
+        alert("Failed to save card. Please try again.");
       }
     } finally {
       setSaving(false);
@@ -224,14 +260,14 @@ const PublicCardViewer = () => {
   const handleUnsaveConfirm = async () => {
     setSaving(true);
     setShowUnsaveModal(false);
-    
+
     try {
       await removeSavedCard(cardId);
       setIsCardSaved(false);
-      alert('Card removed from saved cards!');
+      alert("Card removed from saved cards!");
     } catch (error) {
       // console.error('Error removing card:', error);
-      alert('Failed to remove card. Please try again.');
+      alert("Failed to remove card. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -246,13 +282,13 @@ const PublicCardViewer = () => {
       await redirectToUserPanelViaCode();
     } catch (error) {
       // console.error('Error saving card after auth:', error);
-      alert('Failed to save card. Please try again.');
+      alert("Failed to save card. Please try again.");
     }
   };
 
   const handleDownload = () => {
     // This would implement card download functionality
-    alert('Download functionality coming soon!');
+    alert("Download functionality coming soon!");
   };
 
   if (loading) {
@@ -271,10 +307,12 @@ const PublicCardViewer = () => {
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
           <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Card Not Found</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+            Card Not Found
+          </h1>
           <p className="text-gray-600 mb-4">{error}</p>
           <button
-            onClick={() => window.location.href = '/'}
+            onClick={() => (window.location.href = "/")}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             Go Home
@@ -294,24 +332,24 @@ const PublicCardViewer = () => {
   const customizations = card.card?.customizations || card.customizations || {};
   const isCustom = !!(card.card?.isCustom || card.isCustom);
   const hiddenFields = card.card?.hiddenFields || card.hiddenFields || [];
-  
+
   // Debug: Log what customizations are being detected
   // console.log('PublicCardViewer - Customizations detected:', customizations);
   // console.log('PublicCardViewer - Customizations keys:', Object.keys(customizations));
-  
+
   // Get category name from categoryId
   const getCategoryName = (categoryId) => {
     const categoryMap = {
-      'business': 'Business',
-      'doctor': 'Doctor',
-      'lawyer': 'Lawyer',
-      'artist': 'Artist',
-      'makeup-artist': 'Makeup Artist',
-      'interior-designer': 'Interior Designer',
-      'travel-agent': 'Travel Agent',
-      'ecommerce': 'E-commerce'
+      business: "Business",
+      doctor: "Doctor",
+      lawyer: "Lawyer",
+      artist: "Artist",
+      "makeup-artist": "Makeup Artist",
+      "interior-designer": "Interior Designer",
+      "travel-agent": "Travel Agent",
+      ecommerce: "E-commerce",
     };
-    return categoryMap[categoryId] || 'Business';
+    return categoryMap[categoryId] || "Business";
   };
 
   // Ensure cardId is present in the data passed to CardRenderer
@@ -334,7 +372,6 @@ const PublicCardViewer = () => {
         {/* Card Preview using CardRenderer */}
         <div className="bg-white rounded-2xl lg:p-4">
           <div className="flex items-center justify-center gap-2 mb-2">
-            
             {/* <button 
               onClick={handleSaveCard}
               disabled={saving || (user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin')}
@@ -359,35 +396,38 @@ const PublicCardViewer = () => {
                  isCardSaved ? 'Remove' : 'Save'}
               </span>
             </button> */}
-          </div>          
-          <div className="flex justify-center items-center">
-          <div className="w-fit relative">
-          <button 
-              onClick={handleShare}
-              className="bg-gray-200 hover:bg-gray-200 border-0 border-black text-black px-2 py-0.5 rounded-lg transition-colors duration-300 flex items-center gap-1 absolute top-2 right-8 z-10"
-            >
-              <img src="/share.svg" alt="Share" className="w-3 h-3" />
-              <span className="text-black text-xs">Share</span>
-            </button>
-            
-          {(() => {
-              // console.log('PublicCardViewer - Passing to CardRenderer:', {
-              //   cardData: cardData,
-              //   categoryId: categoryId,
-              //   categoryName: getCategoryName(categoryId),
-              //   hiddenFields: hiddenFields,
-              //   customizations: customizations
-              // });
-              return null;
-            })()}
-            <CardRenderer
-              cardData={cardDataWithId}
-              category={{ categoryId: categoryId, categoryName: getCategoryName(categoryId) }}
-              hiddenFields={hiddenFields}
-              customisations={customizations}
-              isCustom={isCustom}
-            />
           </div>
+          <div className="flex justify-center items-center">
+            <div className="w-fit relative">
+              <button
+                onClick={handleShare}
+                className="bg-gray-200 hover:bg-gray-200 border-0 border-black text-black px-2 py-0.5 rounded-lg transition-colors duration-300 flex items-center gap-1 absolute top-2 right-8 z-10"
+              >
+                <img src="/share.svg" alt="Share" className="w-3 h-3" />
+                <span className="text-black text-xs">Share</span>
+              </button>
+
+              {(() => {
+                // console.log('PublicCardViewer - Passing to CardRenderer:', {
+                //   cardData: cardData,
+                //   categoryId: categoryId,
+                //   categoryName: getCategoryName(categoryId),
+                //   hiddenFields: hiddenFields,
+                //   customizations: customizations
+                // });
+                return null;
+              })()}
+              <CardRenderer
+                cardData={cardDataWithId}
+                category={{
+                  categoryId: categoryId,
+                  categoryName: getCategoryName(categoryId),
+                }}
+                hiddenFields={hiddenFields}
+                customisations={customizations}
+                isCustom={isCustom}
+              />
+            </div>
           </div>
         </div>
 
@@ -418,18 +458,39 @@ const PublicCardViewer = () => {
       </div>
 
       {/* Save Prompt Modal */}
-      {showSavePrompt && !isCardSaved && !(user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin') && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-white rounded-xl w-[90%] max-w-sm p-5 relative">
-            <h3 className="text-lg font-semibold mb-2">Save this card?</h3>
-            <p className="text-sm text-gray-600 mb-4">Quick access later from your saved cards.</p>
-            <div className="flex items-center justify-end gap-2">
-              <button onClick={() => setShowSavePrompt(false)} className="px-3 py-1.5 rounded-lg bg-gray-200 text-gray-800">Not now</button>
-              <button onClick={() => { setShowSavePrompt(false); handleSaveCard(); }} className="px-3 py-1.5 rounded-lg bg-blue-600 text-white">Save</button>
+      {showSavePrompt &&
+        !isCardSaved &&
+        !(
+          user?.isAdmin ||
+          user?.role === "admin" ||
+          user?.role === "superadmin"
+        ) && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+            <div className="bg-white rounded-xl w-[90%] max-w-sm p-5 relative">
+              <h3 className="text-lg font-semibold mb-2">Save this card?</h3>
+              <p className="text-sm text-gray-600 mb-4">
+                Quick access later from your saved cards.
+              </p>
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  onClick={() => setShowSavePrompt(false)}
+                  className="px-3 py-1.5 rounded-lg bg-gray-200 text-gray-800"
+                >
+                  Not now
+                </button>
+                <button
+                  onClick={() => {
+                    setShowSavePrompt(false);
+                    handleSaveCard();
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-blue-600 text-white"
+                >
+                  Save
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
       {/* User Authentication Modal */}
       <UserAuthModal
@@ -450,7 +511,11 @@ const PublicCardViewer = () => {
         isOpen={showUnsaveModal}
         onClose={() => setShowUnsaveModal(false)}
         onConfirm={handleUnsaveConfirm}
-        cardTitle={card?.card?.data?.companyName || card?.card?.data?.storeName || 'Business Card'}
+        cardTitle={
+          card?.card?.data?.companyName ||
+          card?.card?.data?.storeName ||
+          "Business Card"
+        }
       />
     </div>
   );

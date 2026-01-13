@@ -1,8 +1,8 @@
-import User from '../models/User.js';
-import Inquiry from '../models/Inquiry.js';
-import Card from '../models/Card.js';
-import Appointment from '../models/Appointment.js';
-import { validationResult } from 'express-validator';
+import User from "../models/User.js";
+import Inquiry from "../models/Inquiry.js";
+import Card from "../models/Card.js";
+import Appointment from "../models/Appointment.js";
+import { validationResult } from "express-validator";
 
 // @desc    Get all users
 // @route   GET /api/users
@@ -15,15 +15,18 @@ export const getAllUsers = async (req, res) => {
     // Search by name or email if provided
     if (search) {
       query.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } }
+        { name: { $regex: search, $options: "i" } },
+        { email: { $regex: search, $options: "i" } },
       ];
     }
 
     const users = await User.find(query)
-      .populate('inquiries', 'name email phone message status createdAt businessType resolved cardGenerated cardId adminNotes')
-      .populate('savedCards', 'title categoryId templateId createdAt')
-      .populate('appointments', 'name email phone message status createdAt')
+      .populate(
+        "inquiries",
+        "name email phone message status createdAt businessType resolved cardGenerated cardId adminNotes"
+      )
+      .populate("savedCards", "title categoryId templateId createdAt")
+      .populate("appointments", "name email phone message status createdAt")
       .sort({ createdAt: -1 })
       .limit(limit * 1)
       .skip((page - 1) * limit);
@@ -39,16 +42,16 @@ export const getAllUsers = async (req, res) => {
           totalPages: Math.ceil(total / limit),
           totalUsers: total,
           hasNext: page < Math.ceil(total / limit),
-          hasPrev: page > 1
-        }
-      }
+          hasPrev: page > 1,
+        },
+      },
     });
   } catch (error) {
-    console.error('Error fetching users:', error);
+    console.error("Error fetching users:", error);
     res.status(500).json({
       success: false,
-      message: 'Error fetching users',
-      error: error.message
+      message: "Error fetching users",
+      error: error.message,
     });
   }
 };
@@ -59,27 +62,33 @@ export const getAllUsers = async (req, res) => {
 export const getUserById = async (req, res) => {
   try {
     const user = await User.findById(req.params.id)
-      .populate('inquiries', 'name email phone message status createdAt businessType resolved cardGenerated cardId adminNotes')
-      .populate('savedCards', 'title categoryId templateId data createdAt')
-      .populate('appointments', 'name email phone message status appointmentDate appointmentTime createdAt');
+      .populate(
+        "inquiries",
+        "name email phone message status createdAt businessType resolved cardGenerated cardId adminNotes"
+      )
+      .populate("savedCards", "title categoryId templateId data createdAt")
+      .populate(
+        "appointments",
+        "name email phone message status appointmentDate appointmentTime createdAt"
+      );
 
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'User not found'
+        message: "User not found",
       });
     }
 
     res.json({
       success: true,
-      data: user
+      data: user,
     });
   } catch (error) {
-    console.error('Error fetching user:', error);
+    console.error("Error fetching user:", error);
     res.status(500).json({
       success: false,
-      message: 'Error fetching user',
-      error: error.message
+      message: "Error fetching user",
+      error: error.message,
     });
   }
 };
@@ -93,8 +102,8 @@ export const createUser = async (req, res) => {
     if (!errors.isEmpty()) {
       return res.status(400).json({
         success: false,
-        message: 'Validation errors',
-        errors: errors.array()
+        message: "Validation errors",
+        errors: errors.array(),
       });
     }
 
@@ -105,7 +114,7 @@ export const createUser = async (req, res) => {
     if (existingUser) {
       return res.status(400).json({
         success: false,
-        message: 'User with this email already exists'
+        message: "User with this email already exists",
       });
     }
 
@@ -113,22 +122,22 @@ export const createUser = async (req, res) => {
       name,
       email,
       phone,
-      businessType
+      businessType,
     });
 
     await user.save();
 
     res.status(201).json({
       success: true,
-      message: 'User created successfully',
-      data: user
+      message: "User created successfully",
+      data: user,
     });
   } catch (error) {
-    console.error('Error creating user:', error);
+    console.error("Error creating user:", error);
     res.status(500).json({
       success: false,
-      message: 'Error creating user',
-      error: error.message
+      message: "Error creating user",
+      error: error.message,
     });
   }
 };
@@ -142,8 +151,8 @@ export const updateUser = async (req, res) => {
     if (!errors.isEmpty()) {
       return res.status(400).json({
         success: false,
-        message: 'Validation errors',
-        errors: errors.array()
+        message: "Validation errors",
+        errors: errors.array(),
       });
     }
 
@@ -153,7 +162,7 @@ export const updateUser = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'User not found'
+        message: "User not found",
       });
     }
 
@@ -163,7 +172,7 @@ export const updateUser = async (req, res) => {
       if (existingUser) {
         return res.status(400).json({
           success: false,
-          message: 'Email already exists'
+          message: "Email already exists",
         });
       }
     }
@@ -173,21 +182,21 @@ export const updateUser = async (req, res) => {
     if (email) user.email = email;
     if (phone) user.phone = phone;
     if (businessType) user.businessType = businessType;
-    if (typeof isActive === 'boolean') user.isActive = isActive;
+    if (typeof isActive === "boolean") user.isActive = isActive;
 
     await user.save();
 
     res.json({
       success: true,
-      message: 'User updated successfully',
-      data: user
+      message: "User updated successfully",
+      data: user,
     });
   } catch (error) {
-    console.error('Error updating user:', error);
+    console.error("Error updating user:", error);
     res.status(500).json({
       success: false,
-      message: 'Error updating user',
-      error: error.message
+      message: "Error updating user",
+      error: error.message,
     });
   }
 };
@@ -201,7 +210,7 @@ export const deleteUser = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'User not found'
+        message: "User not found",
       });
     }
 
@@ -209,7 +218,8 @@ export const deleteUser = async (req, res) => {
     if (user.inquiries && user.inquiries.length > 0) {
       return res.status(400).json({
         success: false,
-        message: 'Cannot delete user with existing inquiries. Please handle inquiries first.'
+        message:
+          "Cannot delete user with existing inquiries. Please handle inquiries first.",
       });
     }
 
@@ -217,14 +227,14 @@ export const deleteUser = async (req, res) => {
 
     res.json({
       success: true,
-      message: 'User deleted successfully'
+      message: "User deleted successfully",
     });
   } catch (error) {
-    console.error('Error deleting user:', error);
+    console.error("Error deleting user:", error);
     res.status(500).json({
       success: false,
-      message: 'Error deleting user',
-      error: error.message
+      message: "Error deleting user",
+      error: error.message,
     });
   }
 };
@@ -258,16 +268,16 @@ export const getUserInquiries = async (req, res) => {
           totalPages: Math.ceil(total / limit),
           totalInquiries: total,
           hasNext: page < Math.ceil(total / limit),
-          hasPrev: page > 1
-        }
-      }
+          hasPrev: page > 1,
+        },
+      },
     });
   } catch (error) {
-    console.error('Error fetching user inquiries:', error);
+    console.error("Error fetching user inquiries:", error);
     res.status(500).json({
       success: false,
-      message: 'Error fetching user inquiries',
-      error: error.message
+      message: "Error fetching user inquiries",
+      error: error.message,
     });
   }
 };
@@ -284,23 +294,38 @@ export const getUserStats = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'User not found'
+        message: "User not found",
       });
     }
 
     // Get inquiry statistics
     const totalInquiries = await Inquiry.countDocuments({ userId });
-    const newInquiries = await Inquiry.countDocuments({ userId, status: 'New' });
-    const inProgressInquiries = await Inquiry.countDocuments({ userId, status: 'In Progress' });
-    const completedInquiries = await Inquiry.countDocuments({ userId, status: 'Completed' });
-    const resolvedInquiries = await Inquiry.countDocuments({ userId, resolved: true });
-    const cardGeneratedInquiries = await Inquiry.countDocuments({ userId, cardGenerated: true });
+    const newInquiries = await Inquiry.countDocuments({
+      userId,
+      status: "New",
+    });
+    const inProgressInquiries = await Inquiry.countDocuments({
+      userId,
+      status: "In Progress",
+    });
+    const completedInquiries = await Inquiry.countDocuments({
+      userId,
+      status: "Completed",
+    });
+    const resolvedInquiries = await Inquiry.countDocuments({
+      userId,
+      resolved: true,
+    });
+    const cardGeneratedInquiries = await Inquiry.countDocuments({
+      userId,
+      cardGenerated: true,
+    });
 
     // Get recent inquiries (last 5)
     const recentInquiries = await Inquiry.find({ userId })
       .sort({ createdAt: -1 })
       .limit(5)
-      .select('name email phone message status createdAt businessType');
+      .select("name email phone message status createdAt businessType");
 
     res.json({
       success: true,
@@ -312,7 +337,7 @@ export const getUserStats = async (req, res) => {
           phone: user.phone,
           businessType: user.businessType,
           isActive: user.isActive,
-          createdAt: user.createdAt
+          createdAt: user.createdAt,
         },
         stats: {
           totalInquiries,
@@ -320,17 +345,17 @@ export const getUserStats = async (req, res) => {
           inProgressInquiries,
           completedInquiries,
           resolvedInquiries,
-          cardGeneratedInquiries
+          cardGeneratedInquiries,
         },
-        recentInquiries
-      }
+        recentInquiries,
+      },
     });
   } catch (error) {
-    console.error('Error fetching user stats:', error);
+    console.error("Error fetching user stats:", error);
     res.status(500).json({
       success: false,
-      message: 'Error fetching user statistics',
-      error: error.message
+      message: "Error fetching user statistics",
+      error: error.message,
     });
   }
 };
@@ -351,28 +376,29 @@ export const findOrCreateUser = async (req, res) => {
         name,
         email,
         phone,
-        businessType
+        businessType,
       });
       await user.save();
     } else {
       // Update existing user with new information if provided
       if (name && name !== user.name) user.name = name;
       if (phone && phone !== user.phone) user.phone = phone;
-      if (businessType && businessType !== user.businessType) user.businessType = businessType;
-      
+      if (businessType && businessType !== user.businessType)
+        user.businessType = businessType;
+
       await user.save();
     }
 
     res.json({
       success: true,
-      data: user
+      data: user,
     });
   } catch (error) {
-    console.error('Error finding or creating user:', error);
+    console.error("Error finding or creating user:", error);
     res.status(500).json({
       success: false,
-      message: 'Error finding or creating user',
-      error: error.message
+      message: "Error finding or creating user",
+      error: error.message,
     });
   }
 };
@@ -387,7 +413,7 @@ export const saveCard = async (req, res) => {
     if (!cardId) {
       return res.status(400).json({
         success: false,
-        message: 'Card ID is required'
+        message: "Card ID is required",
       });
     }
 
@@ -396,7 +422,7 @@ export const saveCard = async (req, res) => {
     if (!card) {
       return res.status(404).json({
         success: false,
-        message: 'Card not found'
+        message: "Card not found",
       });
     }
 
@@ -404,7 +430,7 @@ export const saveCard = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'User not found'
+        message: "User not found",
       });
     }
 
@@ -412,7 +438,7 @@ export const saveCard = async (req, res) => {
     if (user.savedCards.includes(cardId)) {
       return res.status(400).json({
         success: false,
-        message: 'Card is already saved'
+        message: "Card is already saved",
       });
     }
 
@@ -420,19 +446,26 @@ export const saveCard = async (req, res) => {
     user.savedCards.push(cardId);
     await user.save();
 
+    // Increment card saves counter (analytics)
+    try {
+      await Card.findByIdAndUpdate(cardId, { $inc: { saves: 1 } });
+    } catch (e) {
+      console.warn("Failed to increment card saves count:", e?.message || e);
+    }
+
     res.json({
       success: true,
-      message: 'Card saved successfully',
+      message: "Card saved successfully",
       data: {
-        savedCards: user.savedCards
-      }
+        savedCards: user.savedCards,
+      },
     });
   } catch (error) {
-    console.error('Error saving card:', error);
+    console.error("Error saving card:", error);
     res.status(500).json({
       success: false,
-      message: 'Error saving card',
-      error: error.message
+      message: "Error saving card",
+      error: error.message,
     });
   }
 };
@@ -448,27 +481,34 @@ export const removeSavedCard = async (req, res) => {
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'User not found'
+        message: "User not found",
       });
     }
 
     // Remove card from saved cards
-    user.savedCards = user.savedCards.filter(id => id.toString() !== cardId);
+    user.savedCards = user.savedCards.filter((id) => id.toString() !== cardId);
     await user.save();
+
+    // Decrement card saves counter (analytics) – best effort, ignore errors
+    try {
+      await Card.findByIdAndUpdate(cardId, { $inc: { saves: -1 } });
+    } catch (e) {
+      console.warn("Failed to decrement card saves count:", e?.message || e);
+    }
 
     res.json({
       success: true,
-      message: 'Card removed from saved cards',
+      message: "Card removed from saved cards",
       data: {
-        savedCards: user.savedCards
-      }
+        savedCards: user.savedCards,
+      },
     });
   } catch (error) {
-    console.error('Error removing saved card:', error);
+    console.error("Error removing saved card:", error);
     res.status(500).json({
       success: false,
-      message: 'Error removing saved card',
-      error: error.message
+      message: "Error removing saved card",
+      error: error.message,
     });
   }
 };
@@ -480,20 +520,19 @@ export const getSavedCards = async (req, res) => {
   try {
     const { page = 1, limit = 10 } = req.query;
 
-    const user = await User.findById(req.params.id)
-      .populate({
-        path: 'savedCards',
-        options: {
-          sort: { createdAt: -1 },
-          limit: limit * 1,
-          skip: (page - 1) * limit
-        }
-      });
+    const user = await User.findById(req.params.id).populate({
+      path: "savedCards",
+      options: {
+        sort: { createdAt: -1 },
+        limit: limit * 1,
+        skip: (page - 1) * limit,
+      },
+    });
 
     if (!user) {
       return res.status(404).json({
         success: false,
-        message: 'User not found'
+        message: "User not found",
       });
     }
 
@@ -508,16 +547,16 @@ export const getSavedCards = async (req, res) => {
           totalPages: Math.ceil(total / limit),
           totalCards: total,
           hasNext: page < Math.ceil(total / limit),
-          hasPrev: page > 1
-        }
-      }
+          hasPrev: page > 1,
+        },
+      },
     });
   } catch (error) {
-    console.error('Error fetching saved cards:', error);
+    console.error("Error fetching saved cards:", error);
     res.status(500).json({
       success: false,
-      message: 'Error fetching saved cards',
-      error: error.message
+      message: "Error fetching saved cards",
+      error: error.message,
     });
   }
 };
@@ -528,9 +567,9 @@ export const getSavedCards = async (req, res) => {
 export const getUserAppointments = async (req, res) => {
   try {
     const { page = 1, limit = 10, status, summary = false } = req.query;
-    
+
     // If summary is requested, return lightweight summary
-    if (summary === 'true') {
+    if (summary === "true") {
       const pipeline = [
         { $match: { userId: req.params.id } },
         {
@@ -538,23 +577,23 @@ export const getUserAppointments = async (req, res) => {
             _id: null,
             totalAppointments: { $sum: 1 },
             pendingAppointments: {
-              $sum: { $cond: [{ $eq: ['$status', 'Pending'] }, 1, 0] }
+              $sum: { $cond: [{ $eq: ["$status", "Pending"] }, 1, 0] },
             },
             confirmedAppointments: {
-              $sum: { $cond: [{ $eq: ['$status', 'Confirmed'] }, 1, 0] }
+              $sum: { $cond: [{ $eq: ["$status", "Confirmed"] }, 1, 0] },
             },
             completedAppointments: {
-              $sum: { $cond: [{ $eq: ['$status', 'Completed'] }, 1, 0] }
+              $sum: { $cond: [{ $eq: ["$status", "Completed"] }, 1, 0] },
             },
             recentAppointments: {
               $push: {
-                _id: '$_id',
-                status: '$status',
-                appointmentDate: '$appointmentDate',
-                createdAt: '$createdAt'
-              }
-            }
-          }
+                _id: "$_id",
+                status: "$status",
+                appointmentDate: "$appointmentDate",
+                createdAt: "$createdAt",
+              },
+            },
+          },
         },
         {
           $project: {
@@ -567,15 +606,15 @@ export const getUserAppointments = async (req, res) => {
               $slice: [
                 {
                   $sortArray: {
-                    input: '$recentAppointments',
-                    sortBy: { createdAt: -1 }
-                  }
+                    input: "$recentAppointments",
+                    sortBy: { createdAt: -1 },
+                  },
                 },
-                5
-              ]
-            }
-          }
-        }
+                5,
+              ],
+            },
+          },
+        },
       ];
 
       const result = await Appointment.aggregate(pipeline);
@@ -584,12 +623,12 @@ export const getUserAppointments = async (req, res) => {
         pendingAppointments: 0,
         confirmedAppointments: 0,
         completedAppointments: 0,
-        recentAppointments: []
+        recentAppointments: [],
       };
 
       return res.json({
         success: true,
-        data: summary
+        data: summary,
       });
     }
 
@@ -605,16 +644,14 @@ export const getUserAppointments = async (req, res) => {
       { $match: query },
       {
         $lookup: {
-          from: 'cards',
-          localField: 'cardId',
-          foreignField: '_id',
-          as: 'card',
-          pipeline: [
-            { $project: { title: 1, categoryId: 1, templateId: 1 } }
-          ]
-        }
+          from: "cards",
+          localField: "cardId",
+          foreignField: "_id",
+          as: "card",
+          pipeline: [{ $project: { title: 1, categoryId: 1, templateId: 1 } }],
+        },
       },
-      { $unwind: { path: '$card', preserveNullAndEmptyArrays: true } },
+      { $unwind: { path: "$card", preserveNullAndEmptyArrays: true } },
       { $sort: { createdAt: -1 } },
       { $skip: (page - 1) * limit },
       { $limit: parseInt(limit) },
@@ -631,14 +668,14 @@ export const getUserAppointments = async (req, res) => {
           responded: 1,
           createdAt: 1,
           cardId: 1,
-          card: 1
-        }
-      }
+          card: 1,
+        },
+      },
     ];
 
     const [appointments, total] = await Promise.all([
       Appointment.aggregate(pipeline),
-      Appointment.countDocuments(query)
+      Appointment.countDocuments(query),
     ]);
 
     res.json({
@@ -650,16 +687,16 @@ export const getUserAppointments = async (req, res) => {
           totalPages: Math.ceil(total / limit),
           totalAppointments: total,
           hasNext: page < Math.ceil(total / limit),
-          hasPrev: page > 1
-        }
-      }
+          hasPrev: page > 1,
+        },
+      },
     });
   } catch (error) {
-    console.error('Error fetching user appointments:', error);
+    console.error("Error fetching user appointments:", error);
     res.status(500).json({
       success: false,
-      message: 'Error fetching user appointments',
-      error: error.message
+      message: "Error fetching user appointments",
+      error: error.message,
     });
   }
 };
