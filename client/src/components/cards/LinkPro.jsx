@@ -399,7 +399,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
             {/* Header Section */}
             <div className="flex flex-col items-center gap-4 mb-6 px-4 relative z-20 mt-12">
               <div className="absolute -top-8 right-6 z-10 flex items-center gap-3">
-                <button
+                {/* <button
                   type="button"
                   onClick={handleToggleLike}
                   className={`flex items-center justify-center w-9 h-9 rounded-full shadow-md border transition-all duration-200 ${
@@ -413,7 +413,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       isLiked ? "fill-red-500" : "fill-transparent"
                     }`}
                   />
-                </button>
+                </button> */}
                 <button
                   className="bg-[#234ec4] text-white px-4 py-2 rounded-xl text-[12px]"
                   onClick={() => setIsApptOpen(true)}
@@ -493,7 +493,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-2 px-3 py-2 bg-black text-white rounded-lg hover:bg-green-700 transition-colors text-sm"
                   >
-                    {/* <FontAwesomeIcon icon={faSquareWhatsapp} /> */}
+                    <img src="/message.png" alt="WhatsApp" className="w-5 h-5" />
                     <span className="text-sm font-light">WhatsApp Us</span>
                   </a>
                 )}
@@ -1568,7 +1568,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 {!isFieldHidden("email") && (
                   <a
                     href={`mailto:${getFieldValue("email", "")}`}
-                    className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition-colors text-sm"
+                    className="flex items-center justify-center gap-2 px-3 py-2 bg-black text-white rounded-lg hover:bg-[#000000] transition-colors text-sm"
                   >
                     <FontAwesomeIcon icon={faEnvelope} />
                     <span className="text-sm font-light">Email</span>
@@ -1577,7 +1577,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 {!isFieldHidden("phoneNumber") && (
                   <a
                     href={`tel:${getFieldValue("phoneNumber", "")}`}
-                    className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition-colors text-sm"
+                    className="flex items-center justify-center gap-2 px-3 py-2 bg-black text-white rounded-lg hover:bg-[#000000] transition-colors text-sm"
                   >
                     <FontAwesomeIcon icon={faPhone} />
                     <span className="text-sm font-light">Call Us</span>
@@ -1592,9 +1592,9 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     ).replace(/[^0-9]/g, "")}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 px-3 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm"
+                    className="flex items-center justify-center gap-2 px-3 py-2 bg-black text-white rounded-lg hover:bg-[#000000] transition-colors text-sm"
                   >
-                    {/* <FontAwesomeIcon icon={faSquareWhatsapp} /> */}
+                    <img src="/message.png" alt="WhatsApp" className="w-5 h-5" />
                     <span className="text-sm font-light">WhatsApp Us</span>
                   </a>
                 )}
