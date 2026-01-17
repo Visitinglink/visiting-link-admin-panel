@@ -153,40 +153,40 @@ const PublicCardViewer = () => {
     }
   };
 
-  const handleShare = async () => {
-    const cardData = card.card?.data || card.data || {};
-    const companyName = cardData.companyName || "Business";
+  // const handleShare = async () => {
+  //   const cardData = card.card?.data || card.data || {};
+  //   const companyName = cardData.companyName || "Business";
 
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: `${companyName}'s Digital Business Card`,
-          text: `Check out ${companyName}'s digital business card`,
-          url: window.location.href,
-        });
-      } catch (err) {
-        // console.log('Error sharing:', err);
-      }
-    } else {
-      // Fallback: copy to clipboard
-      try {
-        await navigator.clipboard.writeText(window.location.href);
-        alert("Link copied to clipboard!");
-      } catch (err) {
-        // console.log('Error copying to clipboard:', err);
-      }
-    }
+  //   if (navigator.share) {
+  //     try {
+  //       await navigator.share({
+  //         title: `${companyName}'s Digital Business Card`,
+  //         text: `Check out ${companyName}'s digital business card`,
+  //         url: window.location.href,
+  //       });
+  //     } catch (err) {
+  //       // console.log('Error sharing:', err);
+  //     }
+  //   } else {
+  //     // Fallback: copy to clipboard
+  //     try {
+  //       await navigator.clipboard.writeText(window.location.href);
+  //       alert("Link copied to clipboard!");
+  //     } catch (err) {
+  //       // console.log('Error copying to clipboard:', err);
+  //     }
+  //   }
 
-    // Best-effort: increment share count on server (ignore failures)
-    try {
-      await fetch(`/api/cards/${cardId}/share`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-      });
-    } catch (e) {
-      // console.warn('Failed to update share count', e);
-    }
-  };
+  //   // Best-effort: increment share count on server (ignore failures)
+  //   try {
+  //     await fetch(`/api/cards/${cardId}/share`, {
+  //       method: "POST",
+  //       headers: { "Content-Type": "application/json" },
+  //     });
+  //   } catch (e) {
+  //     // console.warn('Failed to update share count', e);
+  //   }
+  // };
 
   const checkIfCardSaved = async () => {
     try {
@@ -399,13 +399,13 @@ const PublicCardViewer = () => {
           </div>
           <div className="flex justify-center items-center">
             <div className="w-fit relative">
-              <button
+              {/* <button
                 onClick={handleShare}
                 className="bg-gray-200 hover:bg-gray-200 border-0 border-black text-black px-2 py-0.5 rounded-lg transition-colors duration-300 flex items-center gap-1 absolute top-2 right-8 z-10"
               >
                 <img src="/share.svg" alt="Share" className="w-3 h-3" />
                 <span className="text-black text-xs">Share</span>
-              </button>
+              </button> */}
 
               {(() => {
                 // console.log('PublicCardViewer - Passing to CardRenderer:', {

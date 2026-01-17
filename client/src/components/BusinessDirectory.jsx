@@ -25,7 +25,8 @@ const BusinessDirectory = ({ onEditCard }) => {
   const [filteredInquiries, setFilteredInquiries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("");
   const [selectedInquiry, setSelectedInquiry] = useState(null);
@@ -78,7 +79,7 @@ const BusinessDirectory = ({ onEditCard }) => {
 
   useEffect(() => {
     filterInquiries();
-  }, [inquiries, searchTerm, categoryFilter, statusFilter, paymentFilter]);
+  }, [inquiries, searchTerm, startDate, endDate, statusFilter, paymentFilter]);
 
   const fetchInquiries = async () => {
     try {
@@ -141,11 +142,30 @@ const BusinessDirectory = ({ onEditCard }) => {
       );
     }
 
-    // Category filter
-    if (categoryFilter) {
+    // Date filter
+    if (startDate || endDate) {
       filtered = filtered.filter((inquiry) => {
-        const categoryId = businessTypeToCategoryId[inquiry.businessType];
-        return categoryId === categoryFilter;
+        if (!inquiry.createdAt) return false;
+        
+        const inquiryDate = new Date(inquiry.createdAt);
+        inquiryDate.setHours(0, 0, 0, 0); // Reset time to start of day
+        
+        if (startDate && endDate) {
+          const start = new Date(startDate);
+          start.setHours(0, 0, 0, 0);
+          const end = new Date(endDate);
+          end.setHours(23, 59, 59, 999); // End of day
+          return inquiryDate >= start && inquiryDate <= end;
+        } else if (startDate) {
+          const start = new Date(startDate);
+          start.setHours(0, 0, 0, 0);
+          return inquiryDate >= start;
+        } else if (endDate) {
+          const end = new Date(endDate);
+          end.setHours(23, 59, 59, 999);
+          return inquiryDate <= end;
+        }
+        return true;
       });
     }
 
@@ -433,23 +453,38 @@ const BusinessDirectory = ({ onEditCard }) => {
             </div>
           </div>
 
-          {/* Category Filter */}
+          {/* Date Range Filter */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Category
+              Date Range
             </label>
-            <select
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="">All Categories</option>
-              {categoryOptions.map((category) => (
-                <option key={category.value} value={category.value}>
-                  {category.label}
-                </option>
-              ))}
-            </select>
+            <div className="space-y-2">
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                placeholder="Start Date"
+              />
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                placeholder="End Date"
+              />
+              {(startDate || endDate) && (
+                <button
+                  onClick={() => {
+                    setStartDate("");
+                    setEndDate("");
+                  }}
+                  className="w-full px-3 py-1 text-xs text-gray-600 hover:text-gray-800 underline"
+                >
+                  Clear dates
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Status Filter */}
