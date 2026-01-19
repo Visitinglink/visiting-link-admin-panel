@@ -480,15 +480,15 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
       {cardData.forDesktop && openDesktopView ? (
         <>
           {/* DesktopView */}
-          <div className="bg-[#ffffff] border-0 w-[80rem] mx-auto rounded-[3.5rem] shadow-2xl">
+          <div className="bg-[#ffffff] border-0 w-[70rem] mx-auto rounded-[3.5rem] shadow-2xl">
             {/* <div className="text-center py-2 bg-black text-white">
               <p>
                 No app required , works everywhere | Save and Secure Contact
               </p>
             </div> */}
             {/* Header Section */}
-            <div className="flex flex-col items-center gap-4 mb-6 px-4 relative z-20 mt-12">
-              <div className="absolute -top-8 right-6 z-10 flex items-center gap-3">
+            <div className="flex flex-col items-center gap-4 mb-6 px-4 relative z-20 mt-0">
+              <div className="absolute top-4 right-6 z-10 flex items-center gap-3">
                 <button
                   type="button"
                   onClick={handleToggleLike}
@@ -546,13 +546,13 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
 
               )}
 
-              <p className="text-2xl font-light">Verified Profile</p>
+              <p className="text-2xl font-semibold">{getFieldValue("CompanyName", "Company Name")}</p>
               <div className="text-center">
                 <h3 className="text-[64px] leading-[1] font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] my-4 max-w-xl mx-auto">
-                  {getFieldValue("CompanyName", "Company Name")}
+                  {cardData.heading}
                 </h3>
 
-                <p className="text-2xl font-medium text-black mx-auto my-10"><span className="font-bold">BUSINES CATEGORY :</span> Interior Designer </p>
+                <p className="text-2xl font-medium text-black mx-auto my-10"><span className="font-bold">BUSINES CATEGORY :</span> {cardData.businessCategory} </p>
 
               </div>
 
@@ -598,8 +598,8 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
             {!isFieldHidden("tagline") && (
               <p
                 className={`text-xl text-center leading-tight max-w-lg mx-auto ${isFieldEmpty("tagline")
-                    ? "text-gray-400 italic"
-                    : "text-gray-600"
+                  ? "text-gray-400 italic"
+                  : "text-gray-600"
                   }`}
               >
                 {getFieldValue("tagline", "Tagline")}
@@ -737,7 +737,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
 
 
             {/* Shop Links Section */}
-            {/* {!isFieldHidden("shopLinks") &&
+            {!isFieldHidden("shopLinks") &&
               Array.isArray(cardData.shopLinks) &&
               cardData.shopLinks.length > 0 && (
                 <div className="mb-6 pt-4 px-4">
@@ -769,22 +769,39 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     ))}
                   </div>
                 </div>
-              )} */}
-
-
-
-{cardData.vission && (
-                <div className="py-2 px-4 flex items-center justify-center gap-4 max-w-4xl mx-auto mt-20 mb-12">
-                  <p className="text-[32px] leading-[1] font-bold text-black min-w-48">
-                    Vission <br /> & Mission
-                    <div className="h-[6px] w-12 bg-black mt-1 rounded-full"></div>
-                  </p>
-                  <p className="text-[16px] leading-[1.45] text-black">{cardData.vission}</p>
-                </div>
               )}
 
+
+
+            {cardData.vission && (
+              <div className="py-2 px-4 flex items-center justify-center gap-4 w-[90%] mx-auto mt-20 mb-12">
+                <p className="text-[32px] leading-[1] font-bold text-black min-w-48">
+                  Vission <br /> & Mission
+                  <div className="h-[6px] w-12 bg-black mt-1 rounded-full"></div>
+                </p>
+                <p className="text-[16px] leading-[1.45] text-black">{cardData.vission}</p>
+                <div className="flex items-center justify-center gap-1 text-sm text-gray-900 mt-1 text-left w-[28rem]">
+                  <p>
+                    {cardData.foundedYear && !isNaN(Number(cardData.foundedYear)) ? (
+                      <>
+                        <span className="font-bold text-[65px] leading-[1]">
+                        {new Date().getFullYear() - Number(cardData.foundedYear)}
+                        </span>{" "}
+                        
+                      </>
+                    ) : (
+                      ""
+                    )}
+                  </p>
+                  <p className="text-left text-sm"><span className="font-bold text-[32px]">Years</span> <br />
+                    Founded in<span className="font-bold"> {cardData.foundedYear}</span>
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* Founder and Company Info Section */}
-            <div className="shadow-2xl rounded-2xl p-4 mx-6">
+            <div className="w-[90%] mx-auto shadow-2xl rounded-2xl p-4">
               <div className="flex flex-row-reverse items-start justify-center gap-16">
                 <div>
                   {/* Company Info Section */}
@@ -846,9 +863,9 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       cardData.founderMessage ||
                       cardData.vission) && (
                       <div className="mb-6 pt-4 px-4">
-                        <div className="flex items-start gap-4 mb-8">
+                        <div className="flex items-center justify-center gap-4 mb-8">
                           {cardData.founderImage && (
-                            <div className="w-24 h-24 rounded-2xl overflow-hidden border-[3px] border-[#6B68CE]">
+                            <div className="w-44 h-44 rounded-[32px] overflow-hidden border-[3px] border-[#6B68CE]">
                               <img
                                 src={cardData.founderImage}
                                 alt="Founder"
@@ -858,15 +875,20 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                           )}
                           <div className="flex-1">
                             {cardData.founderName && (
-                              <h5 className="text-[32px] font-bold text-gray-900 mb-2 text-2xl leading-[1.1]">
+                              <h5 className="text-[32px] font-bold text-black mb-1 text-2xl leading-[1.1]">
                                 {cardData.founderName}
+                              </h5>
+                            )}
+                            {cardData.founderPost && (
+                              <h5 className="text-[20px] font-bold text-black mb-2 text-2xl leading-[1.1]">
+                                {cardData.founderPost}
                               </h5>
                             )}
                             {!isFieldHidden("founderDescription") && (
                               <p
-                                className={`text-sm ${isFieldEmpty("founderDescription")
-                                  ? "text-gray-400 italic"
-                                  : "text-gray-700"
+                                className={`text-xl leading-[1.45] font-bold ${isFieldEmpty("founderDescription")
+                                  ? "text-black italic"
+                                  : "text-black"
                                   }`}
                               >
                                 {getFieldValue(
@@ -875,6 +897,8 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                                 )}
                               </p>
                             )}
+
+                            <p className="text-sm text-gray-900 mt-1 text-left">@{cardData.CompanyName}</p>
                           </div>
                         </div>
 
@@ -892,7 +916,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     )}
                 </div>
               </div>
-              
+
 
               <div className="flex items-end justify-center gap-8 my-6">
                 {/* Map Embed Section */}
@@ -960,7 +984,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                             <img
                               src="/location-pin.png"
                               alt="Location Icon"
-                              className="w-[7.5rem]"
+                              className="w-[5.5rem]"
                             />
                             <div>
                               <h5 className="font-semibold text-gray-900 mb-0 text-xl">
@@ -984,8 +1008,8 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                           </div>
                         ))}
                         <div className="flex items-center justify-center px-4">
-                              <img src="/testimonial-arrow.png" alt="Location Icon" className="w-4 h-4 rotate-180" />
-                            </div>
+                          <img src="/testimonial-arrow.png" alt="Location Icon" className="w-4 h-4 rotate-180" />
+                        </div>
                       </div>
                     </div>
                   )}
@@ -1039,8 +1063,8 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               if (!hasServices && !hasProducts) return null;
 
               return (
-                <div className="mb-6 pt-4 mt-8">
-                  <h4 className="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-4 flex items-center justify-center gap-2">
+                <div className="mb-6 pt-4 mt-16">
+                  <h4 className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-4 flex items-center justify-center gap-2 w-fit mx-auto">
                     {getHeading()}
                   </h4>
 
@@ -1076,13 +1100,13 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                           key={idx}
                           className="bg-[#ffffff] shadow-2xl rounded-[60px] py-12 px-12 w-[500px]"
                         >
-                          <p className="text-5xl font-semibold bg-[#0092FE] text-white rounded-full w-20 h-20 flex items-center justify-center">
+                          <p className="text-3xl font-semibold bg-[#0092FE] text-white rounded-full w-14 h-14 flex items-center justify-center">
                             {idx + 1}
                           </p>
-                          <h5 className="font-semibold text-black mb-6 mt-9 text-[40px] leading-[1]">
+                          <h5 className="font-semibold text-black mb-4 mt-6 text-[30px] leading-[1]">
                             {service.title || "Service Title"}
                           </h5>
-                          <p className="text-2xl text-black">
+                          <p className="text-lg leading-[1.45] text-black">
                             {service.description || "Service description"}
                           </p>
                         </div>
@@ -1109,7 +1133,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                           )}
                           <div className="px-2 pt-2">
                             <div className="flex items-center justify-between mb-1.5">
-                              <h5 className="font-semibold text-gray-900 text-base">
+                              <h5 className="font-semibold text-black text-xl">
                                 {product.title || "Product Title"}
                               </h5>
 
@@ -1134,7 +1158,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                               )}
                             </div>
                             {product.description && (
-                              <p className="text-[12px] leading-tight text-gray-600 mb-2">
+                              <p className="text-[14px] leading-tight text-gray-600 mb-2">
                                 {product.description}
                               </p>
                             )}
@@ -1142,7 +1166,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                             {/* Price row */}
                             <div className="flex items-center justify-between mb-1">
                               {product.price && (
-                                <p className="text-black font-bold text-sm">
+                                <p className="text-black font-bold text-base">
                                   Rs.{product.price}
                                 </p>
                               )}
@@ -1198,11 +1222,11 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
 
             {/* Testimonial and our clients section */}
             <div>
-              <h4 className="text-xl font-bold text-black mb-4  gap-2 text-left px-4 max-w-96">
+              <h4 className="text-3xl font-bold text-black mb-4 mx-auto gap-2 text-center px-4 max-w-xl">
                 Trusted By the Worlds Fastest Growing company
               </h4>
 
-              <div className="flex items-center justify-center gap-4">
+              <div className="flex items-center justify-center gap-4 mx-10 mt-8">
                 <div className="w-1/2">
                   {/* Our Clients Section */}
                   {!isFieldHidden("ourClients") &&
@@ -1216,7 +1240,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                           {cardData.ourClients.map((client, idx) => (
                             <div
                               key={idx}
-                              className="h-24 overflow-hidden border border-gray-200"
+                              className="h-24 w-auto border-gray-200"
                             >
                               {client.image && (
                                 <img
@@ -1231,8 +1255,8 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       </div>
                     )}
                 </div>
-                <div className="w-px h-36 bg-gray-200" />
-                <div className="w-1/2">
+                <div className="w-1 h-36 bg-gradient-to-t from-[#746868] via-[#DAC4C4] to-[#DAC4C4] rounded-full" />
+                <div className="w-1/2 pl-4">
                   {/* Testimonials Section */}
                   {!isFieldHidden("testimonials") &&
                     Array.isArray(cardData.testimonials) &&
@@ -1261,7 +1285,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                           )}
 
                           {/* Testimonial Content */}
-                          <div className="overflow-hidden mx-10">
+                          <div className="overflow-hidden mx-8">
                             <div
                               className="flex transition-transform duration-300 ease-in-out"
                               style={{
@@ -1283,18 +1307,18 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                                         <img
                                           src={testimonial.image}
                                           alt={testimonial.name}
-                                          className="w-16 h-16 object-cover"
+                                          className="w-24 h-24 object-cover"
                                         />
                                       </div>
                                     )}
                                     <div className="flex-1">
-                                      <p className="text-[10px] text-gray-700 italic">
+                                      <p className="text-[14px] leading-[1.25] text-gray-700 italic">
                                         "
                                         {testimonial.reviewText ||
                                           "Great service!"}
                                         "
                                       </p>
-                                      <p className="font-medium text-xs text-gray-900">
+                                      <p className="font-medium text-base text-gray-900">
                                         {testimonial.name || "Customer"}
                                       </p>
                                     </div>
@@ -1352,8 +1376,8 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
             {!isFieldHidden("whyChooseUs") &&
               Array.isArray(cardData.whyChooseUs) &&
               cardData.whyChooseUs.length > 0 && (
-                <div className="mb-6 pt-8 px-4">
-                  <h4 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-4 text-center w-fit mx-auto">
+                <div className="mb-6 mt-8 pt-8 px-4">
+                  <h4 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-4 text-center w-fit mx-auto">
                     Why Choose Us ?
                   </h4>
                   <div className="flex flex-wrap items-center justify-center gap-8">
@@ -1363,10 +1387,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                         className="flex items-center justify-start gap-2"
                       >
                         <span className="bg-[#2196F3] text-white rounded-full p-1 inline-block">
-                          <Check className="h-3 w-3" />
+                          <Check className="h-4 w-4" />
                         </span>
                         {/* <h5 className="font-semibold text-gray-900 mb-1">{item.title}</h5> */}
-                        <p className="text-[14px] text-black">
+                        <p className="text-[18px] text-black">
                           {item.description}
                         </p>
                       </div>
@@ -1403,7 +1427,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               )}
 
             {/* App Store Links */}
-            {(cardData.appStoreUrl || cardData.playStoreUrl) && (
+            {/* {(cardData.appStoreUrl || cardData.playStoreUrl) && (
               <div className="mt-16 mb-16 flex items-center justify-between w-[80%] mx-auto">
                 <h4 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] w-fit">
                   Get Our App
@@ -1439,7 +1463,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   )}
                 </div>
               </div>
-            )}
+            )} */}
 
             {/* YouTube Video Section */}
             {!isFieldHidden("youtubeVideo") &&
@@ -1447,9 +1471,9 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               (() => {
                 const videoId = getYouTubeVideoId(cardData.youtubeVideo);
                 return videoId ? (
-                  <div className="mb-6 mt-16 p-1.5 mx-6 bg-white rounded-xl relative z-10">
+                  <div className="mb-6 mt-16 p-1.5 bg-white max-w-4xl mx-auto rounded-xl relative z-10">
                     <div
-                      className="relative w-full"
+                      className="relative w-full max-w-4xl mx-auto"
                       style={{ paddingBottom: "56.25%" }}
                     >
                       <iframe
@@ -1474,26 +1498,26 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     cardData.buttons.length > 0)) && (
                   <div className="mb-6 pt-4 text-center">
                     {cardData.ctaSubtitle && (
-                      <p className="text-lg text-white mb-1">
+                      <p className="text-xl text-white mb-1">
                         {cardData.ctaSubtitle}
                       </p>
                     )}
                     {cardData.ctaTitle && (
-                      <h4 className="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#ffffff] to-[#48C44F] mb-4">
+                      <h4 className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#ffffff] to-[#48C44F] mb-4">
                         {cardData.ctaTitle}
                       </h4>
                     )}
                   </div>
                 )}
 
-              <p className="text-center text-white text-sm font-semibold">
+              <p className="text-center text-white text-base font-semibold">
                 This is Digital Business card, to get more info Contact us{" "}
               </p>
 
               <p className="text-center text-white text-sm font-light mt-2">
                 I know You will forget this Contact, So Save this{" "}
               </p>
-              <div className="flex items-center justify-center gap-2 mt-4">
+              <div className="flex items-center justify-center gap-2 mt-4 w-[90%] mx-auto">
                 <button
                   className={`text-black font-semibold bg-white text-center rounded-lg px-4 py-1.5 inline-block w-full transition-all duration-300
           ${user?.isAdmin ||

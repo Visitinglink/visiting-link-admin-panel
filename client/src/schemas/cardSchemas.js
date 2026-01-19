@@ -674,10 +674,10 @@ export const cardSchemas = {
       // Basic Info
       logo: { type: "image", label: "Logo", required: false },
       CompanyName: { type: "text", label: "Company Name", required: true },
+      foundedYear: { type: "text", label: "Founded Year", required: false },
       tagline: { type: "text", label: "Tagline", required: false },
 
       heading:{type: "text", label: "Heading", required: false},
-      subHeading:{type: "text", label: "Sub Heading", required: false},
       businessCategory:{type: "text", label: "Business Category", required: false},
      
 
@@ -745,7 +745,7 @@ export const cardSchemas = {
         type: "array",
         label: "Our Numbers",
         itemSchema: {
-          icon: { type: "icon", label: "Icon", required: false },
+          icon: { type: "image", label: "Icon", required: false },
           number: { type: "text", label: "Number", required: true },
           description: { type: "text", label: "Description", required: true },
         },
