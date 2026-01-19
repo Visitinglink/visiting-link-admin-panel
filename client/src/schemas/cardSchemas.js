@@ -676,6 +676,11 @@ export const cardSchemas = {
       CompanyName: { type: "text", label: "Company Name", required: true },
       tagline: { type: "text", label: "Tagline", required: false },
 
+      heading:{type: "text", label: "Heading", required: false},
+      subHeading:{type: "text", label: "Sub Heading", required: false},
+      businessCategory:{type: "text", label: "Business Category", required: false},
+     
+
       // Contact Info
       email: { type: "email", label: "Email", required: false },
       phoneNumber: { type: "tel", label: "Phone Number", required: false },

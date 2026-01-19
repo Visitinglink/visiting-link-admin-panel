@@ -59,13 +59,21 @@ const PublicCardViewer = () => {
   // Show save prompt after 3 seconds for non-admin users
   useEffect(() => {
     // Don't prompt if already saved or admin/superadmin
-    if (user?.isAdmin || user?.role === "admin" || user?.role === "superadmin")
+    if (
+      user?.isAdmin ||
+      user?.role === "admin" ||
+      user?.role === "superadmin" ||
+      isCardSaved
+    ) {
       return;
-    let timer = setTimeout(() => {
+    }
+
+    const timer = setTimeout(() => {
       setShowSavePrompt(true);
     }, 3000);
+
     return () => clearTimeout(timer);
-  }, [user]);
+  }, [user, isCardSaved]);
 
   const fetchCard = async () => {
     try {

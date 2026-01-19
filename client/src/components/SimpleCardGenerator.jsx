@@ -8,6 +8,7 @@ import {
   Trash2,
   AlertCircle,
   CheckCircle,
+  ChevronDown,
 } from "lucide-react";
 import { getCategories } from "../api/categories";
 import { createCard, updateCard, getCardById } from "../api/cards";
@@ -133,10 +134,10 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         const categories = Array.isArray(categoriesData)
           ? categoriesData
           : Array.isArray(categoriesData?.data)
-          ? categoriesData.data
-          : Array.isArray(categoriesData?.categories)
-          ? categoriesData.categories
-          : [];
+            ? categoriesData.data
+            : Array.isArray(categoriesData?.categories)
+              ? categoriesData.categories
+              : [];
 
         setCategories(Array.isArray(categories) ? categories : []);
         setInquiry(inquiryData);
@@ -822,58 +823,60 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           return (
             <div
               key={fieldName}
-              className={`space-y-2 ${
-                isHidden
-                  ? "opacity-50 bg-gray-50 p-3 rounded-lg border border-gray-200"
-                  : ""
-              }`}
+              className={`mb-3 rounded-lg border p-3 ${isHidden
+                ? "border-gray-300 bg-gray-50 opacity-60"
+                : "border-gray-200 bg-white"
+                }`}
             >
               <div className="flex items-center justify-between">
-                <label
-                  className={`block text-lg font-medium ${
-                    isHidden ? "text-gray-500" : "text-gray-700"
-                  }`}
-                >
-                  {fieldConfig.label}
-                  {fieldConfig.required && (
-                    <span className="text-red-500 ml-1">*</span>
-                  )}
-                  {isHidden && (
-                    <span className="ml-2 text-xs text-gray-400">
-                      (Hidden from card)
-                    </span>
-                  )}
-                </label>
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => toggleFieldCollapse(fieldName)}
-                    className="text-xs text-gray-500 hover:text-gray-700"
+                    className="text-gray-500 hover:text-gray-700"
+                    aria-label={isCollapsed ? "Expand field" : "Collapse field"}
                   >
-                    {isCollapsed ? "Expand" : "Collapse"}
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                        }`}
+                    />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => toggleFieldVisibility(fieldName)}
-                    className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+                  <label
+                    className={`block text-lg font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
+                      }`}
                   >
-                    {isHidden ? (
-                      <>
-                        <EyeOff className="h-4 w-4" />
-                        <span>Hidden</span>
-                      </>
-                    ) : (
-                      <>
-                        <Eye className="h-4 w-4" />
-                        <span>Visible</span>
-                      </>
+                    {fieldConfig.label}
+                    {fieldConfig.required && (
+                      <span className="text-red-500 ml-1">*</span>
                     )}
-                  </button>
+                    {isHidden && (
+                      <span className="ml-2 text-xs text-gray-400">
+                        (Hidden from card)
+                      </span>
+                    )}
+                  </label>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => toggleFieldVisibility(fieldName)}
+                  className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+                >
+                  {isHidden ? (
+                    <>
+                      <EyeOff className="h-4 w-4" />
+                      <span>Hidden</span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="h-4 w-4" />
+                      <span>Visible</span>
+                    </>
+                  )}
+                </button>
               </div>
               {!isCollapsed && (
                 <>
-                  <div className="flex flex-col md:flex-row md:items-center gap-2">
+                  <div className="mt-3 flex flex-col md:flex-row md:items-center gap-2">
                     <input
                       type={fieldConfig.type}
                       value={value || ""}
@@ -881,18 +884,16 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                         handleFieldChange(fieldName, e.target.value)
                       }
                       placeholder={fieldConfig.label}
-                      className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                        isHidden ? "bg-gray-100" : ""
-                      }`}
+                      className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${isHidden ? "bg-gray-100" : ""
+                        }`}
                     />
                     <button
                       type="button"
                       onClick={() => openMediaForField("catalogue", "image")}
-                      className={`px-3 py-2 rounded-lg text-sm font-medium ${
-                        isHidden
-                          ? "bg-gray-400 text-gray-600"
-                          : "bg-purple-600 text-white hover:bg-purple-700"
-                      }`}
+                      className={`px-3 py-2 rounded-lg text-sm font-medium ${isHidden
+                        ? "bg-gray-400 text-gray-600"
+                        : "bg-purple-600 text-white hover:bg-purple-700"
+                        }`}
                     >
                       Upload Catalogue
                     </button>
@@ -913,65 +914,68 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         return (
           <div
             key={fieldName}
-            className={`space-y-2 ${
-              isHidden
-                ? "opacity-50 bg-gray-50 p-3 rounded-lg border border-gray-200"
-                : ""
-            }`}
+            className={`mb-3 rounded-lg border p-3 ${isHidden
+              ? "border-gray-300 bg-gray-50 opacity-60"
+              : "border-gray-200 bg-white"
+              }`}
           >
             <div className="flex items-center justify-between">
-              <label
-                className={`block text-lg font-medium ${
-                  isHidden ? "text-gray-500" : "text-gray-700"
-                }`}
-              >
-                {fieldConfig.label}
-                {fieldConfig.required && (
-                  <span className="text-red-500 ml-1">*</span>
-                )}
-                {isHidden && (
-                  <span className="ml-2 text-xs text-gray-400">
-                    (Hidden from card)
-                  </span>
-                )}
-              </label>
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => toggleFieldCollapse(fieldName)}
-                  className="text-xs text-gray-500 hover:text-gray-700"
+                  className="text-gray-500 hover:text-gray-700"
+                  aria-label={isCollapsed ? "Expand field" : "Collapse field"}
                 >
-                  {isCollapsed ? "Expand" : "Collapse"}
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                      }`}
+                  />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => toggleFieldVisibility(fieldName)}
-                  className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+                <label
+                  className={`block text-lg font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
+                    }`}
                 >
-                  {isHidden ? (
-                    <>
-                      <EyeOff className="h-4 w-4" />
-                      <span>Hidden</span>
-                    </>
-                  ) : (
-                    <>
-                      <Eye className="h-4 w-4" />
-                      <span>Visible</span>
-                    </>
+                  {fieldConfig.label}
+                  {fieldConfig.required && (
+                    <span className="text-red-500 ml-1">*</span>
                   )}
-                </button>
+                  {isHidden && (
+                    <span className="ml-2 text-xs text-gray-400">
+                      (Hidden from card)
+                    </span>
+                  )}
+                </label>
               </div>
+              <button
+                type="button"
+                onClick={() => toggleFieldVisibility(fieldName)}
+                className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+              >
+                {isHidden ? (
+                  <>
+                    <EyeOff className="h-4 w-4" />
+                    <span>Hidden</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-4 w-4" />
+                    <span>Visible</span>
+                  </>
+                )}
+              </button>
             </div>
             {!isCollapsed && (
-              <input
-                type={fieldConfig.type}
-                value={value || ""}
-                onChange={(e) => handleFieldChange(fieldName, e.target.value)}
-                placeholder={fieldConfig.label}
-                className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  isHidden ? "bg-gray-100" : ""
-                }`}
-              />
+              <div className="mt-3">
+                <input
+                  type={fieldConfig.type}
+                  value={value || ""}
+                  onChange={(e) => handleFieldChange(fieldName, e.target.value)}
+                  placeholder={fieldConfig.label}
+                  className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${isHidden ? "bg-gray-100" : ""
+                    }`}
+                />
+              </div>
             )}
           </div>
         );
@@ -980,65 +984,68 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         return (
           <div
             key={fieldName}
-            className={`space-y-2 ${
-              isHidden
-                ? "opacity-50 bg-gray-50 p-3 rounded-lg border border-gray-200"
-                : ""
-            }`}
+            className={`mb-3 rounded-lg border p-3 ${isHidden
+              ? "border-gray-300 bg-gray-50 opacity-60"
+              : "border-gray-200 bg-white"
+              }`}
           >
             <div className="flex items-center justify-between">
-              <label
-                className={`block text-sm font-medium ${
-                  isHidden ? "text-gray-500" : "text-gray-700"
-                }`}
-              >
-                {fieldConfig.label}
-                {fieldConfig.required && (
-                  <span className="text-red-500 ml-1">*</span>
-                )}
-                {isHidden && (
-                  <span className="ml-2 text-xs text-gray-400">
-                    (Hidden from card)
-                  </span>
-                )}
-              </label>
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => toggleFieldCollapse(fieldName)}
-                  className="text-xs text-gray-500 hover:text-gray-700"
+                  className="text-gray-500 hover:text-gray-700"
+                  aria-label={isCollapsed ? "Expand field" : "Collapse field"}
                 >
-                  {isCollapsed ? "Expand" : "Collapse"}
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                      }`}
+                  />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => toggleFieldVisibility(fieldName)}
-                  className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+                <label
+                  className={`block text-sm font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
+                    }`}
                 >
-                  {isHidden ? (
-                    <>
-                      <EyeOff className="h-4 w-4" />
-                      <span>Hidden</span>
-                    </>
-                  ) : (
-                    <>
-                      <Eye className="h-4 w-4" />
-                      <span>Visible</span>
-                    </>
+                  {fieldConfig.label}
+                  {fieldConfig.required && (
+                    <span className="text-red-500 ml-1">*</span>
                   )}
-                </button>
+                  {isHidden && (
+                    <span className="ml-2 text-xs text-gray-400">
+                      (Hidden from card)
+                    </span>
+                  )}
+                </label>
               </div>
+              <button
+                type="button"
+                onClick={() => toggleFieldVisibility(fieldName)}
+                className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+              >
+                {isHidden ? (
+                  <>
+                    <EyeOff className="h-4 w-4" />
+                    <span>Hidden</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-4 w-4" />
+                    <span>Visible</span>
+                  </>
+                )}
+              </button>
             </div>
             {!isCollapsed && (
-              <textarea
-                value={value || ""}
-                onChange={(e) => handleFieldChange(fieldName, e.target.value)}
-                placeholder={fieldConfig.label}
-                rows={3}
-                className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  isHidden ? "bg-gray-100" : ""
-                }`}
-              />
+              <div className="mt-3">
+                <textarea
+                  value={value || ""}
+                  onChange={(e) => handleFieldChange(fieldName, e.target.value)}
+                  placeholder={fieldConfig.label}
+                  rows={3}
+                  className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${isHidden ? "bg-gray-100" : ""
+                    }`}
+                />
+              </div>
             )}
           </div>
         );
@@ -1047,65 +1054,66 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         return (
           <div
             key={fieldName}
-            className={`space-y-2 ${
-              isHidden
-                ? "opacity-50 bg-gray-50 p-3 rounded-lg border border-gray-200"
-                : ""
-            }`}
+            className={`mb-3 rounded-lg border p-3 ${isHidden
+              ? "border-gray-300 bg-gray-50 opacity-60"
+              : "border-gray-200 bg-white"
+              }`}
           >
             <div className="flex items-center justify-between">
-              <label
-                className={`block text-lg font-medium ${
-                  isHidden ? "text-gray-500" : "text-gray-700"
-                }`}
-              >
-                {fieldConfig.label}
-                {fieldConfig.required && (
-                  <span className="text-red-500 ml-1">*</span>
-                )}
-                {isHidden && (
-                  <span className="ml-2 text-xs text-gray-400">
-                    (Hidden from card)
-                  </span>
-                )}
-              </label>
-              <div className="flex items-center space-x-2">
-                <button
-                  type="button"
-                  onClick={() => toggleFieldCollapse(fieldName)}
-                  className="text-xs text-gray-500 hover:text-gray-700"
-                >
-                  {isCollapsed ? "Expand" : "Collapse"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toggleFieldVisibility(fieldName)}
-                  className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
-                >
-                  {isHidden ? (
-                    <>
-                      <EyeOff className="h-4 w-4" />
-                      <span>Hidden</span>
-                    </>
-                  ) : (
-                    <>
-                      <Eye className="h-4 w-4" />
-                      <span>Visible</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-            {!isCollapsed && (
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  onClick={() => toggleFieldCollapse(fieldName)}
+                  className="text-gray-500 hover:text-gray-700"
+                  aria-label={isCollapsed ? "Expand field" : "Collapse field"}
+                >
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                      }`}
+                  />
+                </button>
+                <label
+                  className={`block text-lg font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
+                    }`}
+                >
+                  {fieldConfig.label}
+                  {fieldConfig.required && (
+                    <span className="text-red-500 ml-1">*</span>
+                  )}
+                  {isHidden && (
+                    <span className="ml-2 text-xs text-gray-400">
+                      (Hidden from card)
+                    </span>
+                  )}
+                </label>
+              </div>
+              <button
+                type="button"
+                onClick={() => toggleFieldVisibility(fieldName)}
+                className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+              >
+                {isHidden ? (
+                  <>
+                    <EyeOff className="h-4 w-4" />
+                    <span>Hidden</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-4 w-4" />
+                    <span>Visible</span>
+                  </>
+                )}
+              </button>
+            </div>
+            {!isCollapsed && (
+              <div className="mt-3 flex items-center gap-2">
+                <button
+                  type="button"
                   onClick={() => openMediaForField(fieldName, "image")}
-                  className={`px-3 py-2 rounded-lg ${
-                    isHidden
-                      ? "bg-gray-400 text-gray-600"
-                      : "bg-purple-600 text-white hover:bg-purple-700"
-                  }`}
+                  className={`px-3 py-2 rounded-lg ${isHidden
+                    ? "bg-gray-400 text-gray-600"
+                    : "bg-purple-600 text-white hover:bg-purple-700"
+                    }`}
                 >
                   Select Image
                 </button>
@@ -1134,36 +1142,115 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         return (
           <div
             key={fieldName}
-            className={`space-y-2 ${
-              isHidden
-                ? "opacity-50 bg-gray-50 p-3 rounded-lg border border-gray-200"
-                : ""
-            }`}
+            className={`mb-3 rounded-lg border p-3 ${isHidden
+              ? "border-gray-300 bg-gray-50 opacity-60"
+              : "border-gray-200 bg-white"
+              }`}
           >
             <div className="flex items-center justify-between">
-              <label
-                className={`block text-lg font-medium ${
-                  isHidden ? "text-gray-500" : "text-gray-700"
-                }`}
-              >
-                {fieldConfig.label}
-                {fieldConfig.required && (
-                  <span className="text-red-500 ml-1">*</span>
-                )}
-                {isHidden && (
-                  <span className="ml-2 text-xs text-gray-400">
-                    (Hidden from card)
-                  </span>
-                )}
-              </label>
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => toggleFieldCollapse(fieldName)}
-                  className="text-xs text-gray-500 hover:text-gray-700"
+                  className="text-gray-500 hover:text-gray-700"
+                  aria-label={isCollapsed ? "Expand field" : "Collapse field"}
                 >
-                  {isCollapsed ? "Expand" : "Collapse"}
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                      }`}
+                  />
                 </button>
+                <label
+                  className={`block text-lg font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
+                    }`}
+                >
+                  {fieldConfig.label}
+                  {fieldConfig.required && (
+                    <span className="text-red-500 ml-1">*</span>
+                  )}
+                  {isHidden && (
+                    <span className="ml-2 text-xs text-gray-400">
+                      (Hidden from card)
+                    </span>
+                  )}
+                </label>
+              </div>
+              <button
+                type="button"
+                onClick={() => toggleFieldVisibility(fieldName)}
+                className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+              >
+                {isHidden ? (
+                  <>
+                    <EyeOff className="h-4 w-4" />
+                    <span>Hidden</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-4 w-4" />
+                    <span>Visible</span>
+                  </>
+                )}
+              </button>
+            </div>
+            {!isCollapsed && (
+              <div className="mt-3">
+                <select
+                  value={value || ""}
+                  onChange={(e) => handleFieldChange(fieldName, e.target.value)}
+                  className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${isHidden ? "bg-gray-100" : ""
+                    }`}
+                >
+                  <option value="">Select {fieldConfig.label}</option>
+                  {fieldConfig.options?.map((option) => (
+                    <option key={option} value={option}>
+                      {option} Star{option !== "1" ? "s" : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+        );
+
+      case "array":
+        if (fieldConfig.itemType === "text") {
+          return (
+            <div
+              key={fieldName}
+              className={`mb-3 rounded-lg border p-3 ${isHidden
+                ? "border-gray-300 bg-gray-50 opacity-60"
+                : "border-gray-200 bg-white"
+                }`}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => toggleFieldCollapse(fieldName)}
+                    className="text-gray-500 hover:text-gray-700"
+                    aria-label={isCollapsed ? "Expand field" : "Collapse field"}
+                  >
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                        }`}
+                    />
+                  </button>
+                  <label
+                    className={`block text-lg font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
+                      }`}
+                  >
+                    {fieldConfig.label}
+                    {fieldConfig.required && (
+                      <span className="text-red-500 ml-1">*</span>
+                    )}
+                    {isHidden && (
+                      <span className="ml-2 text-xs text-gray-400">
+                        (Hidden from card)
+                      </span>
+                    )}
+                  </label>
+                </div>
                 <button
                   type="button"
                   onClick={() => toggleFieldVisibility(fieldName)}
@@ -1182,82 +1269,8 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                   )}
                 </button>
               </div>
-            </div>
-            {!isCollapsed && (
-              <select
-                value={value || ""}
-                onChange={(e) => handleFieldChange(fieldName, e.target.value)}
-                className={`w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                  isHidden ? "bg-gray-100" : ""
-                }`}
-              >
-                <option value="">Select {fieldConfig.label}</option>
-                {fieldConfig.options?.map((option) => (
-                  <option key={option} value={option}>
-                    {option} Star{option !== "1" ? "s" : ""}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-        );
-
-      case "array":
-        if (fieldConfig.itemType === "text") {
-          return (
-            <div
-              key={fieldName}
-              className={`space-y-2 ${
-                isHidden
-                  ? "opacity-50 bg-gray-50 p-3 rounded-lg border border-gray-200"
-                  : ""
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <label
-                  className={`block text-lg font-medium ${
-                    isHidden ? "text-gray-500" : "text-gray-700"
-                  }`}
-                >
-                  {fieldConfig.label}
-                  {fieldConfig.required && (
-                    <span className="text-red-500 ml-1">*</span>
-                  )}
-                  {isHidden && (
-                    <span className="ml-2 text-xs text-gray-400">
-                      (Hidden from card)
-                    </span>
-                  )}
-                </label>
-                <div className="flex items-center space-x-2">
-                  <button
-                    type="button"
-                    onClick={() => toggleFieldCollapse(fieldName)}
-                    className="text-xs text-gray-500 hover:text-gray-700"
-                  >
-                    {isCollapsed ? "Expand" : "Collapse"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => toggleFieldVisibility(fieldName)}
-                    className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
-                  >
-                    {isHidden ? (
-                      <>
-                        <EyeOff className="h-4 w-4" />
-                        <span>Hidden</span>
-                      </>
-                    ) : (
-                      <>
-                        <Eye className="h-4 w-4" />
-                        <span>Visible</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
               {!isCollapsed && (
-                <div className="space-y-2">
+                <div className="mt-3 space-y-2">
                   {Array.isArray(value) &&
                     value.map((item, idx) => (
                       <div key={idx} className="flex items-center gap-2">
@@ -1286,11 +1299,10 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                   <button
                     type="button"
                     onClick={() => addArrayItem(fieldName, "")}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-lg ${
-                      isHidden
-                        ? "bg-gray-400 text-gray-600"
-                        : "bg-blue-600 text-white hover:bg-blue-700"
-                    }`}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg ${isHidden
+                      ? "bg-gray-400 text-gray-600"
+                      : "bg-blue-600 text-white hover:bg-blue-700"
+                      }`}
                   >
                     <Plus className="h-4 w-4" />
                     Add {fieldConfig.label}
@@ -1305,57 +1317,59 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           return (
             <div
               key={fieldName}
-              className={`space-y-2 ${
-                isHidden
-                  ? "opacity-50 bg-gray-50 p-3 rounded-lg border border-gray-200"
-                  : ""
-              }`}
+              className={`mb-3 rounded-lg border p-3 ${isHidden
+                ? "border-gray-300 bg-gray-50 opacity-60"
+                : "border-gray-200 bg-white"
+                }`}
             >
               <div className="flex items-center justify-between">
-                <label
-                  className={`block text-lg font-medium ${
-                    isHidden ? "text-gray-500" : "text-gray-700"
-                  }`}
-                >
-                  {fieldConfig.label}
-                  {fieldConfig.required && (
-                    <span className="text-red-500 ml-1">*</span>
-                  )}
-                  {isHidden && (
-                    <span className="ml-2 text-xs text-gray-400">
-                      (Hidden from card)
-                    </span>
-                  )}
-                </label>
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => toggleFieldCollapse(fieldName)}
-                    className="text-xs text-gray-500 hover:text-gray-700"
+                    className="text-gray-500 hover:text-gray-700"
+                    aria-label={isCollapsed ? "Expand field" : "Collapse field"}
                   >
-                    {isCollapsed ? "Expand" : "Collapse"}
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                        }`}
+                    />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => toggleFieldVisibility(fieldName)}
-                    className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+                  <label
+                    className={`block text-lg font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
+                      }`}
                   >
-                    {isHidden ? (
-                      <>
-                        <EyeOff className="h-4 w-4" />
-                        <span>Hidden</span>
-                      </>
-                    ) : (
-                      <>
-                        <Eye className="h-4 w-4" />
-                        <span>Visible</span>
-                      </>
+                    {fieldConfig.label}
+                    {fieldConfig.required && (
+                      <span className="text-red-500 ml-1">*</span>
                     )}
-                  </button>
+                    {isHidden && (
+                      <span className="ml-2 text-xs text-gray-400">
+                        (Hidden from card)
+                      </span>
+                    )}
+                  </label>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => toggleFieldVisibility(fieldName)}
+                  className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+                >
+                  {isHidden ? (
+                    <>
+                      <EyeOff className="h-4 w-4" />
+                      <span>Hidden</span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="h-4 w-4" />
+                      <span>Visible</span>
+                    </>
+                  )}
+                </button>
               </div>
               {!isCollapsed && (
-                <div className="space-y-2">
+                <div className="mt-3 space-y-2">
                   <div className="grid grid-cols-4 gap-2">
                     {Array.isArray(value) &&
                       value.map((imageUrl, idx) => (
@@ -1378,11 +1392,10 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                   <button
                     type="button"
                     onClick={() => openMediaForField(fieldName, "image")}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-lg ${
-                      isHidden
-                        ? "bg-gray-400 text-gray-600"
-                        : "bg-purple-600 text-white hover:bg-purple-700"
-                    }`}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg ${isHidden
+                      ? "bg-gray-400 text-gray-600"
+                      : "bg-purple-600 text-white hover:bg-purple-700"
+                      }`}
                   >
                     <Plus className="h-4 w-4" />
                     Add {fieldConfig.label}
@@ -1398,57 +1411,59 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           return (
             <div
               key={fieldName}
-              className={`space-y-2 ${
-                isHidden
-                  ? "opacity-50 bg-gray-50 p-3 rounded-lg border border-gray-200"
-                  : ""
-              }`}
+              className={`mb-3 rounded-lg border p-3 ${isHidden
+                ? "border-gray-300 bg-gray-50 opacity-60"
+                : "border-gray-200 bg-white"
+                }`}
             >
               <div className="flex items-center justify-between">
-                <label
-                  className={`block text-lg font-medium ${
-                    isHidden ? "text-gray-500" : "text-gray-700"
-                  }`}
-                >
-                  {fieldConfig.label}
-                  {fieldConfig.required && (
-                    <span className="text-red-500 ml-1">*</span>
-                  )}
-                  {isHidden && (
-                    <span className="ml-2 text-xs text-gray-400">
-                      (Hidden from card)
-                    </span>
-                  )}
-                </label>
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => toggleFieldCollapse(fieldName)}
-                    className="text-xs text-gray-500 hover:text-gray-700"
+                    className="text-gray-500 hover:text-gray-700"
+                    aria-label={isCollapsed ? "Expand field" : "Collapse field"}
                   >
-                    {isCollapsed ? "Expand" : "Collapse"}
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                        }`}
+                    />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => toggleFieldVisibility(fieldName)}
-                    className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+                  <label
+                    className={`block text-lg font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
+                      }`}
                   >
-                    {isHidden ? (
-                      <>
-                        <EyeOff className="h-4 w-4" />
-                        <span>Hidden</span>
-                      </>
-                    ) : (
-                      <>
-                        <Eye className="h-4 w-4" />
-                        <span>Visible</span>
-                      </>
+                    {fieldConfig.label}
+                    {fieldConfig.required && (
+                      <span className="text-red-500 ml-1">*</span>
                     )}
-                  </button>
+                    {isHidden && (
+                      <span className="ml-2 text-xs text-gray-400">
+                        (Hidden from card)
+                      </span>
+                    )}
+                  </label>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => toggleFieldVisibility(fieldName)}
+                  className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+                >
+                  {isHidden ? (
+                    <>
+                      <EyeOff className="h-4 w-4" />
+                      <span>Hidden</span>
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="h-4 w-4" />
+                      <span>Visible</span>
+                    </>
+                  )}
+                </button>
               </div>
               {!isCollapsed && (
-                <div className="space-y-3">
+                <div className="mt-3 space-y-3">
                   {Array.isArray(value) &&
                     value.map((item, idx) => (
                       <div
@@ -1478,7 +1493,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                                   )}
                                 </label>
                                 {subConfig.type === "array" &&
-                                subConfig.itemSchema ? (
+                                  subConfig.itemSchema ? (
                                   <div className="space-y-3">
                                     <div className="space-y-2">
                                       {(item[subField] || []).map(
@@ -1516,11 +1531,11 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                                                       {pSubConfig.label}
                                                     </label>
                                                     {pSubConfig.type ===
-                                                    "textarea" ? (
+                                                      "textarea" ? (
                                                       <textarea
                                                         value={
                                                           nestedItem[
-                                                            pSubField
+                                                          pSubField
                                                           ] || ""
                                                         }
                                                         onChange={(e) =>
@@ -1557,43 +1572,43 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                                                         {nestedItem[
                                                           pSubField
                                                         ] && (
-                                                          <div className="flex items-center gap-2">
-                                                            <img
-                                                              src={
-                                                                nestedItem[
+                                                            <div className="flex items-center gap-2">
+                                                              <img
+                                                                src={
+                                                                  nestedItem[
                                                                   pSubField
-                                                                ]
-                                                              }
-                                                              alt={
-                                                                pSubConfig.label
-                                                              }
-                                                              className="h-8 w-8 object-cover rounded border"
-                                                            />
-                                                            <button
-                                                              type="button"
-                                                              onClick={() =>
-                                                                updateNestedArrayItem(
-                                                                  fieldName,
-                                                                  idx,
-                                                                  subField,
-                                                                  nIdx,
-                                                                  pSubField,
-                                                                  ""
-                                                                )
-                                                              }
-                                                              className="text-red-600 text-xs"
-                                                            >
-                                                              Remove
-                                                            </button>
-                                                          </div>
-                                                        )}
+                                                                  ]
+                                                                }
+                                                                alt={
+                                                                  pSubConfig.label
+                                                                }
+                                                                className="h-8 w-8 object-cover rounded border"
+                                                              />
+                                                              <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                  updateNestedArrayItem(
+                                                                    fieldName,
+                                                                    idx,
+                                                                    subField,
+                                                                    nIdx,
+                                                                    pSubField,
+                                                                    ""
+                                                                  )
+                                                                }
+                                                                className="text-red-600 text-xs"
+                                                              >
+                                                                Remove
+                                                              </button>
+                                                            </div>
+                                                          )}
                                                       </div>
                                                     ) : (
                                                       <input
                                                         type={pSubConfig.type}
                                                         value={
                                                           nestedItem[
-                                                            pSubField
+                                                          pSubField
                                                           ] || ""
                                                         }
                                                         onChange={(e) =>
@@ -1636,11 +1651,10 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                                           defaultNested
                                         );
                                       }}
-                                      className={`px-3 py-1 rounded text-xs ${
-                                        isHidden
-                                          ? "bg-gray-400 text-gray-600"
-                                          : "bg-blue-600 text-white hover:bg-blue-700"
-                                      }`}
+                                      className={`px-3 py-1 rounded text-xs ${isHidden
+                                        ? "bg-gray-400 text-gray-600"
+                                        : "bg-blue-600 text-white hover:bg-blue-700"
+                                        }`}
                                     >
                                       Add {subConfig.label}
                                     </button>
@@ -1751,11 +1765,10 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                       });
                       addArrayItem(fieldName, defaultItem);
                     }}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm ${
-                      isHidden
-                        ? "bg-gray-400 text-gray-600"
-                        : "bg-blue-600 text-white hover:bg-blue-700"
-                    }`}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm ${isHidden
+                      ? "bg-gray-400 text-gray-600"
+                      : "bg-blue-600 text-white hover:bg-blue-700"
+                      }`}
                   >
                     <Plus className="h-4 w-4" />
                     Add {fieldConfig.label}
@@ -1772,57 +1785,59 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         return (
           <div
             key={fieldName}
-            className={`space-y-2 ${
-              isHidden
-                ? "opacity-50 bg-gray-50 p-3 rounded-lg border border-gray-200"
-                : ""
-            }`}
+            className={`mb-3 rounded-lg border p-3 ${isHidden
+              ? "border-gray-300 bg-gray-50 opacity-60"
+              : "border-gray-200 bg-white"
+              }`}
           >
             <div className="flex items-center justify-between">
-              <label
-                className={`block text-lg font-medium ${
-                  isHidden ? "text-gray-500" : "text-gray-700"
-                }`}
-              >
-                {fieldConfig.label}
-                {fieldConfig.required && (
-                  <span className="text-red-500 ml-1">*</span>
-                )}
-                {isHidden && (
-                  <span className="ml-2 text-xs text-gray-400">
-                    (Hidden from card)
-                  </span>
-                )}
-              </label>
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => toggleFieldCollapse(fieldName)}
-                  className="text-xs text-gray-500 hover:text-gray-700"
+                  className="text-gray-500 hover:text-gray-700"
+                  aria-label={isCollapsed ? "Expand field" : "Collapse field"}
                 >
-                  {isCollapsed ? "Expand" : "Collapse"}
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                      }`}
+                  />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => toggleFieldVisibility(fieldName)}
-                  className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+                <label
+                  className={`block text-lg font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
+                    }`}
                 >
-                  {isHidden ? (
-                    <>
-                      <EyeOff className="h-4 w-4" />
-                      <span>Hidden</span>
-                    </>
-                  ) : (
-                    <>
-                      <Eye className="h-4 w-4" />
-                      <span>Visible</span>
-                    </>
+                  {fieldConfig.label}
+                  {fieldConfig.required && (
+                    <span className="text-red-500 ml-1">*</span>
                   )}
-                </button>
+                  {isHidden && (
+                    <span className="ml-2 text-xs text-gray-400">
+                      (Hidden from card)
+                    </span>
+                  )}
+                </label>
               </div>
+              <button
+                type="button"
+                onClick={() => toggleFieldVisibility(fieldName)}
+                className="flex items-center space-x-1 text-sm text-gray-500 hover:text-gray-700"
+              >
+                {isHidden ? (
+                  <>
+                    <EyeOff className="h-4 w-4" />
+                    <span>Hidden</span>
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-4 w-4" />
+                    <span>Visible</span>
+                  </>
+                )}
+              </button>
             </div>
             {!isCollapsed && (
-              <div className="space-y-3">
+              <div className="mt-3 space-y-3">
                 {Object.entries(fieldConfig.schema).map(
                   ([subField, subConfig]) => (
                     <div key={subField}>
@@ -1843,9 +1858,8 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                           )
                         }
                         placeholder={subConfig.label}
-                        className={`w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-                          isHidden ? "bg-gray-100" : ""
-                        }`}
+                        className={`w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent ${isHidden ? "bg-gray-100" : ""
+                          }`}
                       />
                     </div>
                   )
