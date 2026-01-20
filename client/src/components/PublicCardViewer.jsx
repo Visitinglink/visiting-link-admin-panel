@@ -406,7 +406,7 @@ const PublicCardViewer = () => {
             </button> */}
           </div>
           <div className="flex justify-center items-center">
-            <div className="w-fit relative">
+            <div className="w-fit relative mt-6">
               {/* <button
                 onClick={handleShare}
                 className="bg-gray-200 hover:bg-gray-200 border-0 border-black text-black px-2 py-0.5 rounded-lg transition-colors duration-300 flex items-center gap-1 absolute top-2 right-8 z-10"

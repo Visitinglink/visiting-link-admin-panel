@@ -482,7 +482,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
       {cardData.forDesktop && openDesktopView ? (
         <>
           {/* DesktopView */}
-          <div className="bg-[#ffffff] border-0 w-[70rem] mx-auto rounded-[2.5rem] shadow-2xl overflow-hidden">
+          <div className="bg-[#ffffff] border-0 w-[70rem] mx-auto rounded-[2.5rem] overflow-hidden" style={{ boxShadow: "0 -2px 16px 0 rgba(0, 0, 0, 0.1)" }}>
             {/* Header Section */}
             <div className="flex flex-col items-center gap-4 mb-6 px-4 relative z-20 mt-0">
               <div className="absolute top-4 right-6 z-10 flex items-center gap-3">
@@ -504,7 +504,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   className="bg-black text-white px-4 py-1.5 rounded-xl text-[13px] flex items-center gap-3"
                 >
                   <img src="/share.svg" alt="Share" className="w-3 h-3" />
-                  <span>Share</span>
+                  <span>Share Card</span>
                 </button>
                 <button
                   className="bg-[#234ec4] text-white px-4 py-1.5 rounded-xl text-[13px] flex items-center gap-3"
@@ -599,7 +599,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
 
             {!isFieldHidden("tagline") && (
               <p
-                className={`text-xl text-center leading-tight max-w-lg mx-auto ${isFieldEmpty("tagline")
+                className={`mt-4 text-xl text-center leading-tight max-w-lg mx-auto ${isFieldEmpty("tagline")
                   ? "text-gray-400 italic"
                   : "text-gray-600"
                   }`}
@@ -610,7 +610,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
 
             {/* Social Links Section */}
             {!isFieldHidden("socialLinks") && cardData.socialLinks && (
-              <div className="mb-6 pt-4 px-4">
+              <div className="mb-6 mt-12 px-4">
                 <h4 className="text-center text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#355FB3] to-[#151213] mb-4 flex items-center justify-center gap-2">
                   <span className="text-6xl text-[#6D63F5]">#</span>
                   All Social Media links
@@ -797,7 +797,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
 
               {cardData.vission && (
                 <div className="py-2 px-4 flex items-center justify-center gap-4 w-[90%] mx-auto mt-20 mb-12 relative z-10">
-                  <div className="text-[32px] leading-[1] font-bold text-black min-w-48">
+                  <div className="text-[32px] leading-[1.25] font-bold text-black min-w-48">
                     Vission <br /> & Mission
                     <div className="h-[6px] w-12 bg-black mt-1 rounded-full"></div>
                   </div>
@@ -825,17 +825,17 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               {/* Founder and Company Info Section */}
               {/* Layer the box above the gradient using higher z-index and proper relative/absolute context */}
               <div className="w-[90%] mx-auto p-0 relative flex justify-center z-20">
-                <div className="shadow-2xl rounded-[45px] p-4 w-full bg-white relative z-20">
+                <div className="shadow-2xl rounded-[45px] p-10 w-full bg-white relative z-20">
                   <div className="flex flex-row-reverse items-start justify-center gap-16">
-                    <div>
+                    <div className="w-[50%]">
                       {/* Company Info Section */}
                       {!isFieldHidden("companyInfo") && (
                         <div className="py-4 px-4">
-                          <h4 className="text-[32px] font-bold text-black mb-2 text-left">
+                          <h4 className="text-[32px] font-bold text-black mb-4 text-left">
                             Company Info
                           </h4>
                           <p
-                            className={`text-base text-left ${isFieldEmpty("companyInfo")
+                            className={`text-sm text-left font-light ${isFieldEmpty("companyInfo")
                               ? "text-gray-400 italic"
                               : "text-gray-900"
                               }`}
@@ -849,8 +849,8 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       {!isFieldHidden("ourNumbers") &&
                         Array.isArray(cardData.ourNumbers) &&
                         cardData.ourNumbers.length > 0 && (
-                          <div className="py-0">
-                            <div className="grid grid-cols-3 gap-2">
+                          <div className="pr-3 mt-4">
+                            <div className="grid grid-cols-3 gap-4">
                               {cardData.ourNumbers.map((item, idx) => (
                                 <div
                                   key={idx}
@@ -878,7 +878,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                         )}
                     </div>
 
-                    <div>
+                    <div className="w-[50%]">
                       {/* Founder Section */}
                       {!isFieldHidden("founderName") &&
                         (cardData.founderName ||
@@ -887,7 +887,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                           cardData.founderMessage ||
                           cardData.vission) && (
                           <div className="mb-6 pt-4 px-4">
-                            <div className="flex items-center justify-center gap-4 mb-8">
+                            <div className="flex items-center justify-center gap-8 mb-8">
                               {cardData.founderImage && (
                                 <div className="w-44 h-44 rounded-[32px] overflow-hidden border-[3px] border-[#6B68CE]">
                                   <img
@@ -928,10 +928,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
 
                             {cardData.founderMessage && (
                               <div className="py-0 px-1">
-                                <p className="text-xl font-semibold text-gray-900 mb-2 text-left">
+                                <p className="text-xl font-bold text-gray-900 mb-3 text-left">
                                   Founder Message
                                 </p>
-                                <p className="text-base">
+                                <p className="text-sm font-light">
                                   {cardData.founderMessage}
                                 </p>
                               </div>
@@ -941,14 +941,14 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     </div>
                   </div>
 
-                  <div className="flex items-end justify-center gap-8 my-6">
+                  <div className="flex items-center justify-center gap-8 my-6">
                     {/* Map Embed Section */}
                     {!isFieldHidden("mapEmbedLink") && cardData.mapEmbedLink && (
                       <div className="w-[40%]">
                         {/* <h4 className="text-2xl text-center font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-4">
                       We are located at{" "}
                     </h4> */}
-                        <div className="rounded-2xl overflow-hidden max-w-96 mx-auto">
+                        <div className="rounded-3xl overflow-hidden max-w-96 mx-auto">
                           <iframe
                             src={cardData.mapEmbedLink}
                             width="100%"
@@ -999,7 +999,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       cardData.headquarters.length > 0 && (
                         <div className="w-[60%] mb-8">
                           <div className="relative">
-                            <div className="flex gap-4 overflow-x-auto scrollbar-hide pr-16">
+                            <div className="flex gap-4 overflow-x-auto pb-4 pr-16">
                               {cardData.headquarters.map((hq, idx) => (
                                 <div
                                   key={idx}
@@ -1008,13 +1008,13 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                                   <img
                                     src="/location-pin.png"
                                     alt="Location Icon"
-                                    className="w-[5.5rem]"
+                                    className="w-[6rem]"
                                   />
                                   <div>
-                                    <h5 className="font-semibold text-gray-900 mb-0 text-xl">
+                                    <h5 className="font-semibold text-gray-900 mb-2 text-xl">
                                       {hq.city || "City"}
                                     </h5>
-                                    <p className="text-[13px] text-[#151213] mb-2 leading-[1.15]">
+                                    <p className="text-[12px] text-[#151213] mb-3 leading-[1.15]">
                                       {hq.address || "Address"}
                                     </p>
                                     {hq.mapUrl && (
@@ -1022,10 +1022,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                                         href={hq.mapUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 text-white bg-[#000000] px-2 py-0.5 rounded-full hover:underline text-[10px]"
+                                        className=""
                                       >
-                                        <MapPin className="h-3 w-3" />
-                                        Get Direction
+                                        <img src="/get-directions.svg" alt="Map Pin" className="h-[1.5rem]" />
+                                        
                                       </a>
                                     )}
                                   </div>
@@ -1078,16 +1078,16 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
 
               return (
                 <div className="mb-6 pt-4 mt-16">
-                  <h4 className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-4 flex items-center justify-center gap-2 w-fit mx-auto">
+                  <h4 className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-14 flex items-center justify-center gap-2 w-fit mx-auto">
                     {getHeading()}
                   </h4>
 
                   {/* Tabs - Only show if both services and products exist */}
                   {showTabs && (
-                    <div className="flex justify-center gap-2 mb-4 px-4">
+                    <div className="flex justify-center gap-6 mb-4 px-4">
                       <button
                         onClick={() => setActiveTab("services")}
-                        className={`px-4 py-1.5 rounded-full font-medium transition-all ${activeTab === "services"
+                        className={`text-lg px-6 py-1.5 rounded-full font-medium transition-all ${activeTab === "services"
                           ? "bg-[#212121] text-white"
                           : "bg-gray-200 text-gray-700 hover:bg-gray-300"
                           }`}
@@ -1096,7 +1096,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       </button>
                       <button
                         onClick={() => setActiveTab("products")}
-                        className={`px-4 py-1.5 rounded-full font-medium transition-all ${activeTab === "products"
+                        className={`text-lg px-6 py-1.5 rounded-full font-medium transition-all ${activeTab === "products"
                           ? "bg-[#212121] text-white"
                           : "bg-gray-200 text-gray-700 hover:bg-gray-300"
                           }`}
@@ -1108,19 +1108,19 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
 
                   {/* Services Content */}
                   {hasServices && (!showTabs || activeTab === "services") && (
-                    <div className="flex gap-4 pt-4 pb-16 px-12 overflow-x-auto scrollbar-hide">
+                    <div className="flex gap-8 pt-10 pb-16 px-12 overflow-x-auto scrollbar-hide">
                       {cardData.ourServices.map((service, idx) => (
                         <div
                           key={idx}
-                          className="bg-[#ffffff] shadow-2xl rounded-[60px] py-12 px-12 min-w-[400px]"
+                          className="bg-[#ffffff] shadow-2xl rounded-[60px] py-12 px-12 min-w-[375px]"
                         >
                           <p className="text-3xl font-semibold bg-[#0092FE] text-white rounded-full w-14 h-14 flex items-center justify-center">
                             {idx + 1}
                           </p>
-                          <h5 className="font-semibold text-black mb-4 mt-6 text-[26px] leading-[1]">
+                          <h5 className="font-semibold text-black mb-4 mt-7 text-[26px] leading-[1.25]">
                             {service.title || "Service Title"}
                           </h5>
-                          <p className="text-lg leading-[1.45] text-black">
+                          <p className="text-base leading-[1.45] text-black">
                             {service.description || "Service description"}
                           </p>
                         </div>
@@ -1290,24 +1290,24 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                                     width: "100%",
                                   }}
                                 >
-                                  <div className="flex items-center gap-4 mb-2 px-2">
+                                  <div className="flex items-center gap-6 mb-2 px-6">
                                     {testimonial.image && (
                                       <div className="rounded-full overflow-hidden flex-shrink-0">
                                         <img
                                           src={testimonial.image}
                                           alt={testimonial.name}
-                                          className="w-24 h-24 object-cover"
+                                          className="w-32 h-32 object-cover"
                                         />
                                       </div>
                                     )}
                                     <div className="flex-1">
-                                      <p className="text-[14px] leading-[1.25] text-gray-700 italic">
+                                      <p className="text-[14px] leading-[1.45] text-gray-700 italic">
                                         "
                                         {testimonial.reviewText ||
                                           "Great service!"}
                                         "
                                       </p>
-                                      <p className="font-medium text-base text-gray-900">
+                                      <p className="font-medium text-base mt-2 text-gray-900">
                                         {testimonial.name || "Customer"}
                                       </p>
                                     </div>
@@ -1339,7 +1339,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                           )}
 
                           {/* Dots Indicator */}
-                          {cardData.testimonials.length > 1 && (
+                          {/* {cardData.testimonials.length > 1 && (
                             <div className="flex justify-center gap-2 mt-4">
                               {cardData.testimonials.map((_, idx) => (
                                 <button
@@ -1353,7 +1353,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                                 />
                               ))}
                             </div>
-                          )}
+                          )} */}
                         </div>
                       </div>
                     )}
@@ -1365,8 +1365,8 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
             {!isFieldHidden("whyChooseUs") &&
               Array.isArray(cardData.whyChooseUs) &&
               cardData.whyChooseUs.length > 0 && (
-                <div className="mb-6 mt-8 pt-8 w-[90%] mx-auto">
-                  <h4 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-4 text-center w-fit mx-auto">
+                <div className="mb-24 mt-8 pt-8 w-[90%] mx-auto">
+                  <h4 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-8 text-center w-fit mx-auto">
                     Why Choose Us ?
                   </h4>
                   <div className="flex flex-wrap items-center justify-center gap-8">
@@ -1412,12 +1412,12 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
 
                 return (
                   <div className="mb-16 mt-20 w-[90%] mx-auto">
-                    <h4 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-4 gap-2 text-left w-fit">
+                    <h4 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-12 text-center gap-2 w-fit mx-auto">
                       Our Gallery
                     </h4>
 
                     {/* Category tabs in a single horizontal line */}
-                    <div className="flex items-center gap-3 mb-4 px-4 py-2 rounded-xl overflow-x-auto scrollbar-hide" style={{ boxShadow: "0 2px 2px 0 rgba(0, 0, 0, 0.1)" }}>
+                    <div className="flex items-center justify-center gap-3 px-4 py-2 rounded-xl overflow-x-auto scrollbar-hide w-fit mx-auto mb-6" style={{ boxShadow: "0 2px 2px 0 rgba(0, 0, 0, 0.1)" }}>
                       {galleryCategories.map((category, idx) => {
                         const isActive = idx === safeIndex;
                         const label =
@@ -1443,7 +1443,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
 
                     {/* Images for active category */}
                     {activeCategory && (
-                      <div className="columns-4 gap-1 [column-fill:_balance]">
+                      <div className="columns-4 gap-3 [column-fill:_balance]">
                         {activeCategory.images.map((image, idx) => (
                           <div
                             key={idx}
@@ -1518,9 +1518,9 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               <p className="text-center text-white text-sm font-light mt-2">
                 I know You will forget this Contact, So Save this{" "}
               </p>
-              <div className="flex items-center justify-center gap-2 mt-4 w-[90%] mx-auto">
+              <div className="flex items-center justify-center gap-6 mt-8 w-[90%] mx-auto">
                 <button
-                  className={`text-black font-semibold bg-white text-center rounded-lg px-4 py-1.5 inline-block w-full transition-all duration-300
+                  className={`text-black font-semibold bg-white text-center rounded-lg px-4 py-2 inline-block w-full transition-all duration-300
           ${user?.isAdmin ||
                       user?.role === "admin" ||
                       user?.role === "superadmin"
@@ -1544,7 +1544,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   ) : (
                     <></>
                   )}
-                  <span>{isCardSaved ? "Card Saved" : "Save Contact"}</span>
+                  <span>{isCardSaved ? "Card Saved" : "Save in VisitingLink"}</span>
                 </button>
 
                 {cardData.website && (
@@ -1552,22 +1552,22 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     href={cardData.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-center text-white bg-gradient-to-r from-[#c7c3ff] to-[#4541C2] rounded-lg px-4 py-1.5 inline-block w-full transition-all duration-300"
+                    className="text-center text-white bg-gradient-to-r from-[#c7c3ff] to-[#4541C2] rounded-lg px-4 py-2 inline-block w-full transition-all duration-300"
                   >
-                    Visit Website
+                    Click to open Website 
                   </a>
                 )}
 
                 <button
                   type="button"
                   onClick={handleDownloadVCard}
-                  className="text-black font-semibold bg-white text-center rounded-lg px-4 py-1.5 inline-block w-full transition-all duration-300"
+                  className="text-black font-semibold bg-white text-center rounded-lg px-4 py-2 inline-block w-full transition-all duration-300"
                 >
                   Download Contact
                 </button>
               </div>
 
-              <p className="text-center flex items-center justify-center gap-1 text-white text-xs font-light mt-4 pb-4">
+              <p className="text-center flex items-center justify-center gap-1 text-white text-xs font-light mt-10 pb-6">
                 Powered by{" "}
                 <span className="text-white font-semibold">VisitingLink</span>
                 <ExternalLink className="h-3 w-3 text-[#06FF7A] mb-[2px]" />
@@ -1604,12 +1604,12 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
         <>
           {/* MobileView */}
           <div className="bg-[#ffffff] border-0 w-[24rem] mx-auto shadow-2xl overflow-hidden">
-            <div className="text-center py-2 bg-black text-white">
-              <p className="text-xs">
-                No app required , works everywhere | Save and Secure Contact
+            <div className="text-center py-3 bg-black text-white">
+              <p className="text-[10px]">
+                <span className="font-semibold">No app required </span>, works everywhere | Save and Secure Contact
               </p>
             </div>
-            <div className="w-full flex items-center justify-between mt-2 gap-2 px-4">
+            <div className="w-full flex items-center justify-between mt-6 gap-2 px-6">
               <button
                 type="button"
                 onClick={handleToggleLike}
@@ -1625,20 +1625,20 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               </button>
               <button
                 onClick={handleShare}
-                className="bg-black text-white px-4 py-1.5 rounded-full text-[13px] flex items-center gap-2"
+                className="bg-black text-white px-3 py-2 rounded-full text-[13px] flex items-center gap-2"
               >
-                <img src="/share.svg" alt="Share" className="w-3 h-3" />
-                <span className="text-xs">Share</span>
+                <img src="/share.svg" alt="Share" className="w-2 h-2" />
+                <span className="text-[10px]">Share Card</span>
               </button>
             </div>
             {/* Header Section */}
-            <div className="flex flex-col items-center gap-4 mb-6 px-4 relative z-20 mt-12">
-              <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[90%] h-60 bg-gradient-to-b from-[#77A4E0] via-[#ffffff] to-[#ffffff] rounded-[100%] -z-10 opacity-20"></div>
-              <div className="absolute top-[4rem] left-52 w-10 h-10">
-                <img src="/verified.png" alt="Logo" className="w-9 h-9" />
+            <div className="flex flex-col items-center gap-2 mb-6 px-4 relative z-20 mt-12">
+              <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[90%] h-60 bg-gradient-to-b from-[#77A4E0] via-[#ffffff] to-[#ffffff] rounded-[100%] -z-10 opacity-20"></div>
+              <div className="absolute top-[7rem] left-56 w-12 h-12">
+                <img src="/verified.png" alt="Logo" className="w-10 h-10" />
               </div>
               {!isFieldHidden("logo") && cardData.logo && (
-                <div className="w-24 h-24 rounded-full overflow-hidden bg-gradient-to-b from-[#40499E] via-[#ffffff] to-[#ffffff] flex items-center justify-center p-1">
+                <div className="w-40 h-40 rounded-full overflow-hidden bg-gradient-to-b from-[#40499E] via-[#ffffff] to-[#ffffff] flex items-center justify-center p-1">
                   <img
                     src={cardData.logo}
                     alt="Logo"
@@ -1646,14 +1646,14 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   />
                 </div>
               )}
-              <p className="text-xl font-semibold">{getFieldValue("CompanyName", "Company Name")}</p>
+              <p className="text-lg font-bold">{getFieldValue("CompanyName", "Company Name")}</p>
               <div className="text-center">
-                <h3 className="text-3xl leading-[1.1] font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-2">
+                <h3 className="text-3xl leading-[1.1] font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-3 mt-4 px-4">
                   {getFieldValue("heading", "Heading")}
                 </h3>
                 {!isFieldHidden("tagline") && (
                   <p
-                    className={`text-sm leading-tight ${isFieldEmpty("tagline")
+                    className={`text-[10px] leading-tight px-20 ${isFieldEmpty("tagline")
                       ? "text-gray-400 italic"
                       : "text-gray-600"
                       }`}
@@ -1663,23 +1663,15 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 )}
               </div>
 
-              <div className="flex items-center justify-center gap-2">
-                {!isFieldHidden("email") && (
-                  <a
-                    href={`mailto:${getFieldValue("email", "")}`}
-                    className="flex items-center justify-center gap-2 px-3 py-2 bg-black text-white rounded-lg hover:bg-[#000000] transition-colors text-sm"
-                  >
-                    <FontAwesomeIcon icon={faEnvelope} />
-                    <span className="text-sm font-light">Email</span>
-                  </a>
-                )}
+              <div className="flex items-center justify-center gap-2 mt-3">
+                
                 {!isFieldHidden("phoneNumber") && (
                   <a
                     href={`tel:${getFieldValue("phoneNumber", "")}`}
                     className="flex items-center justify-center gap-2 px-3 py-2 bg-black text-white rounded-lg hover:bg-[#000000] transition-colors text-sm"
                   >
                     <FontAwesomeIcon icon={faPhone} />
-                    <span className="text-sm font-light">Call Us</span>
+                    <span className="text-xs font-light">Call Us</span>
                   </a>
                 )}
 
@@ -1693,8 +1685,17 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-2 px-3 py-2 bg-black text-white rounded-lg hover:bg-[#000000] transition-colors text-sm"
                   >
-                    <img src="/message.png" alt="WhatsApp" className="w-5 h-5" />
-                    <span className="text-sm font-light">WhatsApp Us</span>
+                    <img src="/message.png" alt="WhatsApp" className="w-4 h-4" />
+                    <span className="text-xs font-light">Queries</span>
+                  </a>
+                )}
+                {!isFieldHidden("email") && (
+                  <a
+                    href={`mailto:${getFieldValue("email", "")}`}
+                    className="flex items-center justify-center gap-2 px-3 py-2 bg-black text-white rounded-lg hover:bg-[#000000] transition-colors text-sm"
+                  >
+                    <FontAwesomeIcon icon={faEnvelope} />
+                    <span className="text-xs font-light">Email</span>
                   </a>
                 )}
               </div>
@@ -1703,21 +1704,22 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
             {/* Social Links Section */}
             {!isFieldHidden("socialLinks") && cardData.socialLinks && (
               <div className="mb-6 pt-4 px-4">
-                <h4 className="text-center text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-4 flex items-center justify-center gap-2">
-                  <span className="text-4xl">#</span>
+                <h4 className="text-center text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-4 flex items-center justify-center gap-2">
+                  <span className="text-3xl">#</span>
                   All Social Media links
                 </h4>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-3 px-4">
                   {cardData.socialLinks.instagram && (
                     <a
                       href={cardData.socialLinks.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700 transition-colors"
+                      className=""
                     >
                       {/* <Instagram className="w-12 h-12" /> */}
-                      <img src="/icons/instagram-icon.svg" alt="Instagram" className="w-12 h-12" />
-                      <span>Instagram</span>
+                      {/* <img src="/icons/instagram-icon.svg" alt="Instagram" className="w-12 h-12" />
+                      <span>Instagram</span> */}
+                      <img src="/icons/insta.png" alt="Instagram" className="w-full h-full object-contain" />
                     </a>
                   )}
                   {cardData.socialLinks.linkedin && (
@@ -1725,11 +1727,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 transition-colors"
+                      className=""
                     >
                       {/* <Linkedin className="w-12 h-12" /> */}
-                      <img src="/icons/linkedin-icon.svg" alt="LinkedIn" className="w-12 h-12" />
-                      <span>LinkedIn</span>
+                      <img src="/icons/li.png" alt="LinkedIn" className="w-full h-full object-contain" />
                     </a>
                   )}
                   {cardData.socialLinks.facebook && (
@@ -1737,11 +1738,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.facebook}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                      className=""
                     >
                       {/* <Facebook className="w-12 h-12" /> */}
-                      <img src="/icons/facebook-icon.svg" alt="Facebook" className="w-12 h-12" />
-                      <span>Facebook</span>
+                      <img src="/icons/fb.png" alt="Facebook" className="w-full h-full object-contain" />
                     </a>
                   )}
                   {cardData.socialLinks.twitter && (
@@ -1749,11 +1749,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.twitter}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-sky-500 text-white rounded-lg hover:bg-sky-600 transition-colors"
+                      className=""
                     >
                       {/* <Twitter className="w-12 h-12" /> */}
-                      <img src="/icons/twitter-icon.svg" alt="Twitter" className="w-12 h-12" />
-                      <span>Twitter</span>
+                      <img src="/icons/x.png" alt="Twitter" className="w-full h-full object-contain" />
                     </a>
                   )}
                   {cardData.socialLinks.youtube && (
@@ -1761,11 +1760,11 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.youtube}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                      className=""
                     >
                       {/* <Youtube className="w-12 h-12" /> */}
-                      <img src="/icons/youtube-icon.svg" alt="YouTube" className="w-12 h-12" />
-                      <span>YouTube</span>
+                      <img src="/icons/yt.png" alt="YouTube" className="w-full h-full object-contain" />
+                      {/* <span>YouTube</span> */}
                     </a>
                   )}
                   {cardData.socialLinks.behance && (
@@ -1773,11 +1772,11 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.behance}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+                      className="flex items-center flex-col justify-center gap-1 px-4 py-1 bg-blue-500 text-white rounded-2xl hover:bg-blue-600 transition-colors"
                     >
                       {/* <Behance className="w-12 h-12" /> */}
-                      <img src="/icons/behance-icon.svg" alt="Behance" className="w-12 h-12" />
-                      <span>Behance</span>
+                      <img src="/icons/behance-icon.svg" alt="Behance" className="w-14 h-14 mt-3" />
+                      <span className="text-[8px] font-semibold">Behance</span>
                     </a>
                   )}
                   {cardData.socialLinks.pinterest && (
@@ -1785,21 +1784,14 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.pinterest}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-1 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+                      className="flex items-center flex-col justify-center gap-1 px-4 py-1 bg-red-500 text-white rounded-2xl hover:bg-red-600 transition-colors"
                     >
                       {/* <Pinterest className="w-12 h-12" /> */}
-                      <img src="/icons/pinterest-icon.svg" alt="Pinterest" className="w-12 h-12" />
-                      <span>Pinterest</span>
+                      <img src="/icons/pinterest-icon.svg" alt="Pinterest" className="w-14 h-14 mt-3" />
+                      <span className="text-[8px] font-semibold">Pinterest</span>
                     </a>
                   )}
-                </div>
-
-                {/* Custom Social Buttons (up to 2) */}
-                {!isFieldHidden("socialCustomButtons") &&
-                  Array.isArray(cardData.socialCustomButtons) &&
-                  cardData.socialCustomButtons.length > 0 && (
-                    <div className="mt-4 flex items-center justify-center gap-2">
-                      {cardData.socialCustomButtons
+                  {cardData.socialCustomButtons
                         .slice(0, 2)
                         .map((btn, idx) => {
                           if (!btn || (!btn.text && !btn.url && !btn.icon))
@@ -1810,24 +1802,24 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                               href={btn.url || "#"}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className={`flex items-center justify-center gap-2 px-4 py-2 ${idx === 0
+                              className={`flex flex-col items-center justify-center gap-2 px-4 py-1 ${idx === 0
                                 ? "bg-[#F50100] hover:bg-transparent border border-[#F50100] hover:text-[#F50100]"
                                 : "bg-[#8F96BF] hover:bg-transparent border border-[#8F96BF] hover:text-[#8F96BF]"
-                                } text-white rounded-lg transition-colors text-sm`}
+                                } text-white rounded-2xl transition-colors text-sm`}
                             >
                               {btn.icon && (
                                 <img
                                   src={btn.icon}
                                   alt={btn.text || `Custom Button ${idx + 1}`}
-                                  className="w-5 h-5 object-contain"
+                                  className="w-14 h-14 mt-3 object-contain"
                                 />
                               )}
-                              <span>{btn.text || "Custom Link"}</span>
+                              <span className="text-[8px] font-semibold">{btn.text || "Custom Link"}</span>
                             </a>
                           );
                         })}
-                    </div>
-                  )}
+                </div>
+
               </div>
             )}
 
@@ -1837,22 +1829,21 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               cardData.shopLinks.length > 0 && (
                 <div className="mb-6 pt-4 px-4">
                   <h4 className="text-2xl font-bold text-center text-black mb-4">
-                    {/* <ShoppingBag className="h-6 w-6" /> */}
                     Our Shop Links
                   </h4>
-                  <div className="grid grid-cols-3 gap-4">
+                  <div className="grid grid-cols-3 gap-3 px-4">
                     {cardData.shopLinks.map((shop, idx) => (
                       <a
                         key={idx}
                         href={shop.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`flex flex-col items-center justify-center gap-1 px-4 py-2 text-white rounded-lg transition-colors text-sm font-medium
+                        className={`flex flex-col items-center justify-center gap-3 px-4 py-1 text-white rounded-2xl transition-colors text-[8px] font-medium
                           ${idx === 0 ? "bg-blue-700" : "bg-red-600"}
                           `}
                       >
                         {shop.icon && (
-                          <div className="w-16 h-16">
+                          <div className="w-14 h-14 mt-3">
                             <img
                               src={shop.icon}
                               alt="Shop Icon"
@@ -1869,8 +1860,8 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
 
             {/* Company Info Section */}
             {!isFieldHidden("companyInfo") && (
-              <div className="py-4 px-4">
-                <h4 className="text-3xl font-bold text-black mb-2 text-center">
+              <div className="py-4 px-6">
+                <h4 className="text-2xl font-bold text-black mb-2 text-center">
                   Company Info
                 </h4>
                 <p
@@ -1950,27 +1941,32 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               <Users className="h-6 w-6" />
               Founder
             </h4> */}
-                  <div className="flex items-center gap-4 mb-8">
+                  <div className="flex items-center gap-5 mb-8 px-8">
                     {cardData.founderImage && (
-                      <div className="w-28 h-28 rounded-2xl overflow-hidden border-[3px] border-[#6B68CE]">
-                        <img
-                          src={cardData.founderImage}
-                          alt="Founder"
-                          className="w-full h-full object-cover"
-                        />
+                      <div className="relative">
+                        <div>
+                          <img src="/contact.png" alt="Contact" className="w-6 h-6 absolute -bottom-[6px] -right-[6px]" />
+                          </div>
+                          <div className="w-28 h-28 rounded-2xl border-[3px] border-[#6B68CE] overflow-hidden">
+                            <img
+                              src={cardData.founderImage}
+                              alt="Founder"
+                              className="w-full h-full object-cover"
+                            />
+                        </div>
                       </div>
                     )}
                     <div className="flex-1">
                       {cardData.founderName && (
-                        <h5 className="font-bold text-gray-900 mb-2 text-[24px] leading-[1]">
+                        <h5 className="font-bold text-black mb-1 text-[20px] leading-[1.15]">
                           {cardData.founderName}
                         </h5>
                       )}
                       {!isFieldHidden("founderDescription") && (
                         <p
-                          className={`text-sm ${isFieldEmpty("founderDescription")
-                            ? "text-gray-400 italic"
-                            : "text-gray-700"
+                          className={`text-sm font-bold ${isFieldEmpty("founderDescription")
+                            ? "text-black italic"
+                            : "text-black"
                             }`}
                         >
                           {getFieldValue("founderDescription", "Not provided")}
@@ -1981,7 +1977,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   </div>
 
                   {cardData.founderMessage && (
-                    <div className="py-6 px-4 bg-white rounded-3xl -mb-4 relative z-10" style={{boxShadow: "0 -2px 10px 0 rgba(0, 0, 0, 0.1)"}}>
+                    <div className="py-8 px-6 bg-white rounded-3xl -mb-4 relative z-10" style={{boxShadow: "0 -2px 10px 0 rgba(0, 0, 0, 0.1)"}}>
                       <p className="text-xl font-semibold text-gray-900 mb-2 text-center">
                         Founder Message
                       </p>
@@ -1989,7 +1985,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     </div>
                   )}
                   {cardData.vission && (
-                    <div className="pt-8 pb-4 px-4 bg-gradient-to-b from-[#0A66C2] to-[#0866FF] rounded-3xl flex items-center justify-center gap-4">
+                    <div className="pt-8 pb-6 px-6 bg-gradient-to-b from-[#0A66C2] to-[#0866FF] rounded-3xl flex items-center justify-center gap-4">
                       <p className="text-[14px] font-semibold text-white">
                         Vission
                       </p>
@@ -2035,7 +2031,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
 
                   {/* Tabs - Only show if both services and products exist */}
                   {showTabs && (
-                    <div className="flex justify-center gap-2 mb-4 px-4">
+                    <div className="flex justify-center gap-4 mb-8 mt-8 px-4">
                       <button
                         onClick={() => setActiveTab("services")}
                         className={`px-4 py-1.5 rounded-full font-medium transition-all ${activeTab === "services"
@@ -2059,14 +2055,14 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
 
                   {/* Services Content */}
                   {hasServices && (!showTabs || activeTab === "services") && (
-                    <div className="flex gap-4 px-4 pb-8 overflow-x-auto scrollbar-hide">
+                    <div className="flex gap-4 px-4 pb-8 pt-4 overflow-x-auto scrollbar-hide">
                       {cardData.ourServices.map((service, idx) => (
                         <div
                           key={idx}
-                          className="bg-[#ffffff] rounded-3xl shadow-xl py-6 px-4 min-w-[200px]"
+                          className="bg-[#ffffff] rounded-3xl py-6 px-4 min-w-[200px]" style={{boxShadow: "0 4px 15px 0px rgba(0, 0, 0, 0.2)"}}
                         >
-                          <p className="text-sm bg-[#0092FE] text-white rounded-full w-8 h-8 flex items-center justify-center">
-                            {idx + 1}.
+                          <p className="text-sm font-bold mb-4 bg-[#0092FE] text-white rounded-full w-8 h-8 flex items-center justify-center">
+                            {idx + 1}
                           </p>
                           <h5 className="font-semibold text-gray-900 my-1 text-xl">
                             {service.title || "Service Title"}
@@ -2159,7 +2155,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               );
             })()}
 
-            <div className="px-2 py-4 border border-black rounded-2xl overflow-hidden mx-6">
+            <div className="px-2 py-4 border border-black rounded-2xl overflow-hidden mx-4">
               <p className="text-center text-[10px] font-semibold mb-3">
                 Call, WhatsApp & Book Appointments with one Link
               </p>
@@ -2169,7 +2165,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               </button>
               <button className="bg-[#5DB36B] text-white px-4 py-2 rounded-lg text-[12px] w-full my-2 flex items-center justify-center gap-2">
                 <MessageCircle className="h-4 w-4" />
-                WhatsApp Now
+                WhatsApp Business
               </button>
               <button
                 className="bg-[#5483BC] text-white px-4 py-2 rounded-lg text-[12px] w-full flex items-center justify-center gap-2"
@@ -2189,15 +2185,15 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
             {!isFieldHidden("ourClients") &&
               Array.isArray(cardData.ourClients) &&
               cardData.ourClients.length > 0 && (
-                <div className="my-6 px-4">
-                  <h4 className="text-xl font-bold text-black mb-4  gap-2 text-center px-4">
+                <div className="my-6 px-6 mt-12">
+                  <h4 className="text-xl font-bold leading-[1.25] text-black mb-6 gap-2 text-center px-4">
                     Our Valuable Clients we worked With
                   </h4>
                   <div className="flex flex-wrap gap-3">
                     {cardData.ourClients.map((client, idx) => (
                       <div
                         key={idx}
-                        className="h-20 overflow-hidden border border-gray-200"
+                        className="h-20 overflow-hidden"
                       >
                         {client.image && (
                           <img
@@ -2212,87 +2208,12 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 </div>
               )}
 
-            {/* Gallery Images Section (Mobile) */}
-            {!isFieldHidden("galleryImages") &&
-              Array.isArray(cardData.galleryImages) &&
-              cardData.galleryImages.length > 0 &&
-              (() => {
-                const galleryCategories = Array.isArray(cardData.galleryCategories)
-                  ? cardData.galleryCategories.filter(
-                    (cat) =>
-                      cat &&
-                      Array.isArray(cat.images) &&
-                      cat.images.length > 0
-                  )
-                  : [];
-
-                if (galleryCategories.length === 0) return null;
-
-                const safeIndex = Math.min(
-                  activeGalleryCategoryIndex,
-                  galleryCategories.length - 1
-                );
-                const activeCategory = galleryCategories[safeIndex];
-
-                return (
-                  <div className="my-8 px-4">
-                    <h4 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-4 gap-2 text-center">
-                      Our Gallery
-                    </h4>
-
-                    {/* Category tabs in a single horizontal line */}
-                    <div className="flex items-center gap-2 mb-4 px-3 py-2 rounded-xl overflow-x-auto scrollbar-hide bg-white/80">
-                      {galleryCategories.map((category, idx) => {
-                        const isActive = idx === safeIndex;
-                        const label =
-                          (category.category && category.category.length > 0
-                            ? category.category
-                            : `Category ${idx + 1}`) || `Category ${idx + 1}`;
-
-                        return (
-                          <button
-                            key={idx}
-                            type="button"
-                            onClick={() => setActiveGalleryCategoryIndex(idx)}
-                            className={`text-xs font-semibold transition-colors whitespace-nowrap py-1.5 px-3 ${isActive
-                              ? "text-white bg-[#0092FE] rounded-full"
-                              : "bg-white text-black hover:bg-[#00000014] rounded-full"
-                              }`}
-                          >
-                            {label}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* Images for active category */}
-                    {activeCategory && (
-                      <div className="columns-2 gap-1 [column-fill:_balance]">
-                        {activeCategory.images.map((image, idx) => (
-                          <div
-                            key={idx}
-                            className="break-inside-avoid group overflow-hidden rounded-lg border"
-                          >
-                            {image.image && (
-                              <img
-                                src={image.image}
-                                alt={`Gallery ${idx + 1}`}
-                                className="w-full h-full object-cover"
-                              />
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })()}
-
+              
             {/* Testimonials Section */}
             {!isFieldHidden("testimonials") &&
               Array.isArray(cardData.testimonials) &&
               cardData.testimonials.length > 0 && (
-                <div className="mb-6 pt-4 px-4">
+                <div className="mb-6 pt-4 px-6">
                   <div className="relative">
                     {/* Left Arrow */}
                     {cardData.testimonials.length > 1 && (
@@ -2316,7 +2237,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     )}
 
                     {/* Testimonial Content */}
-                    <div className="overflow-hidden mx-10">
+                    <div className="overflow-hidden mx-6">
                       <div
                         className="flex transition-transform duration-300 ease-in-out"
                         style={{
@@ -2338,7 +2259,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                                   <img
                                     src={testimonial.image}
                                     alt={testimonial.name}
-                                    className="w-16 h-16 object-cover"
+                                    className="w-28 h-28 object-cover"
                                   />
                                 </div>
                               )}
@@ -2378,7 +2299,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     )}
 
                     {/* Dots Indicator */}
-                    {cardData.testimonials.length > 1 && (
+                    {/* {cardData.testimonials.length > 1 && (
                       <div className="flex justify-center gap-2 mt-4">
                         {cardData.testimonials.map((_, idx) => (
                           <button
@@ -2392,7 +2313,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                           />
                         ))}
                       </div>
-                    )}
+                    )} */}
                   </div>
                 </div>
               )}
@@ -2401,8 +2322,8 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
             {!isFieldHidden("whyChooseUs") &&
               Array.isArray(cardData.whyChooseUs) &&
               cardData.whyChooseUs.length > 0 && (
-                <div className="mb-6 pt-8 px-4">
-                  <h4 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-4 text-center">
+                <div className="mt-20 mb-8 px-12">
+                  <h4 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-8 text-center">
                     Why Choose Us ?
                   </h4>
                   <div className="grid grid-cols-2 gap-4">
@@ -2415,7 +2336,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                           <Check className="h-3 w-3" />
                         </span>
                         {/* <h5 className="font-semibold text-gray-900 mb-1">{item.title}</h5> */}
-                        <p className="text-[13px] text-black font-medium">
+                        <p className="text-[11px] text-black font-medium">
                           {item.description}
                         </p>
                       </div>
@@ -2425,11 +2346,11 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               )}
             {/* Map Embed Section */}
             {!isFieldHidden("mapEmbedLink") && cardData.mapEmbedLink && (
-              <div className="mb-6 pt-8 px-4">
-                <h4 className="text-2xl text-center font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-4">
+              <div className="mb-6 pt-8 px-7">
+                <h4 className="text-2xl text-center font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-8">
                   We are located at{" "}
                 </h4>
-                <div className="rounded-2xl overflow-hidden border border-gray-200">
+                <div className="rounded-3xl overflow-hidden border border-gray-200">
                   <iframe
                     src={cardData.mapEmbedLink}
                     width="100%"
@@ -2447,23 +2368,23 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
             {!isFieldHidden("headquarters") &&
               Array.isArray(cardData.headquarters) &&
               cardData.headquarters.length > 0 && (
-                <div className="mb-6 pt-2 px-4">
+                <div className="mb-6 pt-2 px-6">
                   <div className="space-y-4">
                     {cardData.headquarters.map((hq, idx) => (
                       <div
                         key={idx}
-                        className="rounded-lg p-0 flex items-center justify-start gap-4"
+                        className="rounded-lg p-0 flex items-center justify-start gap-6 px-8"
                       >
                         <img
                           src="/location-pin.png"
                           alt="Location Icon"
-                          className="w-16"
+                          className="w-20"
                         />
                         <div>
-                          <h5 className="font-semibold text-gray-900 mb-0">
+                          <h5 className="font-semibold text-lg text-gray-900 mb-1">
                             {hq.city || "City"}
                           </h5>
-                          <p className="text-xs text-gray-700 mb-2 leading-[1.15]">
+                          <p className="text-[10px] text-gray-700 mb-2 leading-[1.15]">
                             {hq.address || "Address"}
                           </p>
                           {hq.mapUrl && (
@@ -2471,10 +2392,9 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                               href={hq.mapUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-white bg-[#000000] px-2 py-0.5 rounded-full hover:underline text-[10px]"
+                              className=""
                             >
-                              <MapPin className="h-3 w-3" />
-                              Get Direction
+                              <img src="/get-directions.svg" alt="Map Pin" className="h-[1.25rem]" />
                             </a>
                           )}
                         </div>
@@ -2484,10 +2404,87 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 </div>
               )}
 
+            {/* Gallery Images Section (Mobile) */}
+            {!isFieldHidden("galleryImages") &&
+              Array.isArray(cardData.galleryImages) &&
+              cardData.galleryImages.length > 0 &&
+              (() => {
+                const galleryCategories = Array.isArray(cardData.galleryCategories)
+                  ? cardData.galleryCategories.filter(
+                    (cat) =>
+                      cat &&
+                      Array.isArray(cat.images) &&
+                      cat.images.length > 0
+                  )
+                  : [];
+
+                if (galleryCategories.length === 0) return null;
+
+                const safeIndex = Math.min(
+                  activeGalleryCategoryIndex,
+                  galleryCategories.length - 1
+                );
+                const activeCategory = galleryCategories[safeIndex];
+
+                return (
+                  <div className="my-12 px-6">
+                    <h4 className="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-4 gap-2 text-center">
+                      Our Gallery
+                    </h4>
+
+                    {/* Category tabs in a single horizontal line */}
+                    <div className="flex items-center justify-center gap-2 mb-4 px-3 py-2 rounded-xl overflow-x-auto scrollbar-hide bg-white/80">
+                      {galleryCategories.map((category, idx) => {
+                        const isActive = idx === safeIndex;
+                        const label =
+                          (category.category && category.category.length > 0
+                            ? category.category
+                            : `Category ${idx + 1}`) || `Category ${idx + 1}`;
+
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setActiveGalleryCategoryIndex(idx)}
+                            className={`text-xs font-semibold transition-colors whitespace-nowrap py-1.5 px-3 ${isActive
+                              ? "text-white bg-[#0092FE] rounded-full"
+                              : "bg-white text-black hover:bg-[#00000014] rounded-full"
+                              }`}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Images for active category */}
+                    {activeCategory && (
+                      <div className="columns-2 gap-2 [column-fill:_balance]">
+                        {activeCategory.images.map((image, idx) => (
+                          <div
+                            key={idx}
+                            className="break-inside-avoid mb-2 group overflow-hidden rounded-lg border"
+                          >
+                            {image.image && (
+                              <img
+                                src={image.image}
+                                alt={`Gallery ${idx + 1}`}
+                                className="w-full h-full object-cover"
+                              />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+
 
             {/* App Store Links */}
             {(cardData.appStoreUrl || cardData.playStoreUrl) && (
-              <div className="mb-6 pt-8 px-4">
+              <div className="mb-6 pt-8 px-6">
                 <h4 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-4 ">
                   Get Our App
                 </h4>
@@ -2640,93 +2637,13 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 Download Contact
               </button>
 
-              <p className="text-center flex items-center justify-center gap-1 text-white text-xs font-light mt-4 pb-4">
+              <p className="text-center flex items-center justify-center gap-1 text-white text-xs font-light mt-6 pb-6">
                 Powered by{" "}
                 <span className="text-white font-semibold">VisitingLink</span>
                 <ExternalLink className="h-3 w-3 text-[#06FF7A] mb-[2px]" />
               </p>
 
-              {/* Book Appointment Section */}
-              {/* <div className="mt-4 rounded-3xl overflow-hidden">
-          <div className="space-y-2 bg-white py-4 px-4">
-            <p className="text-purple-600 text-lg font-medium italic">
-              Ready to Connect?
-            </p>
-            <p className="text-sm text-gray-700 leading-[1.25]">
-              Get in touch with us for more information.
-            </p>
-            <button
-              onClick={() => setIsApptOpen(true)}
-              className="text-white font-semibold bg-black text-center rounded-full px-4 py-2 inline-block w-full mb-2 border hover:border-gray-800 hover:bg-white hover:text-black transition-all duration-300 active:scale-95"
-            >
-              Book Appointment
-            </button>
-            <p className="text-xs text-gray-600 text-center leading-[1.25] border-t border-gray-300 pt-2">
-              Thank you for your interest! We'll contact you within 24 hours.
-            </p>
-          </div>
-          <div className="px-4 py-4 bg-gradient-to-b from-purple-600 to-purple-800">
-            {cardData.website && (
-              <a
-                href={cardData.website}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-purple-600 font-semibold bg-white border border-white text-center rounded-lg px-4 py-2 inline-block w-full mb-2 hover:bg-transparent hover:text-white transition-all duration-300 active:scale-95"
-              >
-                Visit Website
-              </a>
-            )}
-            {cardData.phoneNumber && (
-              <a
-                href={`tel:${cardData.phoneNumber}`}
-                className="text-white font-semibold bg-white/20 border-2 border-white text-center rounded-lg px-4 py-2 inline-block w-full mb-2 hover:bg-white/30 transition-all duration-300 active:scale-95"
-              >
-                Urgent? Call Now
-              </a>
-            )}
-            <button
-              onClick={handleSaveCard}
-              disabled={
-                saving ||
-                user?.isAdmin ||
-                user?.role === "admin" ||
-                user?.role === "superadmin"
-              }
-              className={`text-white font-semibold border text-center rounded-lg px-4 py-2 inline-block w-full mb-2 transition-colors ${
-                user?.isAdmin ||
-                user?.role === "admin" ||
-                user?.role === "superadmin"
-                  ? "bg-gray-400 border-gray-400 cursor-not-allowed"
-                  : isCardSaved
-                  ? "bg-green-600 border-green-600 hover:bg-green-700"
-                  : "bg-white/20 border-white hover:bg-white/30"
-              } ${saving ? "opacity-50 cursor-not-allowed" : ""}`}
-            >
-              <div className="flex items-center justify-center gap-2">
-                {saving ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : isCardSaved ? (
-                  <Check className="h-4 w-4" />
-                ) : (
-                  <Heart className="h-4 w-4" />
-                )}
-                <span>
-                  {saving
-                    ? isCardSaved
-                      ? "Removing..."
-                      : "Saving..."
-                    : user?.isAdmin ||
-                      user?.role === "admin" ||
-                      user?.role === "superadmin"
-                    ? "Admin"
-                    : isCardSaved
-                    ? "Remove"
-                    : "Save Contact"}
-                </span>
-              </div>
-            </button>
-          </div>
-        </div> */}
+              
             </div>
 
             <AppointmentModal
