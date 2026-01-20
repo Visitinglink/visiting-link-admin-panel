@@ -5,7 +5,8 @@ import Media from '../models/Media.js';
 const FOLDERS = {
   icon: 'icons',
   image: 'images',
-  background: 'backgrounds'
+  background: 'backgrounds',
+  pdf: 'pdfs',
 };
 
 function fileBufferHash(buffer) {
@@ -15,8 +16,10 @@ function fileBufferHash(buffer) {
 export const uploadMedia = async (req, res) => {
   try {
     const { type, customFolder } = req.body;
-    if (!type || !['icon', 'image', 'background'].includes(type)) {
-      return res.status(400).json({ error: 'Invalid type. Use icon, image, or background.' });
+    if (!type || !['icon', 'image', 'background', 'pdf'].includes(type)) {
+      return res
+        .status(400)
+        .json({ error: 'Invalid type. Use icon, image, background, or pdf.' });
     }
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded' });
@@ -63,7 +66,12 @@ export const uploadMedia = async (req, res) => {
       // Upload new file to Cloudinary
       result = await new Promise((resolve, reject) => {
         const uploadStream = cloudinary.uploader.upload_stream(
-          { folder: cloudinaryFolder, public_id: publicId, resource_type: 'image' },
+          {
+            folder: cloudinaryFolder,
+            public_id: publicId,
+            // Use raw resource type for PDFs, image for everything else
+            resource_type: type === 'pdf' ? 'raw' : 'image',
+          },
           (error, result) => {
             if (error) {
               reject(error);
@@ -72,7 +80,7 @@ export const uploadMedia = async (req, res) => {
             }
           }
         );
-        
+
         // Write the file buffer into the upload stream
         uploadStream.end(req.file.buffer);
       });
@@ -89,7 +97,7 @@ export const uploadMedia = async (req, res) => {
       width: result.width,
       height: result.height,
       format: result.format,
-      hash
+      hash,
     });
 
     return res.json({ success: true, media });
@@ -104,7 +112,13 @@ export const listMedia = async (req, res) => {
     const { type, q, folder } = req.query;
     const filter = {};
     // If a folder is selected, show all types inside it; otherwise allow type filter
-    if (!folder && type && ['icon', 'image', 'background'].includes(type)) filter.type = type;
+    if (
+      !folder &&
+      type &&
+      ['icon', 'image', 'background', 'pdf'].includes(type)
+    ) {
+      filter.type = type;
+    }
     if (folder) filter.folder = folder; // global folder label
     if (q) filter.name = { $regex: q, $options: 'i' };
     const items = await Media.find(filter).sort({ createdAt: -1 }).limit(200);
@@ -136,8 +150,10 @@ export const deleteMedia = async (req, res) => {
 export const uploadMultipleMedia = async (req, res) => {
   try {
     const { type, customFolder } = req.body;
-    if (!type || !['icon', 'image', 'background'].includes(type)) {
-      return res.status(400).json({ error: 'Invalid type. Use icon, image, or background.' });
+    if (!type || !['icon', 'image', 'background', 'pdf'].includes(type)) {
+      return res
+        .status(400)
+        .json({ error: 'Invalid type. Use icon, image, background, or pdf.' });
     }
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ error: 'No files uploaded' });
@@ -182,7 +198,11 @@ export const uploadMultipleMedia = async (req, res) => {
         } else {
           result = await new Promise((resolve, reject) => {
             const uploadStream = cloudinary.uploader.upload_stream(
-              { folder: cloudinaryFolder, public_id: publicId, resource_type: 'image' },
+              {
+                folder: cloudinaryFolder,
+                public_id: publicId,
+                resource_type: type === 'pdf' ? 'raw' : 'image',
+              },
               (error, result) => {
                 if (error) reject(error);
                 else resolve(result);
@@ -202,7 +222,7 @@ export const uploadMultipleMedia = async (req, res) => {
           width: result.width,
           height: result.height,
           format: result.format,
-          hash
+          hash,
         });
 
         results.push({ success: true, media });

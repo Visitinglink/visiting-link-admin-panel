@@ -75,7 +75,7 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
       showError('No items selected');
       return;
     }
-    
+
     if (!window.confirm(`Are you sure you want to delete ${selectedItems.size} item(s)?`)) {
       return;
     }
@@ -227,11 +227,10 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
       <div key={folderPath}>
         <button
           onClick={() => handleFolderChange(folderPath)}
-          className={`w-full text-left px-3 py-2.5 rounded-md flex items-center justify-between group transition-colors ${
-            isActive
-              ? 'bg-blue-500 text-white shadow-sm'
-              : 'text-gray-700 hover:bg-gray-200'
-          }`}
+          className={`w-full text-left px-3 py-2.5 rounded-md flex items-center justify-between group transition-colors ${isActive
+            ? 'bg-blue-500 text-white shadow-sm'
+            : 'text-gray-700 hover:bg-gray-200'
+            }`}
           style={paddingLeft}
         >
           <div className="flex items-center gap-2.5 flex-1 min-w-0">
@@ -242,9 +241,18 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
           </div>
           {canModifyFolder && (
             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100">
-              <button
+              <span
+                role="button"
+                tabIndex={0}
                 onClick={(e) => { e.stopPropagation(); togglePin(folderPath); }}
-                className={`${isActive ? 'hover:bg-blue-600' : 'hover:bg-gray-300'} p-1 rounded transition-all`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    togglePin(folderPath);
+                  }
+                }}
+                className={`${isActive ? 'hover:bg-blue-600' : 'hover:bg-gray-300'} p-1 rounded transition-all cursor-pointer`}
                 title={pinnedFolders.has(folderPath) ? 'Unpin folder' : 'Pin folder'}
               >
                 <svg
@@ -255,17 +263,26 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
                 >
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                 </svg>
-              </button>
-              <button
+              </span>
+              <span
+                role="button"
+                tabIndex={0}
                 onClick={(e) => { e.stopPropagation(); openRenameFolderModal(folderPath); }}
-                className={`${isActive ? 'hover:bg-blue-600' : 'hover:bg-gray-300'} p-1 rounded transition-all`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openRenameFolderModal(folderPath);
+                  }
+                }}
+                className={`${isActive ? 'hover:bg-blue-600' : 'hover:bg-gray-300'} p-1 rounded transition-all cursor-pointer`}
                 title="Rename folder"
               >
                 <svg className={`w-4 h-4 ${isActive ? 'text-white' : 'text-gray-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 16.5V21h4.5l11-11-4.5-4.5-11 11z" />
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 5.5l3.5 3.5" />
                 </svg>
-              </button>
+              </span>
             </div>
           )}
         </button>
@@ -285,23 +302,29 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
         {/* Tab Selector */}
         <div className="p-3 border-b border-gray-300 bg-white">
           <div className="flex gap-1">
-            <button 
-              className={`flex-1 px-2 py-1.5 text-xs rounded transition-colors ${activeTab==='icon'?'bg-blue-600 text-white shadow-sm':'bg-gray-100 text-gray-700 hover:bg-gray-200'}`} 
+            <button
+              className={`flex-1 px-2 py-1.5 text-xs rounded transition-colors ${activeTab === 'icon' ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
               onClick={() => { setActiveTab('icon'); setCurrentFolder(''); handleFolderChange(''); }}
             >
               Icons
             </button>
-            <button 
-              className={`flex-1 px-2 py-1.5 text-xs rounded transition-colors ${activeTab==='image'?'bg-blue-600 text-white shadow-sm':'bg-gray-100 text-gray-700 hover:bg-gray-200'}`} 
+            <button
+              className={`flex-1 px-2 py-1.5 text-xs rounded transition-colors ${activeTab === 'image' ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
               onClick={() => { setActiveTab('image'); setCurrentFolder(''); handleFolderChange(''); }}
             >
               Images
             </button>
-            <button 
-              className={`flex-1 px-2 py-1.5 text-xs rounded transition-colors ${activeTab==='background'?'bg-blue-600 text-white shadow-sm':'bg-gray-100 text-gray-700 hover:bg-gray-200'}`} 
+            <button
+              className={`flex-1 px-2 py-1.5 text-xs rounded transition-colors ${activeTab === 'background' ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
               onClick={() => { setActiveTab('background'); setCurrentFolder(''); handleFolderChange(''); }}
             >
               Backgrounds
+            </button>
+            <button
+              className={`flex-1 px-2 py-1.5 text-xs rounded transition-colors ${activeTab === 'pdf' ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+              onClick={() => { setActiveTab('pdf'); setCurrentFolder(''); handleFolderChange(''); }}
+            >
+              PDFs
             </button>
           </div>
         </div>
@@ -310,7 +333,7 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
         <div className="flex-1 overflow-y-auto p-2">
           <div className="space-y-0.5">
 
-            
+
             {/* Create Folder Button */}
             <button
               onClick={() => setShowCreateFolder(true)}
@@ -326,11 +349,10 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
             {/* All Items */}
             <button
               onClick={() => handleFolderChange('')}
-              className={`w-full text-left px-3 py-2.5 rounded-md flex items-center justify-between group transition-colors ${
-                currentFolder === '' 
-                  ? 'bg-blue-500 text-white shadow-sm' 
-                  : 'text-gray-700 hover:bg-gray-200'
-              }`}
+              className={`w-full text-left px-3 py-2.5 rounded-md flex items-center justify-between group transition-colors ${currentFolder === ''
+                ? 'bg-blue-500 text-white shadow-sm'
+                : 'text-gray-700 hover:bg-gray-200'
+                }`}
             >
               <div className="flex items-center gap-2.5">
                 <svg className={`w-5 h-5 flex-shrink-0 ${currentFolder === '' ? 'text-white' : 'text-gray-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -350,11 +372,10 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
                   <button
                     key={`pinned-${folder}`}
                     onClick={() => handleFolderChange(folder)}
-                    className={`w-full text-left px-3 py-2.5 rounded-md flex items-center justify-between group transition-colors ${
-                      currentFolder === folder 
-                        ? 'bg-blue-500 text-white shadow-sm' 
-                        : 'text-gray-700 hover:bg-gray-200'
-                    }`}
+                    className={`w-full text-left px-3 py-2.5 rounded-md flex items-center justify-between group transition-colors ${currentFolder === folder
+                      ? 'bg-blue-500 text-white shadow-sm'
+                      : 'text-gray-700 hover:bg-gray-200'
+                      }`}
                   >
                     <div className="flex items-center gap-2.5 flex-1 min-w-0">
                       <svg className={`w-5 h-5 flex-shrink-0 ${currentFolder === folder ? 'text-white' : 'text-gray-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -363,34 +384,50 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
                       <span className="text-sm truncate font-medium">{folder}</span>
                     </div>
                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100">
-                      <button
+                      <span
+                        role="button"
+                        tabIndex={0}
                         onClick={(e) => { e.stopPropagation(); togglePin(folder); }}
-                        className={`p-1 rounded transition-all ${
-                          currentFolder === folder 
-                            ? 'hover:bg-blue-600' 
-                            : 'hover:bg-gray-300'
-                        }`}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            togglePin(folder);
+                          }
+                        }}
+                        className={`p-1 rounded transition-all cursor-pointer ${currentFolder === folder
+                          ? 'hover:bg-blue-600'
+                          : 'hover:bg-gray-300'
+                          }`}
                         title="Unpin folder"
                       >
                         <svg className={`w-4 h-4 ${currentFolder === folder ? 'text-white' : 'text-yellow-600'}`} fill="currentColor" viewBox="0 0 20 20">
                           <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                         </svg>
-                      </button>
+                      </span>
                       {actualFoldersSet.has(folder) && (
-                        <button
+                        <span
+                          role="button"
+                          tabIndex={0}
                           onClick={(e) => { e.stopPropagation(); openRenameFolderModal(folder); }}
-                          className={`p-1 rounded transition-all ${
-                            currentFolder === folder 
-                              ? 'hover:bg-blue-600' 
-                              : 'hover:bg-gray-300'
-                          }`}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              openRenameFolderModal(folder);
+                            }
+                          }}
+                          className={`p-1 rounded transition-all cursor-pointer ${currentFolder === folder
+                            ? 'hover:bg-blue-600'
+                            : 'hover:bg-gray-300'
+                            }`}
                           title="Rename folder"
                         >
                           <svg className={`w-4 h-4 ${currentFolder === folder ? 'text-white' : 'text-gray-500'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 16.5V21h4.5l11-11-4.5-4.5-11 11z" />
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 5.5l3.5 3.5" />
                           </svg>
-                        </button>
+                        </span>
                       )}
                     </div>
                   </button>
@@ -467,16 +504,17 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
             <div className="text-gray-500 text-center py-12">Loading...</div>
           ) : items.length === 0 ? (
             <div className="text-gray-500 text-center py-12">
-              {q ? 'No images found matching your search' : 'No images in this folder'}
+              {q
+                ? 'No media found matching your search'
+                : 'No media in this folder'}
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-8 gap-4">
               {items.map(item => (
                 <div
                   key={item._id}
-                  className={`relative border border-gray-300 rounded-lg overflow-hidden bg-white hover:shadow-lg transition-all cursor-pointer ${
-                    selectedItems.has(item._id) ? 'ring-2 ring-blue-500 border-blue-500 shadow-md' : 'hover:border-gray-400'
-                  }`}
+                  className={`relative border border-gray-300 rounded-lg overflow-hidden bg-white hover:shadow-lg transition-all cursor-pointer ${selectedItems.has(item._id) ? 'ring-2 ring-blue-500 border-blue-500 shadow-md' : 'hover:border-gray-400'
+                    }`}
                 >
                   {/* Checkbox */}
                   <div className="absolute top-2 left-2 z-10 bg-white rounded shadow-sm">
@@ -488,16 +526,27 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
                     />
                   </div>
 
-                  {/* Image */}
+                  {/* Preview */}
                   <div
-                    className="aspect-square bg-gray-100 cursor-pointer"
+                    className="aspect-square bg-gray-100 cursor-pointer flex items-center justify-center"
                     onClick={() => onSelect && onSelect(item)}
                   >
-                    <img
-                      src={item.url}
-                      alt={item.name}
-                      className="w-full h-full object-contain"
-                    />
+                    {item.type === 'pdf' ? (
+                      <div className="flex flex-col items-center justify-center px-2 text-center">
+                        <div className="mb-1 text-xs font-semibold text-red-600">
+                          PDF
+                        </div>
+                        <div className="text-[10px] text-gray-700 break-words">
+                          {item.name}
+                        </div>
+                      </div>
+                    ) : (
+                      <img
+                        src={item.url}
+                        alt={item.name}
+                        className="w-full h-full object-contain"
+                      />
+                    )}
                   </div>
 
                   {/* Info */}
@@ -506,7 +555,7 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
                       {item.name}
                     </div>
                     <div className="text-[10px] text-gray-500">{item.type}</div>
-                    
+
                     {/* Actions */}
                     <div className="flex gap-1 mt-2">
                       <button
@@ -518,11 +567,10 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
                       <button
                         onClick={() => setDeleteConfirm(item)}
                         disabled={deletingId === item._id}
-                        className={`px-2 py-1 text-xs rounded ${
-                          deletingId === item._id
-                            ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
-                            : 'bg-red-600 text-white hover:bg-red-700'
-                        }`}
+                        className={`px-2 py-1 text-xs rounded ${deletingId === item._id
+                          ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
+                          : 'bg-red-600 text-white hover:bg-red-700'
+                          }`}
                       >
                         {deletingId === item._id ? '...' : 'Del'}
                       </button>
@@ -579,11 +627,10 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
                   }
                 }}
                 disabled={!newFolderName.trim()}
-                className={`px-4 py-2 rounded ${
-                  !newFolderName.trim()
-                    ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
-                    : 'bg-green-600 text-white hover:bg-green-700'
-                }`}
+                className={`px-4 py-2 rounded ${!newFolderName.trim()
+                  ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
+                  : 'bg-green-600 text-white hover:bg-green-700'
+                  }`}
               >
                 Create Folder
               </button>
@@ -628,11 +675,10 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
               <button
                 onClick={handleRenameFolder}
                 disabled={!renameFolderName.trim() || renamingFolder}
-                className={`px-4 py-2 rounded ${
-                  !renameFolderName.trim() || renamingFolder
-                    ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
-                    : 'bg-blue-600 text-white hover:bg-blue-700'
-                }`}
+                className={`px-4 py-2 rounded ${!renameFolderName.trim() || renamingFolder
+                  ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
+                  : 'bg-blue-600 text-white hover:bg-blue-700'
+                  }`}
               >
                 {renamingFolder ? 'Renaming...' : 'Rename'}
               </button>
@@ -677,11 +723,10 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
               <button
                 onClick={handleRenameFolder}
                 disabled={!renameFolderName.trim() || renamingFolder}
-                className={`px-4 py-2 rounded ${
-                  !renameFolderName.trim() || renamingFolder
-                    ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
-                    : 'bg-blue-600 text-white hover:bg-blue-700'
-                }`}
+                className={`px-4 py-2 rounded ${!renameFolderName.trim() || renamingFolder
+                  ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
+                  : 'bg-blue-600 text-white hover:bg-blue-700'
+                  }`}
               >
                 {renamingFolder ? 'Renaming...' : 'Rename'}
               </button>
@@ -709,11 +754,10 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
               <button
                 onClick={() => handleDelete(deleteConfirm)}
                 disabled={deletingId === deleteConfirm._id}
-                className={`px-4 py-2 rounded ${
-                  deletingId === deleteConfirm._id
-                    ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
-                    : 'bg-red-600 text-white hover:bg-red-700'
-                }`}
+                className={`px-4 py-2 rounded ${deletingId === deleteConfirm._id
+                  ? 'bg-gray-400 text-gray-200 cursor-not-allowed'
+                  : 'bg-red-600 text-white hover:bg-red-700'
+                  }`}
               >
                 {deletingId === deleteConfirm._id ? 'Deleting...' : 'Delete'}
               </button>

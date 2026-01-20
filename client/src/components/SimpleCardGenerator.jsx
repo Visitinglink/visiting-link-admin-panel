@@ -889,13 +889,13 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                     />
                     <button
                       type="button"
-                      onClick={() => openMediaForField("catalogue", "image")}
+                      onClick={() => openMediaForField("catalogue", "pdf")}
                       className={`px-3 py-2 rounded-lg text-sm font-medium ${isHidden
                         ? "bg-gray-400 text-gray-600"
                         : "bg-purple-600 text-white hover:bg-purple-700"
                         }`}
                     >
-                      Upload Catalogue
+                      Upload Catalogue (PDF)
                     </button>
                   </div>
                   {value && (

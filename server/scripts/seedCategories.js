@@ -675,6 +675,8 @@ const categoriesData = [
           "Comprehensive business card layout with services, products, and portfolio",
         fields: [
           { name: "customCardData", type: "object", label: "Custom Card Data" },
+          { name: "leftBgImage", type: "image", label: "Left Background Image" },
+          { name: "rightBgImage", type: "image", label: "Right Background Image" },
           { name: "logo", type: "image", label: "Logo" },
           {
             name: "CompanyName",
@@ -803,11 +805,11 @@ const categoriesData = [
             itemSchema: { name: "", reviewText: "", rating: "", image: "" },
           },
           {
-            name: "galleryImages",
+            name: "galleryCategories",
             type: "image",
-            label: "Gallery Images",
+            label: "Gallery Categories",
             multiple: true,
-            itemSchema: { image: "" },
+            itemSchema: { category: "", images: [{ image: "" }] },
           },
           { name: "appStoreUrl", type: "url", label: "App Store URL" },
           { name: "playStoreUrl", type: "url", label: "Play Store URL" },

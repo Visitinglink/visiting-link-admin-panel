@@ -672,6 +672,8 @@ export const cardSchemas = {
     name: "Link Pro",
     fields: {
       // Basic Info
+      leftBgImage: { type: "image", label: "Left Background Image", required: false },
+      rightBgImage: { type: "image", label: "Right Background Image", required: false },
       logo: { type: "image", label: "Logo", required: false },
       CompanyName: { type: "text", label: "Company Name", required: true },
       foundedYear: { type: "text", label: "Founded Year", required: false },
@@ -856,11 +858,19 @@ export const cardSchemas = {
       },
 
       //Gallery Images
-      galleryImages: {
+      galleryCategories: {
         type: "array",
-        label: "Gallery Images",
+        label: "Gallery Categories",
         itemSchema: {
-          image: { type: "image", label: "Gallery Image", required: false },
+          category: { type: "text", label: "Gallery Category Name (e.g. Office, Design)", required: false },
+          images: {
+            type: "array",
+            label: "Category Images",
+            itemSchema: {
+              image: { type: "image", label: "Image", required: false },
+            },
+            required: false,
+          },
         },
         required: false,
       },
