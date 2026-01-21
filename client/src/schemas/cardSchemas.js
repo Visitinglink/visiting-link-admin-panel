@@ -803,6 +803,10 @@ export const cardSchemas = {
         required: false,
       },
 
+      // Banner
+      banner: { type: "image", label: "Banner Image", required: false },
+      bannerLink: { type: "url", label: "Banner Link", required: false },
+
       whyChooseUs: {
         type: "array",
         label: "Why Choose Us",

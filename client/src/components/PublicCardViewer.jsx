@@ -11,6 +11,7 @@ import {
   DownloadIcon,
   Check,
   Heart,
+  X,
 } from "lucide-react";
 import CardRenderer from "./CardRenderer";
 import UserAuthModal from "./UserAuthModal";
@@ -158,6 +159,96 @@ const PublicCardViewer = () => {
       }
     } catch (err) {
       // console.error('Error updating view count:', err);
+    }
+  };
+
+  const handleDownloadVCard = () => {
+    try {
+      const data = card?.card?.data || card?.data || {};
+      const effectiveCardId = cardId || card?.card?._id || card?.card?.cardId;
+
+      const name =
+        data.CompanyName ||
+        data.companyName ||
+        data.storeName ||
+        data.name ||
+        data.customCardData?.companyName ||
+        "Contact";
+
+      const phone =
+        data.phoneNumber ||
+        data.whatsappNumber ||
+        data.phone ||
+        data.contact?.phone ||
+        data.customCardData?.phone ||
+        "";
+
+      const email =
+        data.email || data.contact?.email || data.customCardData?.email || "";
+
+      let shareableLink = "";
+      if (data.shareableLink) {
+        shareableLink = data.shareableLink;
+      } else if (data.publicUrl) {
+        shareableLink = data.publicUrl;
+      } else if (effectiveCardId) {
+        const frontendUrl =
+          window.location.origin || "https://visitinglink.com";
+        shareableLink = `${frontendUrl}/cards/${effectiveCardId}`;
+      }
+
+      let city = "";
+      let address = "";
+      if (Array.isArray(data.headquarters) && data.headquarters.length > 0) {
+        city = data.headquarters[0].city || "";
+        address = data.headquarters[0].address || "";
+      }
+
+      const escapeVal = (val) => {
+        if (!val) return "";
+        return String(val)
+          .replace(/\\/g, "\\\\")
+          .replace(/;/g, "\\;")
+          .replace(/\r?\n/g, "\\n")
+          .replace(/\r/g, "");
+      };
+
+      const vcardLines = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        `N:;${escapeVal(name)};;;`,
+        `FN:${escapeVal(name)}`,
+        phone ? `TEL;TYPE=CELL:${escapeVal(phone)}` : "",
+        email ? `EMAIL;TYPE=INTERNET:${escapeVal(email)}` : "",
+        shareableLink ? `URL:${escapeVal(shareableLink)}` : "",
+        address || city
+          ? `ADR;TYPE=WORK:;;${escapeVal(address)};${escapeVal(city)};;;;`
+          : "",
+        "END:VCARD",
+      ].filter(Boolean);
+
+      const vcardString = vcardLines.join("\r\n");
+      const blob = new Blob([vcardString], {
+        type: "text/vcard;charset=utf-8",
+      });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${name || "contact"}.vcf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      if (effectiveCardId) {
+        fetch(`/api/cards/${effectiveCardId}/download`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+        }).catch(() => { });
+      }
+    } catch (e) {
+      // best-effort, avoid breaking UI
     }
   };
 
@@ -378,8 +469,8 @@ const PublicCardViewer = () => {
         </div> */}
 
         {/* Card Preview using CardRenderer */}
-        <div className="bg-white rounded-2xl lg:p-4">
-          <div className="flex items-center justify-center gap-2 mb-2">
+        <div className="bg-white rounded-2xl">
+          <div className="flex items-center justify-center gap-2">
             {/* <button 
               onClick={handleSaveCard}
               disabled={saving || (user?.isAdmin || user?.role === 'admin' || user?.role === 'superadmin')}
@@ -405,8 +496,8 @@ const PublicCardViewer = () => {
               </span>
             </button> */}
           </div>
-          <div className="flex justify-center items-center">
-            <div className="w-fit relative mt-6">
+          <div className="flex justify-center items-center w-full h-full pt-6 bg-[#C0ECD7]">
+            <div className="w-fit relative">
               {/* <button
                 onClick={handleShare}
                 className="bg-gray-200 hover:bg-gray-200 border-0 border-black text-black px-2 py-0.5 rounded-lg transition-colors duration-300 flex items-center gap-1 absolute top-2 right-8 z-10"
@@ -474,27 +565,58 @@ const PublicCardViewer = () => {
           user?.role === "superadmin"
         ) && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-            <div className="bg-white rounded-xl w-[90%] max-w-sm p-5 relative">
-              <h3 className="text-lg font-semibold mb-2">Save this card?</h3>
-              <p className="text-sm text-gray-600 mb-4">
-                Quick access later from your saved cards.
-              </p>
-              <div className="flex items-center justify-end gap-2">
+            {/* Centered popup container */}
+            <div className="items-center justify-center max-w-5xl w-full px-4 flex">
+              {/* Left illustration */}
+              <div className="w-[475px] max-w-full hidden lg:block">
+                <img
+                  src="/pop-up-image.png"
+                  alt="Save Card"
+                  className="w-full h-auto object-contain"
+                />
+              </div>
+
+              {/* Mobile mockup with buttons overlayed */}
+              <div className="relative w-[90%] mx-auto lg:w-[410px] max-w-[410px] lg:ml-[-5.5rem]">
+                {/* Close (X) button */}
                 <button
+                  type="button"
                   onClick={() => setShowSavePrompt(false)}
-                  className="px-3 py-1.5 rounded-lg bg-gray-200 text-gray-800"
+                  className="absolute -top-3 lg:-top-4 -left-1 lg:-left-[23rem] z-[100] flex h-8 w-8 lg:h-10 lg:w-10 items-center justify-center rounded-full bg-white text-gray-700 shadow-md"
+                  aria-label="Close"
                 >
-                  Not now
+                  <X className="h-4 w-4 lg:h-6 lg:w-6" />
                 </button>
-                <button
-                  onClick={() => {
-                    setShowSavePrompt(false);
-                    handleSaveCard();
-                  }}
-                  className="px-3 py-1.5 rounded-lg bg-blue-600 text-white"
-                >
-                  Save
-                </button>
+
+                <img
+                  src="/mobile-popup.png"
+                  alt="Save Card"
+                  className="w-full h-auto object-contain"
+                />
+
+                {/* Buttons wrapper positioned relative to the mobile image */}
+                <div className="absolute inset-0 flex items-end justify-center px-4 pb-10 z-[99]">
+                  <div className="flex items-center justify-end gap-3">
+                    
+                    <button
+                      onClick={() => {
+                        setShowSavePrompt(false);
+                        handleSaveCard();
+                      }}
+                      className="px-4 py-2 rounded-xl bg-[#3A7ADA] border border-[#6D77E8] text-white text-[10px] lg:text-sm"
+                    >
+                      Save this card
+                    </button>
+
+                    <button
+                      onClick={handleDownloadVCard}
+                      className="px-4 py-2 rounded-xl bg-gray-200 text-black border border-black text-[10px] lg:text-sm flex items-center gap-2"
+                    >
+                      <Download className="h-3 w-3 lg:h-4 lg:w-4" />
+                      <span>Download Contact</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

@@ -776,6 +776,16 @@ const categoriesData = [
             },
           },
           {
+            name: "banner",
+            type: "image",
+            label: "Banner Image",
+          },
+          {
+            name: "bannerLink",
+            type: "url",
+            label: "Banner Link",
+          },
+          {
             name: "whyChooseUs",
             type: "text",
             label: "Why Choose Us",

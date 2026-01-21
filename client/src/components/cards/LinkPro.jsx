@@ -1,5 +1,9 @@
 // 'use client';
 import React, { useState, useEffect, useRef } from "react";
+import Lottie from "lottie-react";
+import verifiedAnimation from "../../assets/Success.json";
+import downloadAnimation from "../../assets/Downloading.json";
+import likeAnimation from "../../assets/Like.json";
 import AppointmentModal from "../AppointmentModal.jsx";
 import UserAuthModal from "../UserAuthModal.jsx";
 import AdminNotificationModal from "../AdminNotificationModal.jsx";
@@ -114,6 +118,8 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
   const [isLiked, setIsLiked] = useState(false);
   const [activeGalleryCategoryIndex, setActiveGalleryCategoryIndex] =
     useState(0);
+  const verifiedLottieRef = useRef(null);
+  const likeLottieRef = useRef(null);
 
   const handleOpenDesktopView = () => {
     if (window.innerWidth > 768) {
@@ -129,6 +135,14 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
   }, []);
 
   const handleToggleLike = () => {
+    // Play like animation from start on each click
+    const inst = likeLottieRef.current;
+    const anim = inst?.animationItem;
+    if (anim) {
+      anim.stop();
+      anim.goToAndPlay(0, true);
+    }
+
     const effectiveCardId = cardId || cardData?._id || cardData?.cardId;
     const next = !isLiked;
     setIsLiked(next);
@@ -484,33 +498,59 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
           {/* DesktopView */}
           <div className="bg-[#ffffff] border-0 w-[70rem] mx-auto rounded-[2.5rem] overflow-hidden" style={{ boxShadow: "0 -2px 16px 0 rgba(0, 0, 0, 0.1)" }}>
             {/* Header Section */}
-            <div className="flex flex-col items-center gap-4 mb-6 px-4 relative z-20 mt-0">
-              <div className="absolute top-4 right-6 z-10 flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleToggleLike}
-                  className={`flex items-center justify-center w-9 h-9 rounded-full shadow-md border transition-all duration-200 ${isLiked
-                    ? "bg-red-500 border-red-500 text-white scale-110"
-                    : "bg-white border-gray-200 text-gray-500 hover:bg-red-50"
-                    }`}
+            <div className="flex flex-col items-center justify-center gap-4 mb-6 px-4 relative z-20 mt-0">
+              <div className="absolute top-6 left-6 z-10 flex flex-col items-center gap-3">
+                <div className="flex flex-col items-center justify-center gap-0">
+                  <button
+                    type="button"
+                    onClick={handleToggleLike}
+                    className="flex items-center justify-center"
+                  >
+                    <Lottie
+                      lottieRef={likeLottieRef}
+                      animationData={likeAnimation}
+                      loop={false}
+                      autoplay={false}
+                      className="max-w-14 max-h-14"
+                      onDOMLoaded={() => {
+                        const inst = likeLottieRef.current;
+                        const anim = inst?.animationItem;
+                        if (!anim) return;
+                        const total = anim.totalFrames || 0;
+                        if (total > 0) {
+                          // Show last frame as the idle state
+                          anim.goToAndStop(total - 1, true);
+                        }
+                      }}
+                    />
+                  </button>
+                  <span className="text-xs text-black">Like</span>
+                </div>
+                <a href={`https://wa.me/${getFieldValue(
+                  "whatsappNumber",
+                  ""
+                ).replace(/[^0-9]/g, "")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-col items-center justify-center gap-1"
                 >
-                  <Heart
-                    className={`w-5 h-5 ${isLiked ? "fill-red-500" : "fill-transparent"
-                      }`}
-                  />
-                </button>
+                  <img src="/whatsapp.svg" alt="WhatsApp" className="w-10 h-10" />
+                  <span className="text-xs text-black">DM us</span>
+                </a>
+              </div>
+              <div className="absolute top-6 right-6 z-10 flex items-center gap-5">
                 <button
                   onClick={handleShare}
-                  className="bg-black text-white px-4 py-1.5 rounded-xl text-[13px] flex items-center gap-3"
+                  className="bg-black text-white px-4 py-2 rounded-xl text-[15px] flex items-center gap-3"
                 >
-                  <img src="/share.svg" alt="Share" className="w-3 h-3" />
+                  <img src="/share.svg" alt="Share" className="w-4 h-4" />
                   <span>Share Card</span>
                 </button>
                 <button
-                  className="bg-[#234ec4] text-white px-4 py-1.5 rounded-xl text-[13px] flex items-center gap-3"
+                  className="bg-[#234ec4] text-white px-4 py-2 rounded-xl text-[15px] flex items-center gap-3"
                   onClick={() => setIsApptOpen(true)}
                 >
-                  <img src="/calender.svg" alt="Share" className="w-3 h-3" />
+                  <img src="/calender.svg" alt="Share" className="w-4 h-4" />
                   Book Appointment
                 </button>
               </div>
@@ -541,8 +581,23 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       className="w-full h-full object-contain rounded-full"
                     />
                   </div>
-                  <div className="absolute top-[23rem] left-[9rem] w-14 h-14">
-                    <img src="/verified.png" alt="Logo" className="w-14 h-14" />
+                  <div className="absolute top-[22.5rem] left-[9rem] w-16 h-16">
+                    <Lottie
+                      lottieRef={verifiedLottieRef}
+                      animationData={verifiedAnimation}
+                      loop={false}
+                      onDOMLoaded={() => {
+                        const inst = verifiedLottieRef.current;
+                        const anim = inst?.animationItem;
+                        if (!anim) return;
+                        const total = anim.totalFrames || 0;
+                        if (total > 0) {
+                          const half = total / 2;
+                          anim.playSegments([0, half], true);
+                        }
+                      }}
+                    />
+                    {/* <img src="/verified.png" alt="Logo" className="w-14 h-14" /> */}
                   </div>
                 </div>
 
@@ -615,16 +670,20 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   <span className="text-6xl text-[#6D63F5]">#</span>
                   All Social Media links
                 </h4>
-                <div className="mt-12 flex items-center justify-center overflow-x-auto gap-4 max-w-5xl mx-auto">
+                <div className="mt-12 flex items-center overflow-x-auto scrollbar gap-4 max-w-3xl mx-auto pb-3">
                   {cardData.socialLinks.instagram && (
                     <a
                       href={cardData.socialLinks.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-w-[100px] aspect-square"
+                      className="flex flex-col items-center justify-center w-[110px] h-[110px] shrink-0 rounded-2xl bg-[#0866FF]"
                     >
                       {/* <Instagram className="w-10 h-10" /> */}
-                      <img src="/icons/insta.png" alt="Instagram" className="w-28 h-28" />
+                      <img
+                        src="/icons/insta.png"
+                        alt="Instagram"
+                        className="w-full h-full object-contain"
+                      />
                       {/* <span className="text-[12px] font-light">Instagram</span> */}
                     </a>
                   )}
@@ -633,10 +692,14 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-w-[100px] aspect-square"
+                      className="flex flex-col items-center justify-center w-[110px] h-[110px] shrink-0 rounded-2xl bg-[#0A66C2]"
                     >
                       {/* <Linkedin className="w-10 h-10" /> */}
-                      <img src="/icons/li.png" alt="LinkedIn" className="w-28 h-28" />
+                      <img
+                        src="/icons/li.png"
+                        alt="LinkedIn"
+                        className="w-full h-full object-contain"
+                      />
                       {/* <span className="text-sm font-light">LinkedIn</span> */}
                     </a>
                   )}
@@ -645,10 +708,14 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.facebook}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-w-[100px] aspect-square"
+                      className="flex flex-col items-center justify-center w-[110px] h-[110px] shrink-0 rounded-2xl bg-[#0866FF]"
                     >
                       {/* <Facebook className="w-10 h-10" /> */}
-                      <img src="/icons/fb.png" alt="Facebook" className="w-28 h-28" />
+                      <img
+                        src="/icons/fb.png"
+                        alt="Facebook"
+                        className="w-full h-full object-contain"
+                      />
                       {/* <span className="text-sm font-light">Facebook</span> */}
                     </a>
                   )}
@@ -657,10 +724,14 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.twitter}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-w-[100px] aspect-square"
+                      className="flex flex-col items-center justify-center w-[110px] h-[110px] shrink-0 rounded-2xl bg-[#1F2126]"
                     >
                       {/* <Twitter className="w-10 h-10" /> */}
-                      <img src="/icons/x.png" alt="Twitter" className="w-28 h-28" />
+                      <img
+                        src="/icons/x.png"
+                        alt="Twitter"
+                        className="w-full h-full object-contain"
+                      />
                       {/* <span className="text-sm font-light">Twitter</span> */}
                     </a>
                   )}
@@ -669,10 +740,14 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.youtube}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="min-w-[100px] aspect-square"
+                      className="flex flex-col items-center justify-center w-[110px] h-[110px] shrink-0 rounded-2xl bg-[#F50100]"
                     >
                       {/* <Youtube className="w-10 h-10" /> */}
-                      <img src="/icons/yt.png" alt="YouTube" className="w-28 h-28" />
+                      <img
+                        src="/icons/yt.png"
+                        alt="YouTube"
+                        className="w-full h-full object-contain"
+                      />
                       {/* <span className="text-sm font-light">YouTube</span> */}
                     </a>
                   )}
@@ -681,10 +756,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.behance}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-1 bg-blue-500 text-white rounded-2xl hover:bg-blue-600 transition-colors min-w-[100px] aspect-square"
+                      className="flex items-center flex-col justify-center gap-1 bg-blue-500 text-white rounded-2xl hover:bg-blue-600 transition-colors w-[110px] h-[110px] shrink-0"
                     >
-                      <img src="/icons/behance-icon.svg" alt="Behance" className="w-28 h-28" />
-                      {/* <span className="text-sm font-light">Behance</span> */}
+                      <img src="/icons/behance-icon.svg" alt="Behance" className="w-14 h-14 mt-3" />
+                      <span className="text-[10px] font-semibold">Behance</span>
                     </a>
                   )}
                   {cardData.socialLinks.pinterest && (
@@ -692,48 +767,72 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       href={cardData.socialLinks.pinterest}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center flex-col justify-center gap-1 bg-red-500 text-white rounded-2xl hover:bg-red-600 transition-colors min-w-[100px] aspect-square"
+                      className="flex items-center flex-col justify-center gap-1 bg-red-500 text-white rounded-2xl hover:bg-red-600 transition-colors w-[110px] h-[110px] shrink-0"
                     >
-                      <img src="/icons/pinterest-icon.svg" alt="Pinterest" className="w-28 h-28" />
-                      {/* <span className="text-sm font-light">Pinterest</span> */}
+                      {/* <img src="/icons/pinterest-icon.svg" alt="Pinterest" className="w-28 h-28" /> */}
+                      <img src="/icons/pinterest-icon.svg" alt="Pinterest" className="w-14 h-14 mt-3 mb-1" />
+                      <span className="text-[10px] font-semibold">Pinterest</span>
                     </a>
                   )}
+                  {cardData.socialCustomButtons
+                    .slice(0, 2)
+                    .map((btn, idx) => {
+                      if (!btn || (!btn.text && !btn.url && !btn.icon))
+                        return null;
+                      return (
+                        <a
+                          key={idx}
+                          href={btn.url || "#"}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`flex flex-col items-center justify-center gap-2 w-[110px] h-[110px] shrink-0 ${idx === 0
+                            ? "bg-[#F50100]  border border-[#F50100]"
+                            : "bg-[#8F96BF]  border border-[#8F96BF] "
+                            } text-white rounded-2xl transition-colors text-sm`}
+                        >
+                          {btn.icon && (
+                            <img
+                              src={btn.icon}
+                              alt={btn.text || `Custom Button ${idx + 1}`}
+                              className="w-14 h-14 object-contain mt-3"
+                            />
+                          )}
+                          <span className="text-[10px] font-semibold">{btn.text || "Custom Link"}</span>
+                        </a>
+                      );
+                    })}
+
+                  {!isFieldHidden("shopLinks") &&
+                    Array.isArray(cardData.shopLinks) &&
+                    cardData.shopLinks.length > 0 && (
+                      <>
+                        {cardData.shopLinks.map((shop, idx) => (
+                          <a
+                            key={idx}
+                            href={shop.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`flex flex-col items-center justify-center gap-1 w-[110px] h-[110px] shrink-0 text-white rounded-2xl transition-colors text-[10px] font-semibold
+                      ${idx === 0 ? "bg-blue-700" : "bg-red-600"}
+                      `}
+                          >
+                            {shop.icon && (
+                              <div className="w-14 h-14 mb-1 mt-3">
+                                <img
+                                  src={shop.icon}
+                                  alt="Shop Icon"
+                                  className="w-full h-full object-contain"
+                                />
+                              </div>
+                            )}
+                            {shop.label || "Shop Link"}
+                          </a>
+                        ))}
+                      </>
+                    )}
+
                 </div>
 
-                {/* Custom Social Buttons (up to 2) */}
-                {!isFieldHidden("socialCustomButtons") &&
-                  Array.isArray(cardData.socialCustomButtons) &&
-                  cardData.socialCustomButtons.length > 0 && (
-                    <div className="mt-8 flex items-center justify-center gap-2">
-                      {cardData.socialCustomButtons
-                        .slice(0, 2)
-                        .map((btn, idx) => {
-                          if (!btn || (!btn.text && !btn.url && !btn.icon))
-                            return null;
-                          return (
-                            <a
-                              key={idx}
-                              href={btn.url || "#"}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={`flex flex-col items-center justify-center gap-2 w-[110px] h-[110px] ${idx === 0
-                                ? "bg-[#F50100] hover:bg-transparent border border-[#F50100] hover:text-[#F50100]"
-                                : "bg-[#8F96BF] hover:bg-transparent border border-[#8F96BF] hover:text-[#8F96BF]"
-                                } text-white rounded-lg transition-colors text-sm`}
-                            >
-                              {btn.icon && (
-                                <img
-                                  src={btn.icon}
-                                  alt={btn.text || `Custom Button ${idx + 1}`}
-                                  className="w-28 h-28 object-contain"
-                                />
-                              )}
-                              {/* <span>{btn.text || "Custom Link"}</span> */}
-                            </a>
-                          );
-                        })}
-                    </div>
-                  )}
               </div>
             )}
 
@@ -741,13 +840,11 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
             <div className="relative">
               <div className="absolute top-0 -left-14 w-[120%] h-[50rem] bg-gradient-to-t from-[#92B3DE] to-[#ffffff] z-0 opacity-50"></div>
               {/* Shop Links Section */}
-              {!isFieldHidden("shopLinks") &&
+              {/* {!isFieldHidden("shopLinks") &&
                 Array.isArray(cardData.shopLinks) &&
                 cardData.shopLinks.length > 0 && (
                   <div className="w-[90%] mx-auto mb-6 mt-20 px-4 relative z-10">
-                    <h4 className="text-3xl font-bold text-black mb-4 flex items-center gap-2">
-                      Our Shop Links
-                    </h4>
+                    
                     <div className="flex flex-wrap gap-4">
                       {cardData.shopLinks.map((shop, idx) => (
                         <a
@@ -773,10 +870,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       ))}
                     </div>
                   </div>
-                )}
+                )} */}
 
               {/* Catalogue Section */}
-              {!isFieldHidden("catalogue") && cardData.catalogue && (
+              {/* {!isFieldHidden("catalogue") && cardData.catalogue && (
                 <div className="mb-6 pt-4 border-t border-gray-200">
                   <h4 className="text-xl font-bold text-black mb-4 flex items-center gap-2">
                     <Download className="h-6 w-6" />
@@ -792,7 +889,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     <span>Download Catalogue PDF</span>
                   </a>
                 </div>
-              )}
+              )} */}
 
 
               {cardData.vission && (
@@ -999,7 +1096,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       cardData.headquarters.length > 0 && (
                         <div className="w-[60%] mb-8">
                           <div className="relative">
-                            <div className="flex gap-4 overflow-x-auto pb-4 pr-16">
+                            <div className="flex gap-4 overflow-x-auto pb-4 pr-16 scrollbar">
                               {cardData.headquarters.map((hq, idx) => (
                                 <div
                                   key={idx}
@@ -1025,7 +1122,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                                         className=""
                                       >
                                         <img src="/get-directions.svg" alt="Map Pin" className="h-[1.5rem]" />
-                                        
+
                                       </a>
                                     )}
                                   </div>
@@ -1221,26 +1318,54 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   {!isFieldHidden("ourClients") &&
                     Array.isArray(cardData.ourClients) &&
                     cardData.ourClients.length > 0 && (
-                      <div className="my-6 px-4">
-                        {/* <h4 className="text-xl font-bold text-black mb-4  gap-2 text-left px-4">
-                  Trusted By the Worlds Fastest Growing company 
-                  </h4> */}
-                        <div className="flex flex-wrap gap-3">
-                          {cardData.ourClients.map((client, idx) => (
-                            <div
-                              key={idx}
-                              className="h-24 w-auto border-gray-200"
-                            >
-                              {client.image && (
-                                <img
-                                  src={client.image}
-                                  alt={`Client ${idx + 1}`}
-                                  className="w-full h-full object-cover"
-                                />
+                      <div className="my-6 px-6">
+                        {(() => {
+                          const clients = cardData.ourClients;
+                          const mid = Math.ceil(clients.length / 2);
+                          const firstRow = clients.slice(0, mid);
+                          const secondRow = clients.slice(mid);
+
+                          return (
+                            <div className="space-y-2">
+                              {/* First row */}
+                              <div className="flex overflow-x-auto gap-3 pb-1 scrollbar-hide">
+                                {firstRow.map((client, idx) => (
+                                  <div
+                                    key={`row1-${idx}`}
+                                    className="h-20 w-32 flex-shrink-0 overflow-hidden"
+                                  >
+                                    {client.image && (
+                                      <img
+                                        src={client.image}
+                                        alt={`Client ${idx + 1}`}
+                                        className="w-full h-full object-contain"
+                                      />
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                              {/* Second row */}
+                              {secondRow.length > 0 && (
+                                <div className="flex overflow-x-auto gap-3 pb-1 scrollbar-hide">
+                                  {secondRow.map((client, idx) => (
+                                    <div
+                                      key={`row2-${idx}`}
+                                      className="h-20 w-32 flex-shrink-0 overflow-hidden"
+                                    >
+                                      {client.image && (
+                                        <img
+                                          src={client.image}
+                                          alt={`Client ${mid + idx + 1}`}
+                                          className="w-full h-full object-contain"
+                                        />
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
                               )}
                             </div>
-                          ))}
-                        </div>
+                          );
+                        })()}
                       </div>
                     )}
                 </div>
@@ -1253,7 +1378,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       <div className="">
                         <div className="relative">
                           {/* Left Arrow */}
-                          {cardData.testimonials.length > 1 && (
+                          {/* {cardData.testimonials.length > 1 && (
                             <button
                               onClick={() =>
                                 setTestimonialIndex((prev) =>
@@ -1271,10 +1396,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                                 className="h-4 w-4"
                               />
                             </button>
-                          )}
+                          )} */}
 
                           {/* Testimonial Content */}
-                          <div className="overflow-hidden mx-8">
+                          <div className="overflow-hidden mr-8">
                             <div
                               className="flex transition-transform duration-300 ease-in-out"
                               style={{
@@ -1296,7 +1421,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                                         <img
                                           src={testimonial.image}
                                           alt={testimonial.name}
-                                          className="w-32 h-32 object-cover"
+                                          className="w-40 h-40 object-cover"
                                         />
                                       </div>
                                     )}
@@ -1361,6 +1486,19 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               </div>
             </div>
 
+
+            {/* Banner Section */}
+            {!isFieldHidden("banner") &&
+              cardData.banner &&
+              (() => {
+                return (
+                  <div className="mb-16 mt-12 max-w-[90%] mx-auto">
+                    <a href={cardData.bannerLink} target="_blank" rel="noopener noreferrer" className="cursor-pointer">
+                      <img src={cardData.banner} alt="Banner" className="w-full h-full object-cover" />
+                    </a>
+                  </div>
+                );
+              })()}
             {/* Why Choose Us Section */}
             {!isFieldHidden("whyChooseUs") &&
               Array.isArray(cardData.whyChooseUs) &&
@@ -1554,15 +1692,16 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     rel="noopener noreferrer"
                     className="text-center text-white bg-gradient-to-r from-[#c7c3ff] to-[#4541C2] rounded-lg px-4 py-2 inline-block w-full transition-all duration-300"
                   >
-                    Click to open Website 
+                    Click to open Website
                   </a>
                 )}
 
                 <button
                   type="button"
                   onClick={handleDownloadVCard}
-                  className="text-black font-semibold bg-white text-center rounded-lg px-4 py-2 inline-block w-full transition-all duration-300"
+                  className="text-black font-semibold bg-white text-center rounded-lg px-4 py-0 w-full transition-all duration-300 flex items-center justify-center gap-1"
                 >
+                  <Lottie animationData={downloadAnimation} loop={true} className="max-w-12 max-h-12" />
                   Download Contact
                 </button>
               </div>
@@ -1610,19 +1749,47 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               </p>
             </div>
             <div className="w-full flex items-center justify-between mt-6 gap-2 px-6">
-              <button
-                type="button"
-                onClick={handleToggleLike}
-                className={`flex items-center justify-center w-9 h-9 rounded-full shadow-md border transition-all duration-200 ${isLiked
-                  ? "bg-red-500 border-red-500 text-white scale-110"
-                  : "bg-white border-gray-200 text-gray-500 hover:bg-red-50"
-                  }`}
-              >
-                <Heart
-                  className={`w-5 h-5 ${isLiked ? "fill-red-500" : "fill-transparent"
-                    }`}
-                />
-              </button>
+              <div className="relative">
+              <div className="absolute -top-6 -left-2 z-10 flex flex-col items-center gap-3">
+                <div className="flex flex-col items-center justify-center gap-0">
+                  <button
+                    type="button"
+                    onClick={handleToggleLike}
+                    className="flex items-center justify-center min-w-10 min-h-10"
+                  >
+                    <Lottie
+                      lottieRef={likeLottieRef}
+                      animationData={likeAnimation}
+                      loop={false}
+                      autoplay={false}
+                      className="max-w-14 max-h-14"
+                      onDOMLoaded={() => {
+                        const inst = likeLottieRef.current;
+                        const anim = inst?.animationItem;
+                        if (!anim) return;
+                        const total = anim.totalFrames || 0;
+                        if (total > 0) {
+                          // Show last frame as the idle state
+                          anim.goToAndStop(total - 1, true);
+                        }
+                      }}
+                    />
+                  </button>
+                  <span className="text-xs text-black">Like</span>
+                </div>
+                <a href={`https://wa.me/${getFieldValue(
+                  "whatsappNumber",
+                  ""
+                ).replace(/[^0-9]/g, "")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-col items-center justify-center gap-1"
+                >
+                  <img src="/whatsapp.svg" alt="WhatsApp" className="w-8 h-8" />
+                  <span className="text-xs text-black">DM us</span>
+                </a>
+              </div>
+              </div>
               <button
                 onClick={handleShare}
                 className="bg-black text-white px-3 py-2 rounded-full text-[13px] flex items-center gap-2"
@@ -1635,7 +1802,22 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
             <div className="flex flex-col items-center gap-2 mb-6 px-4 relative z-20 mt-12">
               <div className="absolute top-20 left-1/2 -translate-x-1/2 w-[90%] h-60 bg-gradient-to-b from-[#77A4E0] via-[#ffffff] to-[#ffffff] rounded-[100%] -z-10 opacity-20"></div>
               <div className="absolute top-[7rem] left-56 w-12 h-12">
-                <img src="/verified.png" alt="Logo" className="w-10 h-10" />
+                <Lottie
+                  lottieRef={verifiedLottieRef}
+                  animationData={verifiedAnimation}
+                  loop={false}
+                  onDOMLoaded={() => {
+                    const inst = verifiedLottieRef.current;
+                    const anim = inst?.animationItem;
+                    if (!anim) return;
+                    const total = anim.totalFrames || 0;
+                    if (total > 0) {
+                      const half = total / 2;
+                      anim.playSegments([0, half], true);
+                    }
+                  }}
+                />
+                {/* <img src="/verified.png" alt="Logo" className="w-10 h-10" /> */}
               </div>
               {!isFieldHidden("logo") && cardData.logo && (
                 <div className="w-40 h-40 rounded-full overflow-hidden bg-gradient-to-b from-[#40499E] via-[#ffffff] to-[#ffffff] flex items-center justify-center p-1">
@@ -1664,7 +1846,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               </div>
 
               <div className="flex items-center justify-center gap-2 mt-3">
-                
+
                 {!isFieldHidden("phoneNumber") && (
                   <a
                     href={`tel:${getFieldValue("phoneNumber", "")}`}
@@ -1787,37 +1969,37 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       className="flex items-center flex-col justify-center gap-1 px-4 py-1 bg-red-500 text-white rounded-2xl hover:bg-red-600 transition-colors"
                     >
                       {/* <Pinterest className="w-12 h-12" /> */}
-                      <img src="/icons/pinterest-icon.svg" alt="Pinterest" className="w-14 h-14 mt-3" />
+                      <img src="/icons/pinterest-icon.svg" alt="Pinterest" className="w-14 h-14 mt-3 mb-1" />
                       <span className="text-[8px] font-semibold">Pinterest</span>
                     </a>
                   )}
                   {cardData.socialCustomButtons
-                        .slice(0, 2)
-                        .map((btn, idx) => {
-                          if (!btn || (!btn.text && !btn.url && !btn.icon))
-                            return null;
-                          return (
-                            <a
-                              key={idx}
-                              href={btn.url || "#"}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className={`flex flex-col items-center justify-center gap-2 px-4 py-1 ${idx === 0
-                                ? "bg-[#F50100] hover:bg-transparent border border-[#F50100] hover:text-[#F50100]"
-                                : "bg-[#8F96BF] hover:bg-transparent border border-[#8F96BF] hover:text-[#8F96BF]"
-                                } text-white rounded-2xl transition-colors text-sm`}
-                            >
-                              {btn.icon && (
-                                <img
-                                  src={btn.icon}
-                                  alt={btn.text || `Custom Button ${idx + 1}`}
-                                  className="w-14 h-14 mt-3 object-contain"
-                                />
-                              )}
-                              <span className="text-[8px] font-semibold">{btn.text || "Custom Link"}</span>
-                            </a>
-                          );
-                        })}
+                    .slice(0, 2)
+                    .map((btn, idx) => {
+                      if (!btn || (!btn.text && !btn.url && !btn.icon))
+                        return null;
+                      return (
+                        <a
+                          key={idx}
+                          href={btn.url || "#"}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`flex flex-col items-center justify-center gap-2 px-4 py-1 ${idx === 0
+                            ? "bg-[#F50100] hover:bg-transparent border border-[#F50100] hover:text-[#F50100]"
+                            : "bg-[#8F96BF] hover:bg-transparent border border-[#8F96BF] hover:text-[#8F96BF]"
+                            } text-white rounded-2xl transition-colors text-sm`}
+                        >
+                          {btn.icon && (
+                            <img
+                              src={btn.icon}
+                              alt={btn.text || `Custom Button ${idx + 1}`}
+                              className="w-14 h-14 mt-3 object-contain"
+                            />
+                          )}
+                          <span className="text-[8px] font-semibold">{btn.text || "Custom Link"}</span>
+                        </a>
+                      );
+                    })}
                 </div>
 
               </div>
@@ -1946,13 +2128,13 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       <div className="relative">
                         <div>
                           <img src="/contact.png" alt="Contact" className="w-6 h-6 absolute -bottom-[6px] -right-[6px]" />
-                          </div>
-                          <div className="w-28 h-28 rounded-2xl border-[3px] border-[#6B68CE] overflow-hidden">
-                            <img
-                              src={cardData.founderImage}
-                              alt="Founder"
-                              className="w-full h-full object-cover"
-                            />
+                        </div>
+                        <div className="w-28 h-28 rounded-2xl border-[3px] border-[#6B68CE] overflow-hidden">
+                          <img
+                            src={cardData.founderImage}
+                            alt="Founder"
+                            className="w-full h-full object-cover"
+                          />
                         </div>
                       </div>
                     )}
@@ -1977,7 +2159,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   </div>
 
                   {cardData.founderMessage && (
-                    <div className="py-8 px-6 bg-white rounded-3xl -mb-4 relative z-10" style={{boxShadow: "0 -2px 10px 0 rgba(0, 0, 0, 0.1)"}}>
+                    <div className="py-8 px-6 bg-white rounded-3xl -mb-4 relative z-10" style={{ boxShadow: "0 -2px 10px 0 rgba(0, 0, 0, 0.1)" }}>
                       <p className="text-xl font-semibold text-gray-900 mb-2 text-center">
                         Founder Message
                       </p>
@@ -2059,7 +2241,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       {cardData.ourServices.map((service, idx) => (
                         <div
                           key={idx}
-                          className="bg-[#ffffff] rounded-3xl py-6 px-4 min-w-[200px]" style={{boxShadow: "0 4px 15px 0px rgba(0, 0, 0, 0.2)"}}
+                          className="bg-[#ffffff] rounded-3xl py-6 px-4 min-w-[200px]" style={{ boxShadow: "0 4px 15px 0px rgba(0, 0, 0, 0.2)" }}
                         >
                           <p className="text-sm font-bold mb-4 bg-[#0092FE] text-white rounded-full w-8 h-8 flex items-center justify-center">
                             {idx + 1}
@@ -2189,26 +2371,57 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   <h4 className="text-xl font-bold leading-[1.25] text-black mb-6 gap-2 text-center px-4">
                     Our Valuable Clients we worked With
                   </h4>
-                  <div className="flex flex-wrap gap-3">
-                    {cardData.ourClients.map((client, idx) => (
-                      <div
-                        key={idx}
-                        className="h-20 overflow-hidden"
-                      >
-                        {client.image && (
-                          <img
-                            src={client.image}
-                            alt={`Client ${idx + 1}`}
-                            className="w-full h-full object-cover"
-                          />
+                  {(() => {
+                    const clients = cardData.ourClients;
+                    const mid = Math.ceil(clients.length / 2);
+                    const firstRow = clients.slice(0, mid);
+                    const secondRow = clients.slice(mid);
+
+                    return (
+                      <div className="space-y-2">
+                        {/* First row */}
+                        <div className="flex overflow-x-auto gap-3 pb-1 scrollbar-hide">
+                          {firstRow.map((client, idx) => (
+                            <div
+                              key={`m-row1-${idx}`}
+                              className="h-16 w-28 flex-shrink-0 overflow-hidden"
+                            >
+                              {client.image && (
+                                <img
+                                  src={client.image}
+                                  alt={`Client ${idx + 1}`}
+                                  className="w-full h-full object-contain"
+                                />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                        {/* Second row */}
+                        {secondRow.length > 0 && (
+                          <div className="flex overflow-x-auto gap-3 pb-1 scrollbar-hide">
+                            {secondRow.map((client, idx) => (
+                              <div
+                                key={`m-row2-${idx}`}
+                                className="h-16 w-28 flex-shrink-0 overflow-hidden"
+                              >
+                                {client.image && (
+                                  <img
+                                    src={client.image}
+                                    alt={`Client ${mid + idx + 1}`}
+                                    className="w-full h-full object-contain"
+                                  />
+                                )}
+                              </div>
+                            ))}
+                          </div>
                         )}
                       </div>
-                    ))}
-                  </div>
+                    );
+                  })()}
                 </div>
               )}
 
-              
+
             {/* Testimonials Section */}
             {!isFieldHidden("testimonials") &&
               Array.isArray(cardData.testimonials) &&
@@ -2632,8 +2845,9 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               <button
                 type="button"
                 onClick={handleDownloadVCard}
-                className="text-black font-semibold bg-white border-2 text-center rounded-lg px-4 py-1.5 inline-block w-full mb-2 transition-all duration-300"
+                className="text-black font-semibold bg-white border-2 text-center rounded-lg px-4 w-full mb-2 transition-all duration-300 flex items-center justify-center gap-1"
               >
+                <Lottie animationData={downloadAnimation} loop={true} className="max-w-10 max-h-10" />
                 Download Contact
               </button>
 
@@ -2643,7 +2857,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 <ExternalLink className="h-3 w-3 text-[#06FF7A] mb-[2px]" />
               </p>
 
-              
+
             </div>
 
             <AppointmentModal

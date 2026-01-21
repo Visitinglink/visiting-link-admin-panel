@@ -10,3 +10,24 @@ body {
 .scrollbar-hide::-webkit-scrollbar {
     display: none;
 }
+
+.scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #ff64f2 #ffffff;
+}
+
+/* For webkit browsers: simulate a scrollbar with a vertical gradient on the thumb */
+.scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+.scrollbar::-webkit-scrollbar-thumb {
+    border-radius: 8px;
+    /* Gradient background for the thumb */
+    background: linear-gradient(180deg, #ae9bff 0%, #6D63F5 100%);
+}
+.scrollbar::-webkit-scrollbar-track {
+    background: #ffffff;
+    border-radius: 8px;
+}
+
