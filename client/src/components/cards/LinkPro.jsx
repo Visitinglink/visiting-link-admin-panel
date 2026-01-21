@@ -3,7 +3,7 @@ import React, { useState, useEffect, useRef } from "react";
 import Lottie from "lottie-react";
 import verifiedAnimation from "../../assets/Success.json";
 import downloadAnimation from "../../assets/Downloading.json";
-import likeAnimation from "../../assets/Like.json";
+import likeAnimation from "../../assets/like.json";
 import AppointmentModal from "../AppointmentModal.jsx";
 import UserAuthModal from "../UserAuthModal.jsx";
 import AdminNotificationModal from "../AdminNotificationModal.jsx";
