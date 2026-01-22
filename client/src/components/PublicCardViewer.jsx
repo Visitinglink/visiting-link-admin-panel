@@ -566,7 +566,7 @@ const PublicCardViewer = () => {
         ) && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
             {/* Centered popup container */}
-            <div className="items-center justify-center max-w-5xl w-full px-4 flex">
+            <div className="items-center justify-center max-w-5xl w-full px-4 flex lg:mr-[-11rem]">
               {/* Left illustration */}
               <div className="w-[475px] max-w-full hidden lg:block">
                 <img
@@ -603,14 +603,14 @@ const PublicCardViewer = () => {
                         setShowSavePrompt(false);
                         handleSaveCard();
                       }}
-                      className="px-4 py-2 rounded-xl bg-[#3A7ADA] border border-[#6D77E8] text-white text-[10px] lg:text-sm"
+                      className="px-2 lg:px-4 py-2 rounded-xl bg-[#3A7ADA] border border-[#6D77E8] text-white text-[11px] lg:text-sm"
                     >
                       Save this card
                     </button>
 
                     <button
                       onClick={handleDownloadVCard}
-                      className="px-4 py-2 rounded-xl bg-gray-200 text-black border border-black text-[10px] lg:text-sm flex items-center gap-2"
+                      className="px-2 lg:px-4 py-2 rounded-xl bg-gray-200 text-black border border-black text-[11px] lg:text-sm flex items-center gap-2"
                     >
                       <Download className="h-3 w-3 lg:h-4 lg:w-4" />
                       <span>Download Contact</span>

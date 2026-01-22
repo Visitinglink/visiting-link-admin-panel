@@ -259,16 +259,30 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
         data.email || data.contact?.email || data.customCardData?.email || "";
 
       // Get shareable link for the card page instead of website
-      // Try to get shareableLink from cardData first, then construct it from cardId
+      // Always normalize domain to https://www.visitinglink.com
+      const targetOrigin = "https://www.visitinglink.com";
       let shareableLink = "";
+
       if (data.shareableLink) {
         shareableLink = data.shareableLink;
       } else if (data.publicUrl) {
         shareableLink = data.publicUrl;
       } else if (effectiveCardId) {
-        // Construct shareable link from cardId
-        const frontendUrl = window.location.origin || "https://visitinglink.com";
-        shareableLink = `${frontendUrl}/cards/${effectiveCardId}`;
+        // Construct shareable link from cardId if nothing else is available
+        shareableLink = `${targetOrigin}/cards/${effectiveCardId}`;
+      }
+
+      // If we have any URL (possibly with old domain), rewrite it to targetOrigin
+      if (shareableLink) {
+        try {
+          const parsed = new URL(shareableLink);
+          shareableLink = `${targetOrigin}${parsed.pathname}${parsed.search}${parsed.hash}`;
+        } catch {
+          // If it's not a full URL, fall back to constructing from cardId
+          if (effectiveCardId) {
+            shareableLink = `${targetOrigin}/cards/${effectiveCardId}`;
+          }
+        }
       }
 
       // Derive a simple address from first headquarters entry if available
@@ -1750,45 +1764,45 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
             </div>
             <div className="w-full flex items-center justify-between mt-6 gap-2 px-6">
               <div className="relative">
-              <div className="absolute -top-6 -left-2 z-10 flex flex-col items-center gap-3">
-                <div className="flex flex-col items-center justify-center gap-0">
-                  <button
-                    type="button"
-                    onClick={handleToggleLike}
-                    className="flex items-center justify-center min-w-10 min-h-10"
+                <div className="absolute -top-6 -left-2 z-10 flex flex-col items-center gap-3">
+                  <div className="flex flex-col items-center justify-center gap-0">
+                    <button
+                      type="button"
+                      onClick={handleToggleLike}
+                      className="flex items-center justify-center min-w-10 min-h-10"
+                    >
+                      <Lottie
+                        lottieRef={likeLottieRef}
+                        animationData={likeAnimation}
+                        loop={false}
+                        autoplay={false}
+                        className="max-w-14 max-h-14"
+                        onDOMLoaded={() => {
+                          const inst = likeLottieRef.current;
+                          const anim = inst?.animationItem;
+                          if (!anim) return;
+                          const total = anim.totalFrames || 0;
+                          if (total > 0) {
+                            // Show last frame as the idle state
+                            anim.goToAndStop(total - 1, true);
+                          }
+                        }}
+                      />
+                    </button>
+                    <span className="text-xs text-black">Like</span>
+                  </div>
+                  <a href={`https://wa.me/${getFieldValue(
+                    "whatsappNumber",
+                    ""
+                  ).replace(/[^0-9]/g, "")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex flex-col items-center justify-center gap-1"
                   >
-                    <Lottie
-                      lottieRef={likeLottieRef}
-                      animationData={likeAnimation}
-                      loop={false}
-                      autoplay={false}
-                      className="max-w-14 max-h-14"
-                      onDOMLoaded={() => {
-                        const inst = likeLottieRef.current;
-                        const anim = inst?.animationItem;
-                        if (!anim) return;
-                        const total = anim.totalFrames || 0;
-                        if (total > 0) {
-                          // Show last frame as the idle state
-                          anim.goToAndStop(total - 1, true);
-                        }
-                      }}
-                    />
-                  </button>
-                  <span className="text-xs text-black">Like</span>
+                    <img src="/whatsapp.svg" alt="WhatsApp" className="w-8 h-8" />
+                    <span className="text-xs text-black">DM us</span>
+                  </a>
                 </div>
-                <a href={`https://wa.me/${getFieldValue(
-                  "whatsappNumber",
-                  ""
-                ).replace(/[^0-9]/g, "")}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex flex-col items-center justify-center gap-1"
-                >
-                  <img src="/whatsapp.svg" alt="WhatsApp" className="w-8 h-8" />
-                  <span className="text-xs text-black">DM us</span>
-                </a>
-              </div>
               </div>
               <button
                 onClick={handleShare}
@@ -2091,7 +2105,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               )}
 
             {/* Catalogue Section */}
-            {!isFieldHidden("catalogue") && cardData.catalogue && (
+            {/* {!isFieldHidden("catalogue") && cardData.catalogue && (
               <div className="mb-6 pt-4 px-4">
                 <div className="flex items-center justify-center border border-black rounded-[30px] px-4 py-6">
                   <h4 className="text-3xl font-bold text-center text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] flex items-center gap-2 mb-4">
@@ -2108,7 +2122,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   <span className="text-sm">Download Now</span>
                 </a>
               </div>
-            )}
+            )} */}
 
 
             {/* Founder Section */}
