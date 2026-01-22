@@ -187,14 +187,8 @@ const PublicCardViewer = () => {
         data.email || data.contact?.email || data.customCardData?.email || "";
 
       let shareableLink = "";
-      if (data.shareableLink) {
-        shareableLink = data.shareableLink;
-      } else if (data.publicUrl) {
-        shareableLink = data.publicUrl;
-      } else if (effectiveCardId) {
-        const frontendUrl =
-          window.location.origin || "https://visitinglink.com";
-        shareableLink = `${frontendUrl}/cards/${effectiveCardId}`;
+      if (effectiveCardId) {
+        shareableLink = `https://www.visitinglink.com/cards/${effectiveCardId}`;
       }
 
       let city = "";
