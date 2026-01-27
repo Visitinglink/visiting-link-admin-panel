@@ -114,13 +114,13 @@ const PublicCardViewer = () => {
       const resp = await authenticatedFetch(`/auth/mint-code`, {
         method: "POST",
         body: JSON.stringify({
-          allowedOrigin: "https://card-gen-landing-page.vercel.app",
+          allowedOrigin: "https://www.visitinglink.com",
         }),
       });
       const code = resp?.code;
       if (code) {
         const dest = new URL(
-          "https://card-gen-landing-page.vercel.app/auth/callback"
+          "https://www.visitinglink.com/auth/callback"
         );
         dest.searchParams.set("code", code);
         dest.searchParams.set("state", "card-viewer");
@@ -131,7 +131,7 @@ const PublicCardViewer = () => {
       // fall through to saved-cards
     }
     window.location.href =
-      "https://card-gen-landing-page.vercel.app/saved-cards";
+      "https://www.visitinglink.com/saved-cards";
   };
 
   const updateViewCount = async () => {
@@ -375,6 +375,12 @@ const PublicCardViewer = () => {
       await redirectToUserPanelViaCode();
     } catch (error) {
       // console.error('Error saving card after auth:', error);
+      const msg = error instanceof Error ? error.message : String(error);
+      if (msg.toLowerCase().includes('already saved')) {
+        setIsCardSaved(true);
+        await redirectToUserPanelViaCode();
+        return;
+      }
       alert("Failed to save card. Please try again.");
     }
   };
@@ -405,7 +411,7 @@ const PublicCardViewer = () => {
           </h1>
           <p className="text-gray-600 mb-4">{error}</p>
           <button
-            onClick={() => (window.location.href = "/")}
+            onClick={() => (window.location.href = "https://www.visitinglink.com")}
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             Go Home
@@ -591,7 +597,7 @@ const PublicCardViewer = () => {
                 {/* Buttons wrapper positioned relative to the mobile image */}
                 <div className="absolute inset-0 flex items-end justify-center px-4 pb-10 z-[99]">
                   <div className="flex items-center justify-end gap-3">
-                    
+
                     <button
                       onClick={() => {
                         setShowSavePrompt(false);

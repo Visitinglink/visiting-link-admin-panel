@@ -56,6 +56,24 @@ export async function adminLogin(username, password) {
   return res.json();
 }
 
+// Google OAuth Login/Signup
+export async function googleAuth(idToken) {
+  const res = await fetch(`${API_BASE}/auth/google`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ idToken })
+  });
+  
+  if (!res.ok) {
+    const error = await res.json();
+    throw new Error(error.error || 'Google authentication failed');
+  }
+  
+  return res.json();
+}
+
 // Store auth data in localStorage
 export function setAuthData(authData, isAdmin = false) {
   const authPayload = {
@@ -155,7 +173,8 @@ export async function authenticatedFetch(endpoint, options = {}) {
     console.error(`API Error - Status: ${response.status}`, error);
     console.error(`API Error - URL: ${url}`);
     console.error(`API Error - Config:`, config);
-    throw new Error(error.error || `Request failed: ${response.status}`);
+    const message = error?.error || error?.message || `Request failed: ${response.status}`;
+    throw new Error(message);
   }
 
   return response.json();
@@ -186,10 +205,20 @@ export async function saveCard(cardId) {
     throw new Error('Invalid user ID format. Please login as a regular user.');
   }
 
-  return authenticatedFetch(`/users/${userId}/save-card`, {
-    method: 'POST',
-    body: JSON.stringify({ cardId })
-  });
+  try {
+    return await authenticatedFetch(`/users/${userId}/save-card`, {
+      method: 'POST',
+      body: JSON.stringify({ cardId })
+    });
+  } catch (err) {
+    // Make this call idempotent on the client:
+    // backend returns 400 { success:false, message:'Card is already saved' }
+    const msg = err instanceof Error ? err.message : String(err);
+    if (msg.toLowerCase().includes('already saved')) {
+      return { success: true, message: 'Card is already saved' };
+    }
+    throw err;
+  }
 }
 
 // Get user's saved cards

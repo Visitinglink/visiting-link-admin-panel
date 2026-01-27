@@ -10,15 +10,40 @@ const app = express();
 
 // Middlewares
 app.use(cors({
-  origin: ["https://teamserver.cloud", "https://www.visitinglink.com", "http://localhost:5173","https://card-gen-landing-page.vercel.app"], // allowed domains
-  methods: ["GET", "POST", "PUT", "DELETE"],
+  origin: ["https://teamserver.cloud", "https://www.visitinglink.com", "http://localhost:5173", "http://localhost:3000", "https://card-gen-landing-page.vercel.app"], // allowed domains
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   credentials: true,  // if you're using cookies or tokens
+  allowedHeaders: ["Content-Type", "Authorization"],
 }));
+
+// Add headers for Google OAuth popup compatibility
+app.use((req, res, next) => {
+  // Set Cross-Origin-Opener-Policy to allow Google OAuth popup
+  // Using 'unsafe-none' allows popups from different origins (Google OAuth)
+  res.setHeader('Cross-Origin-Opener-Policy', 'unsafe-none');
+  res.setHeader('Cross-Origin-Embedder-Policy', 'unsafe-none');
+  // Also set Access-Control-Allow-Origin explicitly for CORS
+  const origin = req.headers.origin;
+  if (origin && ['http://localhost:5173', 'https://www.visitinglink.com', 'https://teamserver.cloud'].includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  }
+  next();
+});
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Routes
 app.use("/api", routes);
+
+// Error handling middleware (must be after routes)
+app.use((err, req, res, next) => {
+  console.error("Error:", err);
+  res.status(err.status || 500).json({
+    success: false,
+    error: err.message || "Internal server error"
+  });
+});
 
 app.get("/", (req, res) => {
   res.send("API is running...");

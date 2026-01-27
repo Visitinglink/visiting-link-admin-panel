@@ -3,6 +3,7 @@ import Admin from "../models/Admin.js";
 import jwt from "jsonwebtoken";
 import crypto from "crypto";
 import AuthCode from "../models/AuthCode.js";
+import { OAuth2Client } from "google-auth-library";
 
 const generateToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "30d" });
@@ -339,5 +340,109 @@ export const exchangeAuthCode = async (req, res) => {
     });
   } catch (err) {
     return res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+// Google OAuth Login/Signup
+export const googleAuth = async (req, res) => {
+  try {
+    const { idToken } = req.body;
+
+    if (!idToken) {
+      return res.status(400).json({
+        success: false,
+        error: "Google ID token is required"
+      });
+    }
+
+    // Check if GOOGLE_CLIENT_ID is configured
+    if (!process.env.GOOGLE_CLIENT_ID) {
+      console.error("GOOGLE_CLIENT_ID is not set in environment variables");
+      return res.status(500).json({
+        success: false,
+        error: "Google OAuth is not configured on the server"
+      });
+    }
+
+    // Verify Google ID token
+    const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+    let ticket;
+    
+    try {
+      ticket = await client.verifyIdToken({
+        idToken,
+        audience: process.env.GOOGLE_CLIENT_ID,
+      });
+    } catch (error) {
+      console.error("Google token verification error:", error);
+      return res.status(401).json({
+        success: false,
+        error: "Invalid Google token: " + (error.message || "Token verification failed")
+      });
+    }
+
+    const payload = ticket.getPayload();
+    const { sub: googleId, email, name, picture } = payload;
+
+    if (!email) {
+      return res.status(400).json({
+        success: false,
+        error: "Email not provided by Google"
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+
+    // Check if user exists by email or googleId
+    let user = await User.findOne({
+      $or: [
+        { email: normalizedEmail },
+        { googleId: googleId }
+      ]
+    });
+
+    if (user) {
+      // User exists - update googleId if not set
+      if (!user.googleId) {
+        user.googleId = googleId;
+        await user.save();
+      }
+
+      // Update name if it's different (optional)
+      if (name && user.name !== name) {
+        user.name = name;
+        await user.save();
+      }
+    } else {
+      // New user - create account
+      user = await User.create({
+        name: name || email.split('@')[0],
+        email: normalizedEmail,
+        googleId: googleId,
+        // No password for Google OAuth users
+      });
+    }
+
+    // Generate JWT token
+    const token = generateToken(user._id);
+
+    res.json({
+      success: true,
+      message: "Google authentication successful",
+      data: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        businessType: user.businessType,
+        token: token
+      }
+    });
+  } catch (err) {
+    console.error("Google auth error:", err);
+    res.status(500).json({
+      success: false,
+      error: err.message || "Google authentication failed"
+    });
   }
 };

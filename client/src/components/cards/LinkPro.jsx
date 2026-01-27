@@ -1672,7 +1672,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               </p>
               <div className="flex items-center justify-center gap-6 mt-8 w-[90%] mx-auto">
                 <button
-                  className={`text-black font-semibold bg-white text-center rounded-lg px-4 py-2 inline-block w-full transition-all duration-300
+                  className={`text-black font-semibold bg-white text-center rounded-lg px-4 py-2 flex items-center justify-center gap-2 w-full transition-all duration-300
           ${user?.isAdmin ||
                       user?.role === "admin" ||
                       user?.role === "superadmin"
@@ -1692,7 +1692,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   {saving ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : isCardSaved ? (
-                    <Check className="h-4 w-4" />
+                    <Check className="h-5 w-5" />
                   ) : (
                     <></>
                   )}
@@ -2818,7 +2818,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 So Save this{" "}
               </p>
               <button
-                className={`text-black font-semibold bg-white border-2 border-white text-center rounded-lg px-4 py-1.5 inline-block w-full mb-2 transition-all duration-300 mt-4
+                className={`text-black font-semibold bg-white border-2 border-white text-center rounded-lg px-4 py-1.5 w-full mb-2 transition-all duration-300 mt-4 flex items-center justify-center gap-2
           ${user?.isAdmin ||
                     user?.role === "admin" ||
                     user?.role === "superadmin"

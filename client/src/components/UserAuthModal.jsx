@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Eye, EyeOff, User, Mail, Lock, Phone, Building } from 'lucide-react';
-import { registerUser, loginUser, setAuthData } from '../api/auth';
+import { GoogleLogin } from '@react-oauth/google';
+import { registerUser, loginUser, googleAuth, setAuthData } from '../api/auth';
 
 const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
   const [isLogin, setIsLogin] = useState(true);
@@ -11,12 +12,45 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
   // Form states
   const [formData, setFormData] = useState({
     name: '',
-    email: '',
     identifier: '',
     password: '',
-    phone: '',
     businessType: ''
   });
+
+  const isEmail = (value) => String(value || '').includes('@');
+  const toDigits = (value) => String(value || '').replace(/[^\d]/g, '');
+
+  const buildSignupPayload = () => {
+    const rawIdentifier = (formData.identifier || '').trim();
+
+    if (!rawIdentifier) {
+      throw new Error('Email or phone number is required');
+    }
+
+    if (isEmail(rawIdentifier)) {
+      return {
+        name: formData.name,
+        email: rawIdentifier,
+        password: formData.password,
+        businessType: formData.businessType || undefined,
+      };
+    }
+
+    // If user signs up with phone, backend still needs an email field.
+    // We generate a stable, unique placeholder email from the phone digits.
+    const digits = toDigits(rawIdentifier);
+    if (!digits) {
+      throw new Error('Please enter a valid email or phone number');
+    }
+
+    return {
+      name: formData.name,
+      email: `${digits}@phone.visitinglink.com`,
+      password: formData.password,
+      phone: rawIdentifier,
+      businessType: formData.businessType || undefined,
+    };
+  };
 
   const handleInputChange = (e) => {
     setFormData({
@@ -33,9 +67,10 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
     try {
       let response;
       if (isLogin) {
-        response = await loginUser(formData.identifier || formData.email, formData.password);
+        response = await loginUser(formData.identifier, formData.password);
       } else {
-        response = await registerUser(formData);
+        const payload = buildSignupPayload();
+        response = await registerUser(payload);
       }
 
       // Store auth data - the response.data contains the user info and token
@@ -53,13 +88,38 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
     }
   };
 
+  const handleGoogleSuccess = async (credentialResponse) => {
+    setError('');
+    setLoading(true);
+    
+    try {
+      const response = await googleAuth(credentialResponse.credential);
+      
+      // Store auth data - the response.data contains the user info and token
+      setAuthData(response.data, false);
+      
+      // Call success callback with user data
+      onSuccess(response.data, cardId);
+      
+      // Close modal
+      onClose();
+    } catch (err) {
+      setError(err.message || 'Google authentication failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleError = () => {
+    setError('Google authentication failed. Please try again.');
+    setLoading(false);
+  };
+
   const resetForm = () => {
     setFormData({
       name: '',
-      email: '',
       identifier: '',
       password: '',
-      phone: '',
       businessType: ''
     });
     setError('');
@@ -110,43 +170,23 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
             </div>
           )}
 
-          {isLogin ? (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Email or Phone Number
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <input
-                  type="text"
-                  name="identifier"
-                  required={isLogin}
-                  value={formData.identifier}
-                  onChange={handleInputChange}
-                  className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Enter your email or phone number"
-                />
-              </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Email or Phone Number
+            </label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <input
+                type="text"
+                name="identifier"
+                required
+                value={formData.identifier}
+                onChange={handleInputChange}
+                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Enter your email or phone number"
+              />
             </div>
-          ) : (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Email Address
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <input
-                  type="email"
-                  name="email"
-                  required
-                  value={formData.email}
-                  onChange={handleInputChange}
-                  className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="Enter your email"
-                />
-              </div>
-            </div>
-          )}
+          </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -174,48 +214,7 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
             </div>
           </div>
 
-          {!isLogin && (
-            <>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Phone Number (Optional)
-                </label>
-                <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <input
-                    type="tel"
-                    name="phone"
-                    value={formData.phone}
-                    onChange={handleInputChange}
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    placeholder="Enter your phone number"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Business Type (Optional)
-                </label>
-                <div className="relative">
-                  <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <select
-                    name="businessType"
-                    value={formData.businessType}
-                    onChange={handleInputChange}
-                    className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  >
-                    <option value="">Select business type</option>
-                    <option value="E-commerce">E-commerce</option>
-                    <option value="Interior Designer">Interior Designer</option>
-                    <option value="Makeup Artist">Makeup Artist</option>
-                    <option value="Travel Agent">Travel Agent</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-              </div>
-            </>
-          )}
+          {/* Business type can be re-enabled if needed */}
 
           {error && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md text-sm">
@@ -231,6 +230,37 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
             {loading ? 'Please wait...' : (isLogin ? 'Login & Save Card' : 'Create Account & Save Card')}
           </button>
         </form>
+
+        {/* Google OAuth Section */}
+        {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+          <>
+            <div className="px-6">
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-gray-300"></div>
+                </div>
+                <div className="relative flex justify-center text-sm">
+                  <span className="px-2 bg-white text-gray-500">Or continue with</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="px-6 pb-4 mt-4">
+              <div className="flex justify-center">
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={handleGoogleError}
+                  useOneTap={false}
+                  theme="outline"
+                  size="large"
+                  text={isLogin ? "signin_with" : "signup_with"}
+                  shape="rectangular"
+                  logo_alignment="center"
+                />
+              </div>
+            </div>
+          </>
+        )}
 
         {/* Footer */}
         <div className="px-6 py-4 bg-gray-50 border-t">
