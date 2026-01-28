@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import CardRenderer from "./CardRenderer";
 import UserAuthModal from "./UserAuthModal";
+import downloadAnimation from "../assets/Downloading.json";
+import Lottie from "lottie-react";
 import AdminNotificationModal from "./AdminNotificationModal";
 import UnsaveConfirmModal from "./UnsaveConfirmModal";
 import { useAuth } from "../contexts/AuthContext";
@@ -568,7 +570,7 @@ const PublicCardViewer = () => {
             {/* Centered popup container */}
             <div className="items-center justify-center max-w-5xl w-full px-4 flex lg:mr-[-11rem]">
               {/* Left illustration */}
-              <div className="w-[475px] max-w-full hidden lg:block">
+              <div className="w-[520px] max-w-full hidden lg:block">
                 <img
                   src="/pop-up-image.png"
                   alt="Save Card"
@@ -577,42 +579,43 @@ const PublicCardViewer = () => {
               </div>
 
               {/* Mobile mockup with buttons overlayed */}
-              <div className="relative w-[90%] mx-auto lg:w-[410px] max-w-[410px] lg:ml-[-5.5rem]">
+              <div className="relative w-[98%] mx-auto lg:w-[410px] max-w-[410px] lg:ml-[-5.5rem]">
                 {/* Close (X) button */}
                 <button
                   type="button"
                   onClick={() => setShowSavePrompt(false)}
-                  className="absolute -top-3 lg:-top-4 -left-1 lg:-left-[23rem] z-[100] flex h-8 w-8 lg:h-10 lg:w-10 items-center justify-center rounded-full bg-white text-gray-700 shadow-md"
+                  className="absolute -top-3 lg:-top-4 -left-1 lg:-left-[26rem] z-[100] flex h-8 w-8 lg:h-10 lg:w-10 items-center justify-center rounded-full bg-white text-gray-700 shadow-md"
                   aria-label="Close"
                 >
                   <X className="h-4 w-4 lg:h-6 lg:w-6" />
                 </button>
 
                 <img
-                  src="/mobile-popup.png"
+                  src="/mobile-popup-2.png"
                   alt="Save Card"
                   className="w-full h-auto object-contain"
                 />
 
                 {/* Buttons wrapper positioned relative to the mobile image */}
-                <div className="absolute inset-0 flex items-end justify-center px-4 pb-10 z-[99]">
-                  <div className="flex items-center justify-end gap-3">
+                <div className="absolute inset-0 flex items-end justify-center px-4 pb-10 lg:pb-14 z-[99]">
+                  <div className="flex flex-col items-center justify-end gap-3 lg:gap-4">
 
                     <button
                       onClick={() => {
                         setShowSavePrompt(false);
                         handleSaveCard();
                       }}
-                      className="px-2 lg:px-4 py-2 rounded-xl bg-[#3A7ADA] border border-[#6D77E8] text-white text-[11px] lg:text-sm"
+                      className="px-8 lg:px-4 py-2 rounded-[16px] bg-[#000000] border border-[#ffffff] text-white text-[14px] lg:text-base flex items-center gap-2"
                     >
+                      <img src="/save-blue.png" alt="Save" className="w-4 h-4 mb-1" />
                       Save this card
                     </button>
 
                     <button
                       onClick={handleDownloadVCard}
-                      className="px-2 lg:px-4 py-2 rounded-xl bg-gray-200 text-black border border-black text-[11px] lg:text-sm flex items-center gap-2"
+                      className="pl-3 pr-4 lg:pl-4 lg:pr-6 py-0 rounded-[16px] bg-gray-200 text-black border border-black text-[14px] lg:text-base flex items-center gap-2"
                     >
-                      <Download className="h-3 w-3 lg:h-4 lg:w-4" />
+                      <Lottie animationData={downloadAnimation} loop={true} className="max-w-10" />
                       <span>Download Contact</span>
                     </button>
                   </div>

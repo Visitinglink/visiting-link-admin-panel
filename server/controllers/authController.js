@@ -15,27 +15,40 @@ export const registerUser = async (req, res) => {
     const { name, email, password, phone, businessType } = req.body;
 
     // Validate required fields
-    if (!name || !email || !password) {
+    // Phone-based users: require phone + password + name, email can be empty
+    // Google users are handled via /auth/google
+    if (!name || !password || (!email && !phone)) {
       return res.status(400).json({ 
         success: false,
-        error: "Name, email, and password are required" 
+        error: "Name, password, and phone or email are required" 
       });
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedEmail = email ? String(email).trim().toLowerCase() : undefined;
     const trimmedPhone = phone ? phone.trim() : undefined;
 
-    const userExists = await User.findOne({ email: normalizedEmail });
-    if (userExists) {
-      return res.status(400).json({ 
-        success: false,
-        error: "User already exists with this email" 
-      });
+    // Uniqueness checks: by email if provided, else by phone if provided.
+    if (normalizedEmail) {
+      const userExists = await User.findOne({ email: normalizedEmail });
+      if (userExists) {
+        return res.status(400).json({ 
+          success: false,
+          error: "User already exists with this email" 
+        });
+      }
+    } else if (trimmedPhone) {
+      const userExists = await User.findOne({ phone: trimmedPhone });
+      if (userExists) {
+        return res.status(400).json({ 
+          success: false,
+          error: "User already exists with this phone number" 
+        });
+      }
     }
 
     const user = await User.create({ 
       name, 
-      email: normalizedEmail, 
+      email: normalizedEmail || undefined, 
       password,
       phone: trimmedPhone || undefined,
       businessType: businessType || undefined

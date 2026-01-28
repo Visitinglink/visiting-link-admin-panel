@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Eye, EyeOff, User, Mail, Lock, Phone, Building } from 'lucide-react';
+import { X, Eye, EyeOff, User, Lock, Phone, Building } from 'lucide-react';
 import { GoogleLogin } from '@react-oauth/google';
 import { registerUser, loginUser, googleAuth, setAuthData } from '../api/auth';
 
@@ -17,37 +17,35 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
     businessType: ''
   });
 
-  const isEmail = (value) => String(value || '').includes('@');
-  const toDigits = (value) => String(value || '').replace(/[^\d]/g, '');
+  // Validate phone number (basic validation)
+  const validatePhone = (value) => {
+    const trimmed = String(value || '').trim();
+    if (!trimmed) return { isValid: false, error: 'Phone number is required' };
+    
+    // Remove all non-digit characters except +
+    const digitsOnly = trimmed.replace(/[^\d+]/g, '');
+    const normalizedPhone = trimmed.startsWith('+') ? `+${digitsOnly.slice(1)}` : digitsOnly;
+    
+    // Basic phone validation: 7-15 digits
+    const phoneRegex = /^\+?\d{7,15}$/;
+    if (!phoneRegex.test(normalizedPhone)) {
+      return { isValid: false, error: 'Please enter a valid phone number (7-15 digits)' };
+    }
+    
+    return { isValid: true, value: normalizedPhone };
+  };
 
   const buildSignupPayload = () => {
-    const rawIdentifier = (formData.identifier || '').trim();
-
-    if (!rawIdentifier) {
-      throw new Error('Email or phone number is required');
-    }
-
-    if (isEmail(rawIdentifier)) {
-      return {
-        name: formData.name,
-        email: rawIdentifier,
-        password: formData.password,
-        businessType: formData.businessType || undefined,
-      };
-    }
-
-    // If user signs up with phone, backend still needs an email field.
-    // We generate a stable, unique placeholder email from the phone digits.
-    const digits = toDigits(rawIdentifier);
-    if (!digits) {
-      throw new Error('Please enter a valid email or phone number');
+    const phoneValidation = validatePhone(formData.identifier);
+    
+    if (!phoneValidation.isValid) {
+      throw new Error(phoneValidation.error);
     }
 
     return {
       name: formData.name,
-      email: `${digits}@phone.visitinglink.com`,
       password: formData.password,
-      phone: rawIdentifier,
+      phone: phoneValidation.value,
       businessType: formData.businessType || undefined,
     };
   };
@@ -67,7 +65,14 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
     try {
       let response;
       if (isLogin) {
-        response = await loginUser(formData.identifier, formData.password);
+        // Validate phone for login
+        const phoneValidation = validatePhone(formData.identifier);
+        if (!phoneValidation.isValid) {
+          setError(phoneValidation.error);
+          setLoading(false);
+          return;
+        }
+        response = await loginUser(phoneValidation.value, formData.password);
       } else {
         const payload = buildSignupPayload();
         response = await registerUser(payload);
@@ -172,18 +177,18 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Email or Phone Number
+              Phone Number
             </label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
               <input
-                type="text"
+                type="tel"
                 name="identifier"
                 required
                 value={formData.identifier}
                 onChange={handleInputChange}
                 className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                placeholder="Enter your email or phone number"
+                placeholder="Enter your phone number"
               />
             </div>
           </div>
@@ -245,7 +250,7 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
               </div>
             </div>
 
-            <div className="px-6 pb-4 mt-4">
+            <div className="px-6 pb-4">
               <div className="flex justify-center">
                 <GoogleLogin
                   onSuccess={handleGoogleSuccess}
@@ -255,7 +260,7 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
                   size="large"
                   text={isLogin ? "signin_with" : "signup_with"}
                   shape="rectangular"
-                  logo_alignment="center"
+                  logo_alignment="left"
                 />
               </div>
             </div>

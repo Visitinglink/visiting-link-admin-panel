@@ -20,14 +20,14 @@ export async function registerUser({ name, email, password, phone, businessType 
   return res.json();
 }
 
-// User login
-export async function loginUser(identifier, password) {
+// User login (phone-based)
+export async function loginUser(phone, password) {
   const res = await fetch(`${API_BASE}/auth/login`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({ identifier, password })
+    body: JSON.stringify({ phone, password })
   });
   
   if (!res.ok) {

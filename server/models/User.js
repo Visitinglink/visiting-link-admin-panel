@@ -4,7 +4,8 @@ import bcrypt from "bcryptjs";
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    // Email is optional (phone-only users won't have it); keep unique only when present.
+    email: { type: String, required: false, unique: true, sparse: true, lowercase: true, trim: true },
     password: { type: String, required: false }, // Optional for users who don't need authentication
     googleId: { type: String, required: false, unique: true, sparse: true }, // Google OAuth ID
     phone: { type: String, required: false, trim: true },

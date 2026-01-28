@@ -1679,7 +1679,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       ? "bg-gray-400 border-gray-400 cursor-not-allowed"
                       : isCardSaved
                         ? "bg-green-600 border-green-600 hover:bg-green-700"
-                        : "bg-white/20 border-white hover:bg-white/30"
+                        : "bg-white border-white hover:bg-white/90"
                     } ${saving ? "opacity-50 cursor-not-allowed" : ""}`}
                   onClick={handleSaveCard}
                   disabled={
@@ -1694,7 +1694,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   ) : isCardSaved ? (
                     <Check className="h-5 w-5" />
                   ) : (
-                    <></>
+                    <><img src="/save-black.png" alt="Save" className="w-4 h-4 mb-1" /></>
                   )}
                   <span>{isCardSaved ? "Card Saved" : "Save in VisitingLink"}</span>
                 </button>
@@ -1715,7 +1715,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   onClick={handleDownloadVCard}
                   className="text-black font-semibold bg-white text-center rounded-lg px-4 py-0 w-full transition-all duration-300 flex items-center justify-center gap-1"
                 >
-                  <Lottie animationData={downloadAnimation} loop={true} className="max-w-12 max-h-12" />
+                  <Lottie animationData={downloadAnimation} loop={true} className="max-w-10" />
                   Download Contact
                 </button>
               </div>
@@ -2825,7 +2825,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     ? "bg-gray-400 border-gray-400 cursor-not-allowed"
                     : isCardSaved
                       ? "bg-green-600 border-green-600 hover:bg-green-700"
-                      : "bg-white/20 border-white hover:bg-white/30"
+                      : "bg-white border-white hover:bg-white/90"
                   } ${saving ? "opacity-50 cursor-not-allowed" : ""}`}
                 onClick={handleSaveCard}
                 disabled={
@@ -2840,7 +2840,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 ) : isCardSaved ? (
                   <Check className="h-4 w-4" />
                 ) : (
-                  <></>
+                  <><img src="/save-black.png" alt="Save" className="w-4 h-4 mb-1" /></>
                 )}
                 <span>{isCardSaved ? "Card Saved" : "Save Contact"}</span>
               </button>
