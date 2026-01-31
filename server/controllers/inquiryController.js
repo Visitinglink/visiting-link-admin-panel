@@ -1,6 +1,8 @@
 import Inquiry from '../models/Inquiry.js';
 import User from '../models/User.js';
+import Admin from '../models/Admin.js';
 import { validationResult } from 'express-validator';
+import mongoose from 'mongoose';
 
 // Utility function to validate ObjectId
 const validateObjectId = (id) => {
@@ -180,6 +182,49 @@ export const createInquiry = async (req, res) => {
 };
 
 
+// Create inquiry for a user (superadmin only) – e.g. after creating user from admin panel
+export const createInquiryForUser = async (req, res) => {
+  try {
+    const { userId, message, businessType } = req.body;
+    if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Valid userId is required',
+      });
+    }
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: 'User not found',
+      });
+    }
+    const emailForInquiry = user.email || `${(user.phone || 'noreply').replace(/\D/g, '')}@phone.visitinglink.com`;
+    const inquiry = new Inquiry({
+      userId: user._id,
+      name: user.name,
+      email: emailForInquiry,
+      phone: user.phone || '',
+      message: message || 'Created by superadmin',
+      businessType: businessType || 'Other',
+    });
+    await inquiry.save();
+    user.inquiries.push(inquiry._id);
+    await user.save();
+    res.status(201).json({
+      success: true,
+      message: 'Inquiry created for user',
+      data: inquiry,
+    });
+  } catch (err) {
+    console.error('Error creating inquiry for user:', err);
+    res.status(500).json({
+      success: false,
+      error: err.message || 'Failed to create inquiry for user',
+    });
+  }
+};
+
 // Update inquiry status or details (admin only)
 export const updateInquiry = async (req, res) => {
   try {
@@ -264,6 +309,61 @@ export const deleteInquiry = async (req, res) => {
       success: false,
       error: 'Failed to delete inquiry',
       message: err.message 
+    });
+  }
+};
+
+// Bulk delete inquiries (admin/superadmin only; requires password confirmation)
+export const bulkDeleteInquiries = async (req, res) => {
+  try {
+    const { inquiryIds, password } = req.body;
+    if (!password) {
+      return res.status(400).json({
+        success: false,
+        error: 'Password is required to delete inquiries',
+      });
+    }
+    if (!Array.isArray(inquiryIds) || inquiryIds.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'At least one inquiry must be selected',
+      });
+    }
+    const validIds = inquiryIds.filter((id) => typeof id === 'string' && validateObjectId(id));
+    if (validIds.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'No valid inquiry IDs provided',
+      });
+    }
+
+    const user = req.user;
+    let passwordValid = false;
+    if (user.role === 'superadmin') {
+      const superAdminPassword = process.env.ADMIN_PASSWORD || 'admin123';
+      passwordValid = password === superAdminPassword;
+    } else if (user.role === 'admin' && user.id) {
+      const admin = await Admin.findById(user.id);
+      passwordValid = admin && (await admin.comparePassword(password));
+    }
+    if (!passwordValid) {
+      return res.status(401).json({
+        success: false,
+        error: 'Invalid password',
+      });
+    }
+
+    const result = await Inquiry.deleteMany({ _id: { $in: validIds } });
+    res.json({
+      success: true,
+      message: `${result.deletedCount} inquiry(ies) deleted successfully`,
+      deletedCount: result.deletedCount,
+    });
+  } catch (err) {
+    console.error('Error bulk deleting inquiries:', err);
+    res.status(500).json({
+      success: false,
+      error: err.message || 'Failed to delete inquiries',
     });
   }
 };

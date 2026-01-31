@@ -14,43 +14,36 @@ export const registerUser = async (req, res) => {
   try {
     const { name, email, password, phone, businessType } = req.body;
 
-    // Validate required fields
-    // Phone-based users: require phone + password + name, email can be empty
+    // Validate required fields: manual signup requires name, email, phone, password
     // Google users are handled via /auth/google
-    if (!name || !password || (!email && !phone)) {
+    if (!name || !password || !email || !phone) {
       return res.status(400).json({ 
         success: false,
-        error: "Name, password, and phone or email are required" 
+        error: "Name, email, phone and password are required" 
       });
     }
 
-    const normalizedEmail = email ? String(email).trim().toLowerCase() : undefined;
-    const trimmedPhone = phone ? phone.trim() : undefined;
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const trimmedPhone = phone.trim();
 
-    // Uniqueness checks: by email if provided, else by phone if provided.
-    if (normalizedEmail) {
-      const userExists = await User.findOne({ email: normalizedEmail });
-      if (userExists) {
-        return res.status(400).json({ 
-          success: false,
-          error: "User already exists with this email" 
-        });
-      }
-    } else if (trimmedPhone) {
-      const userExists = await User.findOne({ phone: trimmedPhone });
-      if (userExists) {
-        return res.status(400).json({ 
-          success: false,
-          error: "User already exists with this phone number" 
-        });
-      }
+    if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({ success: false, error: "Please provide a valid email" });
+    }
+
+    const userExistsByEmail = await User.findOne({ email: normalizedEmail });
+    if (userExistsByEmail) {
+      return res.status(400).json({ success: false, error: "User already exists with this email" });
+    }
+    const userExistsByPhone = await User.findOne({ phone: trimmedPhone });
+    if (userExistsByPhone) {
+      return res.status(400).json({ success: false, error: "User already exists with this phone number" });
     }
 
     const user = await User.create({ 
       name, 
-      email: normalizedEmail || undefined, 
+      email: normalizedEmail, 
       password,
-      phone: trimmedPhone || undefined,
+      phone: trimmedPhone,
       businessType: businessType || undefined
     });
 

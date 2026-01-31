@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Users, 
   CreditCard, 
@@ -9,12 +9,17 @@ import {
   Eye,
   Plus,
   Settings,
-  Database
+  Database,
+  UserCircle,
+  CheckSquare,
+  Trash2,
+  X
 } from 'lucide-react';
 import { getCategories } from '../api/categories';
 import { getAllCardsDebug } from '../api/cards';
 import { getAllInquiries } from '../api/inquiries';
-import { getAllUsers } from '../api/users';
+import { getAllUsers, bulkDeleteUsers } from '../api/users';
+import { useToast } from '../contexts/ToastContext';
 
 const Dashboard = ({ onNavigate }) => {
   const [stats, setStats] = useState({
@@ -26,6 +31,24 @@ const Dashboard = ({ onNavigate }) => {
   });
   const [loading, setLoading] = useState(true);
   const [activity, setActivity] = useState([]);
+  const [showUserModal, setShowUserModal] = useState(false);
+  const [userList, setUserList] = useState([]);
+  const [userModalLoading, setUserModalLoading] = useState(false);
+  const [userSelectionMode, setUserSelectionMode] = useState(false);
+  const [selectedUserIds, setSelectedUserIds] = useState([]);
+  const [showDeleteUserModal, setShowDeleteUserModal] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteUserLoading, setDeleteUserLoading] = useState(false);
+  const [deleteUserError, setDeleteUserError] = useState('');
+  const selectAllUserRef = useRef(null);
+  const { success: showSuccess, error: showError } = useToast();
+
+  useEffect(() => {
+    if (selectAllUserRef.current && showUserModal && userList.length) {
+      selectAllUserRef.current.indeterminate =
+        selectedUserIds.length > 0 && selectedUserIds.length < userList.length;
+    }
+  }, [selectedUserIds.length, userList.length, showUserModal]);
 
   useEffect(() => {
     loadStats();
@@ -177,6 +200,77 @@ const Dashboard = ({ onNavigate }) => {
     return colors[color] || colors.blue;
   };
 
+  const openUserModal = async () => {
+    setShowUserModal(true);
+    setUserSelectionMode(false);
+    setSelectedUserIds([]);
+    setUserModalLoading(true);
+    try {
+      const users = await getAllUsers({ limit: 500 });
+      setUserList(Array.isArray(users) ? users : []);
+    } catch (err) {
+      showError('Failed to load users');
+      setUserList([]);
+    } finally {
+      setUserModalLoading(false);
+    }
+  };
+
+  const closeUserModal = () => {
+    setShowUserModal(false);
+    setUserSelectionMode(false);
+    setSelectedUserIds([]);
+  };
+
+  const toggleUserSelectAll = () => {
+    if (selectedUserIds.length === userList.length) {
+      setSelectedUserIds([]);
+    } else {
+      setSelectedUserIds(userList.map((u) => u._id));
+    }
+  };
+
+  const toggleUserSelectOne = (userId) => {
+    setSelectedUserIds((prev) =>
+      prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId]
+    );
+  };
+
+  const openDeleteUserModal = () => {
+    setDeletePassword('');
+    setDeleteUserError('');
+    setShowDeleteUserModal(true);
+  };
+
+  const closeDeleteUserModal = () => {
+    setShowDeleteUserModal(false);
+    setDeletePassword('');
+    setDeleteUserError('');
+  };
+
+  const handleConfirmBulkDeleteUsers = async () => {
+    if (!deletePassword.trim()) {
+      setDeleteUserError('Please enter your password');
+      return;
+    }
+    setDeleteUserLoading(true);
+    setDeleteUserError('');
+    try {
+      await bulkDeleteUsers(selectedUserIds, deletePassword);
+      showSuccess(`${selectedUserIds.length} user(s) deleted`);
+      closeDeleteUserModal();
+      setUserSelectionMode(false);
+      setSelectedUserIds([]);
+      setUserList((prev) => prev.filter((u) => !selectedUserIds.includes(u._id)));
+      loadStats();
+    } catch (err) {
+      setDeleteUserError(err?.message || 'Invalid password');
+      showError(err?.message || 'Failed to delete users');
+    } finally {
+      setDeleteUserLoading(false);
+    }
+  };
+
   return (
     <div className="p-6 space-y-6 h-screen">
       <div className="flex items-center justify-between">
@@ -184,9 +278,18 @@ const Dashboard = ({ onNavigate }) => {
           <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
           <p className="text-gray-600 mt-1">Welcome back! Here's what's happening with your business cards.</p>
         </div>
-        <div className="flex items-center space-x-2 text-sm text-gray-500">
-          <Calendar className="h-4 w-4" />
-          <span>{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={openUserModal}
+            className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 border border-gray-300 transition-colors"
+          >
+            <UserCircle className="h-4 w-4" />
+            <span>View user details</span>
+          </button>
+          <div className="flex items-center space-x-2 text-sm text-gray-500">
+            <Calendar className="h-4 w-4" />
+            <span>{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
+          </div>
         </div>
       </div>
 
@@ -265,6 +368,138 @@ const Dashboard = ({ onNavigate }) => {
         </div>
 
       </div>
+
+      {/* View user details modal */}
+      {showUserModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-xl shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col">
+            <div className="p-4 border-b border-gray-200 flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-gray-900">User details</h2>
+              <div className="flex items-center gap-2">
+                {!userSelectionMode ? (
+                  <button
+                    onClick={() => setUserSelectionMode(true)}
+                    className="flex items-center gap-2 px-3 py-1.5 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
+                  >
+                    <CheckSquare className="h-4 w-4" />
+                    Select user
+                  </button>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => { setUserSelectionMode(false); setSelectedUserIds([]); }}
+                      className="flex items-center gap-2 px-3 py-1.5 text-sm bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
+                    >
+                      <X className="h-4 w-4" />
+                      Cancel
+                    </button>
+                    <button
+                      onClick={openDeleteUserModal}
+                      disabled={selectedUserIds.length === 0}
+                      className="flex items-center gap-2 px-3 py-1.5 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Delete selected {selectedUserIds.length > 0 ? `(${selectedUserIds.length})` : ''}
+                    </button>
+                  </>
+                )}
+                <button onClick={closeUserModal} className="p-1.5 text-gray-500 hover:text-gray-700 rounded">✕</button>
+              </div>
+            </div>
+            <div className="flex-1 overflow-auto p-4">
+              {userModalLoading ? (
+                <div className="text-center py-8 text-gray-500">Loading users...</div>
+              ) : userList.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">No users found</div>
+              ) : (
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-50 border-b border-gray-200">
+                    <tr>
+                      {userSelectionMode && (
+                        <th className="text-left py-3 px-4 w-10">
+                          <input
+                            ref={selectAllUserRef}
+                            type="checkbox"
+                            checked={userList.length > 0 && selectedUserIds.length === userList.length}
+                            onChange={toggleUserSelectAll}
+                            className="rounded border-gray-300 text-blue-600"
+                          />
+                        </th>
+                      )}
+                      <th className="text-left py-3 px-4 font-semibold text-gray-900">Name</th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-900">Email</th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-900">Phone</th>
+                      <th className="text-left py-3 px-4 font-semibold text-gray-900">Inquiry</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {userList.map((user) => (
+                      <tr key={user._id} className="hover:bg-gray-50">
+                        {userSelectionMode && (
+                          <td className="py-3 px-4">
+                            <input
+                              type="checkbox"
+                              checked={selectedUserIds.includes(user._id)}
+                              onChange={() => toggleUserSelectOne(user._id)}
+                              className="rounded border-gray-300 text-blue-600"
+                            />
+                          </td>
+                        )}
+                        <td className="py-3 px-4 text-gray-900">{user.name || '—'}</td>
+                        <td className="py-3 px-4 text-gray-600">{user.email || '—'}</td>
+                        <td className="py-3 px-4 text-gray-600">{user.phone || '—'}</td>
+                        <td className="py-3 px-4">
+                          {user.inquiries?.length > 0 ? (
+                            <span className="text-green-600 font-medium">Sent</span>
+                          ) : (
+                            <span className="text-gray-400">Not sent</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete users – password confirmation */}
+      {showDeleteUserModal && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
+          <div className="bg-white rounded-xl shadow-xl p-6 max-w-md w-full mx-4">
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Delete selected users</h3>
+            <p className="text-sm text-gray-600 mb-4">
+              You are about to delete {selectedUserIds.length} user(s). Enter your password to confirm.
+            </p>
+            <input
+              type="password"
+              value={deletePassword}
+              onChange={(e) => { setDeletePassword(e.target.value); setDeleteUserError(''); }}
+              placeholder="Your password"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 mb-2"
+            />
+            {deleteUserError && <p className="text-sm text-red-600 mb-4">{deleteUserError}</p>}
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={closeDeleteUserModal}
+                disabled={deleteUserLoading}
+                className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleConfirmBulkDeleteUsers}
+                disabled={deleteUserLoading}
+                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+              >
+                {deleteUserLoading ? 'Deleting…' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

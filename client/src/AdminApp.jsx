@@ -5,6 +5,7 @@ import BusinessDirectory from './components/BusinessDirectory';
 import CardGenerator from './components/CardGenerator';
 import AdminManagement from './components/AdminManagement';
 import CalendarBoard from './components/CalendarBoard';
+import CreateUser from './components/CreateUser';
 import Sidebar from './components/Sidebar';
 import { getAuthData, clearAuthData } from './api/auth';
 
@@ -81,6 +82,8 @@ const AdminApp = () => {
             onCardGenerated={handleCardGenerated}
           />
         );
+      case 'createUser':
+        return userRole === 'superadmin' ? <CreateUser onNavigateToDirectory={() => setCurrentPage('directory')} /> : <BusinessDirectory onEditCard={handleGenerateCard} />;
       case 'admins':
         return userRole === 'superadmin' ? <AdminManagement /> : <BusinessDirectory onEditCard={handleGenerateCard} />;
       case 'calendar':

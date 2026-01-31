@@ -58,16 +58,17 @@ process.env.JWT_SECRET = process.env.JWT_SECRET;
 const connectDB = async () => {
   try {
     const mongoURI = process.env.MONGO_URI;
-    
+
     await mongoose.connect(mongoURI, {
       useNewUrlParser: true,
       useUnifiedTopology: true,
     });
-    // console.log("✅ MongoDB Atlas Connected Successfully");
-    // console.log("🔐 Admin credentials:", process.env.ADMIN_USERNAME, ":", process.env.ADMIN_PASSWORD);
+    // Drop old non-sparse email index so sparse unique index allows multiple null emails (phone-only users)
+    const User = (await import("./models/User.js")).default;
+    await User.collection.dropIndex("email_1").catch(() => {});
+    await User.syncIndexes();
   } catch (err) {
     // console.error("❌ MongoDB connection failed:", err.message);
-    // console.error("🔍 Full error:", err);
     process.exit(1);
   }
 };

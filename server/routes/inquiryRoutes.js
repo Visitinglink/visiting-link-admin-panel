@@ -4,12 +4,14 @@ import {
   getInquiries,
   getInquiryById,
   createInquiry,
+  createInquiryForUser,
   updateInquiry,
   deleteInquiry,
+  bulkDeleteInquiries,
   getInquiryStats,
   updatePaymentStatus
 } from '../controllers/inquiryController.js';
-import { protect } from '../middleware/authMiddleware.js';
+import { protect, requireSuperAdmin, requireAdmin } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
@@ -35,6 +37,12 @@ const createInquiryValidation = [
 
 // Inquiry creation route (requires authentication)
 router.post('/', protect, createInquiryValidation, createInquiry);
+
+// Superadmin: create inquiry for a user (by userId)
+router.post('/admin/create-for-user', protect, requireSuperAdmin, createInquiryForUser);
+
+// Admin/Superadmin: bulk delete inquiries (password required)
+router.post('/bulk-delete', protect, requireAdmin, bulkDeleteInquiries);
 
 // Protected routes
 router.get('/', protect, getInquiries);

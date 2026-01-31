@@ -8,7 +8,8 @@ import {
   Building2,
   UserCog,
   Calendar,
-  ExternalLink
+  ExternalLink,
+  UserPlus
 } from 'lucide-react';
 import { getAuthData } from '../api/auth';
 
@@ -21,6 +22,7 @@ const Sidebar = ({ currentPage, setCurrentPage, onLogout }) => {
   if (userRole === 'superadmin') {
     menuItems.push({ id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard });
     menuItems.push({ id: 'directory', label: 'Business Directory', icon: Users });
+    menuItems.push({ id: 'createUser', label: 'Create User', icon: UserPlus });
     menuItems.push({ id: 'admins', label: 'Admin Management', icon: UserCog });
     menuItems.push({ id: 'calendar', label: 'Calendar', icon: Calendar });
   } else {

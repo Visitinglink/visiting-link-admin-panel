@@ -4,8 +4,8 @@ import bcrypt from "bcryptjs";
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
-    // Email is optional (phone-only users won't have it); keep unique only when present.
-    email: { type: String, required: false, unique: true, sparse: true, lowercase: true, trim: true },
+    // Email is optional (phone-only users won't have it); unique only when present (sparse allows multiple nulls).
+    email: { type: String, required: false, lowercase: true, trim: true },
     password: { type: String, required: false }, // Optional for users who don't need authentication
     googleId: { type: String, required: false, unique: true, sparse: true }, // Google OAuth ID
     phone: { type: String, required: false, trim: true },
@@ -40,6 +40,9 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+// Sparse unique index: multiple users can have email: null; only non-null emails must be unique.
+userSchema.index({ email: 1 }, { unique: true, sparse: true });
 
 // Encrypt password before save (only if password exists)
 userSchema.pre("save", async function (next) {

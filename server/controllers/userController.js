@@ -2,7 +2,10 @@ import User from "../models/User.js";
 import Inquiry from "../models/Inquiry.js";
 import Card from "../models/Card.js";
 import Appointment from "../models/Appointment.js";
+import Admin from "../models/Admin.js";
 import { validationResult } from "express-validator";
+
+const validateObjectId = (id) => id && typeof id === "string" && id.length === 24 && /^[0-9a-fA-F]{24}$/.test(id);
 
 // @desc    Get all users
 // @route   GET /api/users
@@ -235,6 +238,63 @@ export const deleteUser = async (req, res) => {
       success: false,
       message: "Error deleting user",
       error: error.message,
+    });
+  }
+};
+
+// @desc    Bulk delete users (admin/superadmin; requires password)
+// @route   POST /api/users/bulk-delete
+// @access   Private (admin or superadmin)
+export const bulkDeleteUsers = async (req, res) => {
+  try {
+    const { userIds, password } = req.body;
+    if (!password) {
+      return res.status(400).json({
+        success: false,
+        error: "Password is required to delete users",
+      });
+    }
+    if (!Array.isArray(userIds) || userIds.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: "At least one user must be selected",
+      });
+    }
+    const validIds = userIds.filter((id) => validateObjectId(id));
+    if (validIds.length === 0) {
+      return res.status(400).json({
+        success: false,
+        error: "No valid user IDs provided",
+      });
+    }
+
+    const user = req.user;
+    let passwordValid = false;
+    if (user.role === "superadmin") {
+      const superAdminPassword = process.env.ADMIN_PASSWORD || "admin123";
+      passwordValid = password === superAdminPassword;
+    } else if (user.role === "admin" && user.id) {
+      const admin = await Admin.findById(user.id);
+      passwordValid = admin && (await admin.comparePassword(password));
+    }
+    if (!passwordValid) {
+      return res.status(401).json({
+        success: false,
+        error: "Invalid password",
+      });
+    }
+
+    const result = await User.deleteMany({ _id: { $in: validIds } });
+    res.json({
+      success: true,
+      message: `${result.deletedCount} user(s) deleted successfully`,
+      deletedCount: result.deletedCount,
+    });
+  } catch (error) {
+    console.error("Error bulk deleting users:", error);
+    res.status(500).json({
+      success: false,
+      error: error.message || "Failed to delete users",
     });
   }
 };

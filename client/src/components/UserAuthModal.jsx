@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Eye, EyeOff, User, Lock, Phone, Building } from 'lucide-react';
+import { X, Eye, EyeOff, User, Lock, Phone, Building, Mail } from 'lucide-react';
 import { GoogleLogin } from '@react-oauth/google';
 import { registerUser, loginUser, googleAuth, setAuthData } from '../api/auth';
 
@@ -13,6 +13,7 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
   const [formData, setFormData] = useState({
     name: '',
     identifier: '',
+    email: '',
     password: '',
     businessType: ''
   });
@@ -35,17 +36,25 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
     return { isValid: true, value: normalizedPhone };
   };
 
+  const validateEmail = (value) => {
+    const trimmed = String(value || '').trim().toLowerCase();
+    if (!trimmed) return { isValid: false, error: 'Email is required' };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return { isValid: false, error: 'Please enter a valid email' };
+    return { isValid: true, value: trimmed };
+  };
+
   const buildSignupPayload = () => {
     const phoneValidation = validatePhone(formData.identifier);
-    
-    if (!phoneValidation.isValid) {
-      throw new Error(phoneValidation.error);
-    }
+    if (!phoneValidation.isValid) throw new Error(phoneValidation.error);
+
+    const emailValidation = validateEmail(formData.email);
+    if (!emailValidation.isValid) throw new Error(emailValidation.error);
 
     return {
       name: formData.name,
       password: formData.password,
       phone: phoneValidation.value,
+      email: emailValidation.value,
       businessType: formData.businessType || undefined,
     };
   };
@@ -124,6 +133,7 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
     setFormData({
       name: '',
       identifier: '',
+      email: '',
       password: '',
       businessType: ''
     });
@@ -192,6 +202,27 @@ const UserAuthModal = ({ isOpen, onClose, onSuccess, cardId }) => {
               />
             </div>
           </div>
+
+          {!isLogin && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Email
+              </label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <input
+                  type="email"
+                  name="email"
+                  required={!isLogin}
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  placeholder="e.g. you@example.com"
+                />
+              </div>
+              <p className="text-xs text-gray-500 mt-1">Same email lets you sign in with Google too.</p>
+            </div>
+          )}
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">

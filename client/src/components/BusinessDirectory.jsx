@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Search,
   Filter,
@@ -11,8 +11,11 @@ import {
   AlertCircle,
   RefreshCw,
   EyeIcon,
+  CheckSquare,
+  Trash2,
+  X,
 } from "lucide-react";
-import { getAllInquiries, getInquiryById } from "../api/inquiries";
+import { getAllInquiries, getInquiryById, bulkDeleteInquiries } from "../api/inquiries";
 import { updatePaymentStatus } from "../api/cards";
 import { getCategories } from "../api/categories";
 import { adminAPI } from "../api/admins";
@@ -37,7 +40,20 @@ const BusinessDirectory = ({ onEditCard }) => {
   const [admins, setAdmins] = useState([]);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const selectAllCheckboxRef = useRef(null);
   const { success: showSuccess, error: showError } = useToast();
+
+  useEffect(() => {
+    const el = selectAllCheckboxRef.current;
+    if (!el) return;
+    el.indeterminate = selectedIds.length > 0 && selectedIds.length < filteredInquiries.length;
+  }, [selectedIds.length, filteredInquiries.length]);
 
   const categoryOptions = [
     { value: "business", label: "Business" },
@@ -124,6 +140,61 @@ const BusinessDirectory = ({ onEditCard }) => {
     } catch (err) {
       showError("Failed to assign inquiry");
       // console.error('Error assigning inquiry:', err);
+    }
+  };
+
+  const toggleSelectionMode = () => {
+    setSelectionMode((prev) => !prev);
+    setSelectedIds([]);
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.length === filteredInquiries.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(filteredInquiries.map((i) => i._id));
+    }
+  };
+
+  const toggleSelectOne = (inquiryId) => {
+    setSelectedIds((prev) =>
+      prev.includes(inquiryId)
+        ? prev.filter((id) => id !== inquiryId)
+        : [...prev, inquiryId]
+    );
+  };
+
+  const openDeleteModal = () => {
+    setDeletePassword("");
+    setDeleteError("");
+    setShowDeleteModal(true);
+  };
+
+  const closeDeleteModal = () => {
+    setShowDeleteModal(false);
+    setDeletePassword("");
+    setDeleteError("");
+  };
+
+  const handleConfirmBulkDelete = async () => {
+    if (!deletePassword.trim()) {
+      setDeleteError("Please enter your password");
+      return;
+    }
+    setDeleteLoading(true);
+    setDeleteError("");
+    try {
+      await bulkDeleteInquiries(selectedIds, deletePassword);
+      showSuccess(`${selectedIds.length} inquiry(ies) deleted`);
+      closeDeleteModal();
+      setSelectionMode(false);
+      setSelectedIds([]);
+      fetchInquiries();
+    } catch (err) {
+      setDeleteError(err?.message || "Failed to delete. Check your password.");
+      showError(err?.message || "Failed to delete inquiries");
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -409,13 +480,42 @@ const BusinessDirectory = ({ onEditCard }) => {
             Manage inquiries and generate business cards
           </p>
         </div>
-        <button
-          onClick={fetchInquiries}
-          className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-        >
-          <RefreshCw className="h-4 w-4" />
-          <span>Refresh</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={fetchInquiries}
+            className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            <RefreshCw className="h-4 w-4" />
+            <span>Refresh</span>
+          </button>
+          {!selectionMode ? (
+            <button
+              onClick={toggleSelectionMode}
+              className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors border border-gray-300"
+            >
+              <CheckSquare className="h-4 w-4" />
+              <span>Select inquiry</span>
+            </button>
+          ) : (
+            <>
+              <button
+                onClick={toggleSelectionMode}
+                className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors border border-gray-300"
+              >
+                <X className="h-4 w-4" />
+                <span>Cancel</span>
+              </button>
+              <button
+                onClick={openDeleteModal}
+                disabled={selectedIds.length === 0}
+                className="flex items-center space-x-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                <Trash2 className="h-4 w-4" />
+                <span>Delete selected {selectedIds.length > 0 ? `(${selectedIds.length})` : ""}</span>
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Success/Error Messages */}
@@ -539,6 +639,17 @@ const BusinessDirectory = ({ onEditCard }) => {
             <table className="w-full">
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
+                  {selectionMode && (
+                    <th className="text-left py-4 px-6 font-semibold text-gray-900 w-12">
+                      <input
+                        type="checkbox"
+                        ref={selectAllCheckboxRef}
+                        checked={filteredInquiries.length > 0 && selectedIds.length === filteredInquiries.length}
+                        onChange={toggleSelectAll}
+                        className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                      />
+                    </th>
+                  )}
                   <th className="text-left py-4 px-6 font-semibold text-gray-900">
                     Name
                   </th>
@@ -571,6 +682,16 @@ const BusinessDirectory = ({ onEditCard }) => {
               <tbody className="divide-y divide-gray-200">
                 {filteredInquiries.map((inquiry) => (
                   <tr key={inquiry._id} className="hover:bg-gray-50">
+                    {selectionMode && (
+                      <td className="py-4 px-6 w-12">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(inquiry._id)}
+                          onChange={() => toggleSelectOne(inquiry._id)}
+                          className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                        />
+                      </td>
+                    )}
                     <td className="py-4 px-6">
                       <div>
                         <div className="font-medium text-gray-900">
@@ -687,6 +808,48 @@ const BusinessDirectory = ({ onEditCard }) => {
           <span>Filtered: {filteredInquiries.length} inquiries</span>
         </div>
       </div>
+
+      {/* Delete selected – password confirmation modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-white rounded-xl shadow-xl p-6 max-w-md w-full mx-4">
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">Delete selected inquiries</h3>
+            <p className="text-sm text-gray-600 mb-4">
+              You are about to delete {selectedIds.length} inquiry(ies). Enter your password to confirm.
+            </p>
+            <input
+              type="password"
+              value={deletePassword}
+              onChange={(e) => {
+                setDeletePassword(e.target.value);
+                setDeleteError("");
+              }}
+              placeholder="Your password"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 mb-2"
+              autoFocus
+            />
+            {deleteError && (
+              <p className="text-sm text-red-600 mb-4">{deleteError}</p>
+            )}
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={closeDeleteModal}
+                disabled={deleteLoading}
+                className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleConfirmBulkDelete}
+                disabled={deleteLoading}
+                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50 flex items-center gap-2"
+              >
+                {deleteLoading ? "Deleting…" : "Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Card Preview Modal */}
       {previewInquiry && (

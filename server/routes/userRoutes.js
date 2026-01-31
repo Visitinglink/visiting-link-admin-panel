@@ -6,6 +6,7 @@ import {
   createUser,
   updateUser,
   deleteUser,
+  bulkDeleteUsers,
   getUserInquiries,
   getUserStats,
   findOrCreateUser,
@@ -14,7 +15,7 @@ import {
   getSavedCards,
   getUserAppointments
 } from '../controllers/userController.js';
-import { protect } from '../middleware/authMiddleware.js';
+import { protect, requireAdmin } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
@@ -95,6 +96,7 @@ router.post('/find-or-create', findOrCreateUserValidation, findOrCreateUser);
 
 // Protected routes
 router.get('/', protect, getAllUsers);
+router.post('/bulk-delete', protect, requireAdmin, bulkDeleteUsers);
 router.get('/:id', protect, getUserById);
 router.put('/:id', protect, updateUserValidation, updateUser);
 router.delete('/:id', protect, deleteUser);
