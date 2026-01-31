@@ -1,6 +1,7 @@
 import Card from "../models/Card.js";
 import { generateQR } from "../utils/generateQR.js";
 import { dataValidator } from "../utils/dataValidation.js";
+import fetch from "node-fetch";
 
 // Get all cards (with optional filtering)
 export const getAllCards = async (req, res) => {
@@ -534,6 +535,64 @@ export const updateLikeCount = async (req, res) => {
     });
   } catch (err) {
     console.error("Update like count error:", err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// Helper: fetch a URL and return PDF with correct headers (used by both catalogue endpoints)
+async function streamPdfFromUrl(catalogueUrl, res) {
+  const fetchRes = await fetch(catalogueUrl);
+  if (!fetchRes.ok) {
+    return res.status(502).json({
+      error: "Failed to fetch catalogue from storage",
+    });
+  }
+  const buffer = Buffer.from(await fetchRes.arrayBuffer());
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader(
+    "Content-Disposition",
+    'attachment; filename="catalogue.pdf"'
+  );
+  res.send(buffer);
+}
+
+// Stream catalogue PDF by card ID
+export const getCataloguePdf = async (req, res) => {
+  try {
+    const card = await Card.findById(req.params.id).lean();
+    if (!card) return res.status(404).json({ error: "Card not found" });
+
+    const catalogueUrl = card?.data?.catalogue || card?.cardData?.catalogue;
+    if (!catalogueUrl || typeof catalogueUrl !== "string") {
+      return res.status(404).json({ error: "Catalogue not found for this card" });
+    }
+    await streamPdfFromUrl(catalogueUrl, res);
+  } catch (err) {
+    console.error("Get catalogue PDF error:", err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// Stream catalogue PDF by URL (for preview/unsaved cards; only allow Cloudinary)
+export const getCataloguePdfByUrl = async (req, res) => {
+  try {
+    const catalogueUrl = req.query.url;
+    if (!catalogueUrl || typeof catalogueUrl !== "string") {
+      return res.status(400).json({ error: "Missing catalogue URL" });
+    }
+    const allowedHost = "res.cloudinary.com";
+    let parsed;
+    try {
+      parsed = new URL(catalogueUrl);
+    } catch {
+      return res.status(400).json({ error: "Invalid URL" });
+    }
+    if (parsed.hostname !== allowedHost) {
+      return res.status(403).json({ error: "Catalogue URL not allowed" });
+    }
+    await streamPdfFromUrl(catalogueUrl, res);
+  } catch (err) {
+    console.error("Get catalogue PDF by URL error:", err);
     res.status(500).json({ error: err.message });
   }
 };

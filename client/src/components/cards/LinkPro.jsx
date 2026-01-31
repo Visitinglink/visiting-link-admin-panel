@@ -118,6 +118,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
   const [isLiked, setIsLiked] = useState(false);
   const [activeGalleryCategoryIndex, setActiveGalleryCategoryIndex] =
     useState(0);
+  const [catalogueDownloading, setCatalogueDownloading] = useState(false);
   const verifiedLottieRef = useRef(null);
   const likeLottieRef = useRef(null);
 
@@ -356,6 +357,37 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
     } catch (e) {
       // Fallback: do nothing on error, avoid breaking UI
       // console.error("Failed to download vCard", e);
+    }
+  };
+
+  const handleDownloadCatalogue = async () => {
+    const effectiveCardId = cardId || cardData?._id || cardData?.cardId;
+    const catalogueUrl = cardData?.catalogue;
+    if (!catalogueUrl) return;
+    // Always use backend proxy so PDF is served with correct type (avoids CORS / "file" download)
+    const url = effectiveCardId
+      ? `/api/cards/${effectiveCardId}/catalogue`
+      : `/api/cards/catalogue?url=${encodeURIComponent(catalogueUrl)}`;
+    setCatalogueDownloading(true);
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Failed to fetch catalogue");
+      const blob = await res.blob();
+      const pdfBlob = new Blob([blob], { type: "application/pdf" });
+      const blobUrl = URL.createObjectURL(pdfBlob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = "catalogue.pdf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+    } catch (e) {
+      console.error("Catalogue download failed:", e);
+      if (cardData?.catalogue)
+        window.open(cardData.catalogue, "_blank", "noopener,noreferrer");
+    } finally {
+      setCatalogueDownloading(false);
     }
   };
 
@@ -887,23 +919,28 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 )} */}
 
               {/* Catalogue Section */}
-              {/* {!isFieldHidden("catalogue") && cardData.catalogue && (
-                <div className="mb-6 pt-4 border-t border-gray-200">
-                  <h4 className="text-xl font-bold text-black mb-4 flex items-center gap-2">
-                    <Download className="h-6 w-6" />
-                    Catalogue
+              {!isFieldHidden("catalogue") && cardData.catalogue && (
+              <div className="mb-20 mt-24 pt-4 px-4 relative z-10 max-w-2xl mx-auto">
+                <div className="flex items-center justify-center border border-black rounded-[30px] px-4 py-6">
+                  <h4 className="text-3xl font-bold text-center text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] flex items-center gap-2 mb-4 w-fit">
+                    Download our Catalogue
                   </h4>
-                  <a
-                    href={cardData.catalogue}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                  >
-                    <Download className="h-4 w-4" />
-                    <span>Download Catalogue PDF</span>
-                  </a>
                 </div>
-              )} */}
+                <button
+                  type="button"
+                  onClick={handleDownloadCatalogue}
+                  disabled={catalogueDownloading}
+                  className="flex items-center justify-center space-x-2 px-4 py-2 bg-black text-white rounded-xl w-fit mx-auto -mt-5 disabled:cursor-not-allowed"
+                >
+                  {catalogueDownloading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Download className="h-4 w-4" />
+                  )}
+                  <span className="text-sm">{catalogueDownloading ? "Downloading..." : "Download Now"}</span>
+                </button>
+              </div>
+            )}
 
 
               {cardData.vission && (
@@ -2105,24 +2142,28 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               )}
 
             {/* Catalogue Section */}
-            {/* {!isFieldHidden("catalogue") && cardData.catalogue && (
+            {!isFieldHidden("catalogue") && cardData.catalogue && (
               <div className="mb-6 pt-4 px-4">
                 <div className="flex items-center justify-center border border-black rounded-[30px] px-4 py-6">
                   <h4 className="text-3xl font-bold text-center text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] flex items-center gap-2 mb-4">
                     Download our Catalogue
                   </h4>
                 </div>
-                <a
-                  href={cardData.catalogue}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center space-x-2 px-4 py-2 bg-black text-white rounded-xl w-fit mx-auto -mt-5"
+                <button
+                  type="button"
+                  onClick={handleDownloadCatalogue}
+                  disabled={catalogueDownloading}
+                  className="flex items-center justify-center space-x-2 px-4 py-2 bg-black text-white rounded-xl w-fit mx-auto -mt-5 disabled:cursor-not-allowed"
                 >
-                  <Download className="h-4 w-4" />
-                  <span className="text-sm">Download Now</span>
-                </a>
+                  {catalogueDownloading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Download className="h-4 w-4" />
+                  )}
+                  <span className="text-sm">{catalogueDownloading ? "Downloading..." : "Download Now"}</span>
+                </button>
               </div>
-            )} */}
+            )}
 
 
             {/* Founder Section */}
