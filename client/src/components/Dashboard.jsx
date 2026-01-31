@@ -284,7 +284,7 @@ const Dashboard = ({ onNavigate }) => {
             className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 border border-gray-300 transition-colors"
           >
             <UserCircle className="h-4 w-4" />
-            <span>View user details</span>
+            <span>View users details</span>
           </button>
           <div className="flex items-center space-x-2 text-sm text-gray-500">
             <Calendar className="h-4 w-4" />
@@ -432,9 +432,9 @@ const Dashboard = ({ onNavigate }) => {
                       <th className="text-left py-3 px-4 font-semibold text-gray-900">Inquiry</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {userList.map((user) => (
-                      <tr key={user._id} className="hover:bg-gray-50">
+                  <tbody className="divide-y divide-gray-200">
+                    {userList.map((user, index) => (
+                      <tr key={user._id} className={`hover:bg-gray-200 ${index % 2 === 0 ? 'bg-gray-100' : 'bg-white'}`}>
                         {userSelectionMode && (
                           <td className="py-3 px-4">
                             <input

@@ -156,9 +156,14 @@ export const getProfile = async (req, res) => {
       });
     }
 
+    // Include hasPassword so clients can show "Link phone & password" for Google-only users
+    const hasPassword = await User.findById(req.user.id).select('password').then(u => !!(u && u.password));
+    const data = user.toObject ? user.toObject() : user;
+    data.hasPassword = hasPassword;
+
     res.json({
       success: true,
-      data: user
+      data
     });
   } catch (err) {
     res.status(500).json({ 
@@ -213,6 +218,76 @@ export const setPassword = async (req, res) => {
     res.status(500).json({
       success: false,
       error: err.message
+    });
+  }
+};
+
+// Link phone and password to current user (for Google sign-in users who want to also use phone/password login)
+export const linkCredentials = async (req, res) => {
+  try {
+    if (req.user?.role === "admin" || req.user?.role === "superadmin") {
+      return res.status(403).json({ success: false, error: "Only for regular user accounts" });
+    }
+    const userId = req.user?.id || req.user?._id;
+    if (!userId) {
+      return res.status(401).json({ success: false, error: "Not authorized" });
+    }
+
+    const { phone, password } = req.body;
+    if (!phone || !password || !String(phone).trim()) {
+      return res.status(400).json({
+        success: false,
+        error: "Phone number and password are required"
+      });
+    }
+
+    const user = await User.findById(userId);
+    if (!user) {
+      return res.status(404).json({ success: false, error: "User not found" });
+    }
+
+    if (user.password && user.phone) {
+      return res.status(400).json({
+        success: false,
+        error: "Your account already has phone and password linked"
+      });
+    }
+
+    const trimmedPhone = String(phone).trim().replace(/\s+/g, "");
+    const normalizedPhone = /^\+?\d+$/.test(trimmedPhone) ? trimmedPhone : trimmedPhone.replace(/\D/g, "") || trimmedPhone;
+
+    const existingByPhone = await User.findOne({
+      phone: normalizedPhone,
+      _id: { $ne: userId }
+    });
+    if (existingByPhone) {
+      return res.status(400).json({
+        success: false,
+        error: "Phone number is already linked to an account"
+      });
+    }
+
+    user.phone = normalizedPhone;
+    user.password = password;
+    await user.save();
+
+    const token = generateToken(user._id);
+    res.json({
+      success: true,
+      message: "Phone and password linked successfully",
+      data: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        hasPassword: true,
+        token
+      }
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      error: err.message || "Failed to link credentials"
     });
   }
 };

@@ -1757,11 +1757,12 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 </button>
               </div>
 
-              <p className="text-center flex items-center justify-center gap-1 text-white text-xs font-light mt-10 pb-6">
+              <p className="text-center flex items-center justify-center gap-1 text-white text-[13px] font-light mt-10 pb-6">
                 Powered by{" "}
-                <span className="text-white font-semibold">VisitingLink</span>
-                <ExternalLink className="h-3 w-3 text-[#06FF7A] mb-[2px]" />
-              </p>
+                {/* <span className="text-white font-semibold">VisitingLink</span>
+                <ExternalLink className="h-3 w-3 text-[#06FF7A] mb-[2px]" /> */}
+                <img src="/visitingLink-logo-white.png" alt="Logo" className="h-[16px] mb-[2px]" />
+                </p>
             </div>
 
             <AppointmentModal
@@ -2906,10 +2907,11 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 Download Contact
               </button>
 
-              <p className="text-center flex items-center justify-center gap-1 text-white text-xs font-light mt-6 pb-6">
+              <p className="text-center flex items-center justify-center gap-1 text-white text-[13px] font-light mt-6 pb-6">
                 Powered by{" "}
-                <span className="text-white font-semibold">VisitingLink</span>
-                <ExternalLink className="h-3 w-3 text-[#06FF7A] mb-[2px]" />
+                {/* <span className="text-white font-semibold">VisitingLink</span>
+                <ExternalLink className="h-3 w-3  text-[#06FF7A] mb-[2px]" /> */}
+                <img src="/visitingLink-logo-white.png" alt="Logo" className="h-[16px] mb-[2px]" />
               </p>
 
 

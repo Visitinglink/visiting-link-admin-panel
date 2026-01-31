@@ -31,19 +31,20 @@ const Sidebar = ({ currentPage, setCurrentPage, onLogout }) => {
   }
 
   return (
-    <div className="w-72 bg-white shadow-lg border-r border-gray-200">
+    <div className="w-64 bg-white shadow-lg border-r border-gray-200">
       <div className="p-6 border-b border-gray-200">
         <div className="flex items-center space-x-3">
           {/* <div className="p-2 bg-blue-100 rounded-lg">
             <Building2 className="h-6 w-6 text-blue-600" />
           </div> */}
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
+            {/* <h1 className="text-2xl font-bold text-gray-900 flex items-center space-x-2">
               <span>Visiting Link</span>
               <ExternalLink className="h-6 w-6 text-blue-600 mb-[2px]" />
-            </h1>
+            </h1> */}
+            <img src="/visitingLink-logo.png" alt="Logo" className="h-10" />
             {/* <p className="text-sm text-gray-500">{userRole}</p> */}
-            <p className="text-sm text-gray-700">Welcome, {authData.user?.username}</p>
+            <p className="text-sm text-gray-700 mt-1">Welcome, {authData.user?.username}</p>
           </div>
         </div>
       </div>
@@ -65,7 +66,7 @@ const Sidebar = ({ currentPage, setCurrentPage, onLogout }) => {
                   }`}
                 >
                   <Icon className={`h-5 w-5 ${isActive ? 'text-blue-600' : 'text-gray-400'}`} />
-                  <span className="font-medium">{item.label}</span>
+                  <span className="font-medium text-[15px]">{item.label}</span>
                 </button>
               </li>
             );

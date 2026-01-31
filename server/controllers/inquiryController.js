@@ -116,9 +116,9 @@ export const createInquiry = async (req, res) => {
       });
     }
 
-    const { phone, message, businessType } = req.body;
+    const { name, email, phone, message, businessType } = req.body;
     const userId = req.user.id;
-    
+
     // Get user details
     const user = await User.findById(userId);
     if (!user) {
@@ -127,30 +127,21 @@ export const createInquiry = async (req, res) => {
         error: 'User not found'
       });
     }
-    
-    // Update user info only when it's missing (avoid overriding login identifiers)
-    let userUpdated = false;
+
+    const normalizedName = typeof name === 'string' ? name.trim() : (user.name || '');
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : (user.email || '');
     const normalizedPhone = typeof phone === 'string' ? phone.trim() : phone;
-    if (normalizedPhone && !user.phone) {
-      user.phone = normalizedPhone;
-      userUpdated = true;
-    }
+    const normalizedMessage = typeof message === 'string' ? message.trim() : '';
     const normalizedBusinessType = typeof businessType === 'string' ? businessType.trim() : businessType;
-    if (normalizedBusinessType && !user.businessType) {
-      user.businessType = normalizedBusinessType;
-      userUpdated = true;
-    }
-    if (userUpdated) {
-      await user.save();
-    }
-    
+
+    // Do not update user profile; use submitted values for the inquiry only
     const inquiry = new Inquiry({
       userId: user._id,
-      name: user.name,
-      email: user.email,
-      phone,
-      message,
-      businessType
+      name: normalizedName || user.name,
+      email: normalizedEmail || user.email,
+      phone: normalizedPhone,
+      message: normalizedMessage,
+      businessType: normalizedBusinessType
     });
     
     await inquiry.save();

@@ -15,15 +15,23 @@ import { protect, requireSuperAdmin, requireAdmin } from '../middleware/authMidd
 
 const router = express.Router();
 
-// Validation rules for authenticated users
+// Validation rules for authenticated users (name, email, phone from form; message can be empty)
 const createInquiryValidation = [
+  body('name')
+    .trim()
+    .notEmpty()
+    .withMessage('Name is required'),
+  body('email')
+    .trim()
+    .isEmail()
+    .withMessage('Please provide a valid email'),
   body('phone')
-    .isMobilePhone()
+    .trim()
+    .notEmpty()
     .withMessage('Please provide a valid phone number'),
   body('message')
     .trim()
-    .notEmpty()
-    .withMessage('Message is required'),
+    .optional(),
   body('businessType')
     .isIn([
       'E-commerce',

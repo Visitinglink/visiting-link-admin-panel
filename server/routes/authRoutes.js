@@ -1,5 +1,5 @@
 import express from "express";
-import { registerUser, loginUser, getProfile, adminLogin, setPassword, mintAuthCode, exchangeAuthCode, googleAuth } from "../controllers/authController.js";
+import { registerUser, loginUser, getProfile, adminLogin, setPassword, linkCredentials, mintAuthCode, exchangeAuthCode, googleAuth } from "../controllers/authController.js";
 import { protect } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
@@ -7,6 +7,7 @@ const router = express.Router();
 router.post("/register", registerUser);
 router.post("/login", loginUser);
 router.post("/set-password", setPassword);
+router.post("/link-credentials", protect, linkCredentials);
 router.post("/admin-login", adminLogin);
 router.get("/profile", protect, getProfile);
 // Short-lived auth code flow
