@@ -842,7 +842,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                     />
                   </button>
                   <label
-                    className={`block text-lg font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
+                    className={`block text-base font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
                       }`}
                   >
                     {fieldConfig.label}
@@ -933,7 +933,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                   />
                 </button>
                 <label
-                  className={`block text-lg font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
+                  className={`block text-base font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
                     }`}
                 >
                   {fieldConfig.label}
@@ -1073,7 +1073,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                   />
                 </button>
                 <label
-                  className={`block text-lg font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
+                  className={`block text-base font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
                     }`}
                 >
                   {fieldConfig.label}
@@ -1161,7 +1161,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                   />
                 </button>
                 <label
-                  className={`block text-lg font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
+                  className={`block text-base font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
                     }`}
                 >
                   {fieldConfig.label}
@@ -1237,7 +1237,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                     />
                   </button>
                   <label
-                    className={`block text-lg font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
+                    className={`block text-base font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
                       }`}
                   >
                     {fieldConfig.label}
@@ -1336,7 +1336,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                     />
                   </button>
                   <label
-                    className={`block text-lg font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
+                    className={`block text-base font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
                       }`}
                   >
                     {fieldConfig.label}
@@ -1430,7 +1430,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                     />
                   </button>
                   <label
-                    className={`block text-lg font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
+                    className={`block text-base font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
                       }`}
                   >
                     {fieldConfig.label}
@@ -1804,7 +1804,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                   />
                 </button>
                 <label
-                  className={`block text-lg font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
+                  className={`block text-base font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
                     }`}
                 >
                   {fieldConfig.label}
@@ -1949,7 +1949,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
         <div className="space-y-6 overflow-y-auto w-[70%] h-[90vh]">
           {/* Card Type Toggle */}
           <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+            <h3 className="text-base font-semibold text-gray-900 mb-4">
               Card Type
             </h3>
             <label className="inline-flex items-center gap-3 text-sm text-gray-700">
@@ -2003,7 +2003,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           {/* Desktop Link Pro Toggle */}
           {isLinkProCategory && (
             <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              <h3 className="text-base font-semibold text-gray-900 mb-2">
                 Desktop Version
               </h3>
               <p className="text-xs text-gray-500 mb-3">
@@ -2026,7 +2026,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           {/* Category Selection - Hidden when custom card is enabled */}
           {!isCustom && (
             <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+              <h3 className="text-base font-semibold text-gray-900 mb-4">
                 Category Selection
               </h3>
               <select
@@ -2051,7 +2051,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           {/* Card Fields or Custom Builder */}
           {!isCustom && schema && (
             <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+              <h3 className="text-base font-semibold text-gray-900 mb-4">
                 Card Fields
               </h3>
               <div className="space-y-4">
@@ -2064,7 +2064,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
 
           {isCustom && (
             <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+              <h3 className="text-base font-semibold text-gray-900 mb-4">
                 Custom Card Builder
               </h3>
               <CustomisedCardBuilder
@@ -2082,7 +2082,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
 
         {/* Preview Section */}
         <div className="flex flex-col gap-4 min-w-[450px] w-[30%]">
-          <h3 className="text-lg font-semibold text-gray-900">Preview</h3>
+          <h3 className="text-base font-semibold text-gray-900">Preview</h3>
           <div className="bg-gray-50 p-6 rounded-xl overflow-y-auto h-[85vh]">
             <div className="flex justify-center">
               {isCustom ? (

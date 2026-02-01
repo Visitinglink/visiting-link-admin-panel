@@ -558,19 +558,19 @@ const BusinessDirectory = ({ onEditCard }) => {
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Date Range
             </label>
-            <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
                 placeholder="Start Date"
               />
               <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                className="flex-1 min-w-0 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
                 placeholder="End Date"
               />
               {(startDate || endDate) && (
@@ -579,7 +579,7 @@ const BusinessDirectory = ({ onEditCard }) => {
                     setStartDate("");
                     setEndDate("");
                   }}
-                  className="w-full px-3 py-1 text-xs text-gray-600 hover:text-gray-800 underline"
+                  className="shrink-0 px-3 py-2 text-xs text-gray-600 hover:text-gray-800 underline"
                 >
                   Clear dates
                 </button>
