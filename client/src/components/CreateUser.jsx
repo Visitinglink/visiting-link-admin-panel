@@ -107,9 +107,9 @@ const CreateUser = ({ onNavigateToDirectory }) => {
         <UserPlus className="h-7 w-7 text-blue-600" />
         Create User & Generate Inquiry
       </h1>
-      <p className="text-gray-600 mb-6">
+      {/* <p className="text-gray-600 mb-6">
         Create a user with name, phone, email and password (like the website signup), then generate an inquiry for that user so you can manage it from Business Directory.
-      </p>
+      </p> */}
 
       {/* Create user form */}
       <section className="bg-white rounded-lg border border-gray-200 shadow-sm p-6 mb-6">

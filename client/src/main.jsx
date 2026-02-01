@@ -7,6 +7,7 @@ import PublicCardViewer from './components/PublicCardViewer.jsx';
 import { ToastProvider } from './contexts/ToastContext.jsx';
 import { AuthProvider } from './contexts/AuthContext.jsx';
 import './index.css';
+import UserDetails from './components/UserDetails.jsx';
 
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 
@@ -23,6 +24,7 @@ createRoot(document.getElementById('root')).render(
             <Routes>
               <Route path="/" element={<AdminApp />} />
               <Route path="/cards/:cardId" element={<PublicCardViewer />} />
+              <Route path="/user-details" element={<UserDetails />} />
             </Routes>
           </BrowserRouter>
         </ToastProvider>

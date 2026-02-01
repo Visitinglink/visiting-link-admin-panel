@@ -474,30 +474,30 @@ export const googleAuth = async (req, res) => {
 
     const normalizedEmail = email.toLowerCase().trim();
 
-    // Check if user exists by email or googleId
-    let user = await User.findOne({
-      $or: [
-        { email: normalizedEmail },
-        { googleId: googleId }
-      ]
-    });
+    // Find existing user by googleId first, then by email (case-insensitive so we match
+    // existing signup accounts regardless of how email was stored, e.g. Harsh vs harsh)
+    let user = await User.findOne({ googleId: googleId });
+    if (!user && normalizedEmail) {
+      const emailEscaped = normalizedEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      user = await User.findOne({
+        email: new RegExp(`^${emailEscaped}$`, "i"),
+      });
+    }
 
     if (user) {
-      // User exists - update googleId if not set
+      // Link Google to this account if not already linked
       if (!user.googleId) {
         user.googleId = googleId;
-        await user.save();
       }
-
-      // Update name if it's different (optional)
-      if (name && user.name !== name) {
-        user.name = name;
-        await user.save();
+      // Prioritise Google name so the account shows the same name everywhere (e.g. "Harsh shukla")
+      if (name && name.trim()) {
+        user.name = name.trim();
       }
+      await user.save();
     } else {
-      // New user - create account
+      // No user with this email or googleId - create new account
       user = await User.create({
-        name: name || email.split('@')[0],
+        name: name || email.split("@")[0],
         email: normalizedEmail,
         googleId: googleId,
         // No password for Google OAuth users
@@ -521,6 +521,31 @@ export const googleAuth = async (req, res) => {
     });
   } catch (err) {
     console.error("Google auth error:", err);
+    // If duplicate key on email (user already exists), find that user and return a token
+    if (err.code === 11000 && err.keyPattern && err.keyValue && err.keyValue.email) {
+      try {
+        const dupEmail = String(err.keyValue.email).toLowerCase().trim();
+        const emailEscaped = dupEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const user = await User.findOne({ email: new RegExp(`^${emailEscaped}$`, "i") });
+        if (user) {
+          const token = generateToken(user._id);
+          return res.json({
+            success: true,
+            message: "Google authentication successful",
+            data: {
+              _id: user._id,
+              name: user.name,
+              email: user.email,
+              phone: user.phone,
+              businessType: user.businessType,
+              token: token,
+            },
+          });
+        }
+      } catch (fallbackErr) {
+        console.error("Google auth fallback error:", fallbackErr);
+      }
+    }
     res.status(500).json({
       success: false,
       error: err.message || "Google authentication failed"

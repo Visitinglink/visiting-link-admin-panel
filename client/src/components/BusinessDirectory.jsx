@@ -653,9 +653,9 @@ const BusinessDirectory = ({ onEditCard }) => {
                   <th className="text-left py-4 px-6 font-semibold text-gray-900">
                     Name
                   </th>
-                  <th className="text-left py-4 px-6 font-semibold text-gray-900">
+                  {/* <th className="text-left py-4 px-6 font-semibold text-gray-900">
                     Category
-                  </th>
+                  </th> */}
                   <th className="text-left py-4 px-6 font-semibold text-gray-900">
                     Card Status
                   </th>
@@ -702,11 +702,11 @@ const BusinessDirectory = ({ onEditCard }) => {
                         </div>
                       </div>
                     </td>
-                    <td className="py-4 px-6">
+                    {/* <td className="py-4 px-6">
                       <span className="inline-flex items-center px-2 py-1 rounded-full text-xs whitespace-nowrap font-medium bg-blue-100 text-blue-800">
                         {inquiry.businessType}
                       </span>
-                    </td>
+                    </td> */}
                     <td className="py-4 px-6">{getCardStatus(inquiry)}</td>
                     <td className="py-4 px-6">{getPaymentStatus(inquiry)}</td>
                     <td className="py-4 px-6">

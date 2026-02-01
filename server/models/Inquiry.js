@@ -25,21 +25,15 @@ const inquirySchema = new mongoose.Schema({
   },
   message: {
     type: String,
-    required: true,
+    required: false,
+    default: '',
     trim: true
   },
   businessType: {
     type: String,
     required: false,
-    default: 'E-commerce',
-    trim: true,
-    enum: [
-      'E-commerce',
-      'Interior Designer', 
-      'Makeup Artist',
-      'Travel Agent',
-      'Other'
-    ]
+    default: '',
+    trim: true
   },
   status: {
     type: String,

@@ -831,19 +831,16 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                           href={btn.url || "#"}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`flex flex-col items-center justify-center gap-2 w-[110px] h-[110px] shrink-0 ${idx === 0
-                            ? "bg-[#F50100]  border border-[#F50100]"
-                            : "bg-[#8F96BF]  border border-[#8F96BF] "
-                            } text-white rounded-2xl transition-colors text-sm`}
+                          className={`overflow-hidden flex flex-col items-center justify-center gap-2 w-[110px] h-[110px] shrink-0 text-white rounded-2xl transition-colors text-sm`}
                         >
                           {btn.icon && (
                             <img
                               src={btn.icon}
                               alt={btn.text || `Custom Button ${idx + 1}`}
-                              className="w-14 h-14 object-contain mt-3"
+                              className="w-full h-full object-cover"
                             />
                           )}
-                          <span className="text-[10px] font-semibold">{btn.text || "Custom Link"}</span>
+                          {/* <span className="text-[10px] font-semibold">{btn.text || "Custom Link"}</span> */}
                         </a>
                       );
                     })}
@@ -858,20 +855,20 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                             href={shop.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className={`flex flex-col items-center justify-center gap-1 w-[110px] h-[110px] shrink-0 text-white rounded-2xl transition-colors text-[10px] font-semibold
-                      ${idx === 0 ? "bg-blue-700" : "bg-red-600"}
+                            className={`overflow-hidden flex flex-col items-center justify-center gap-1 w-[110px] h-[110px] shrink-0 text-white rounded-2xl transition-colors text-[10px] font-semibold
+                     
                       `}
                           >
                             {shop.icon && (
-                              <div className="w-14 h-14 mb-1 mt-3">
+                              <div className="w-full h-full object-cover">
                                 <img
                                   src={shop.icon}
                                   alt="Shop Icon"
-                                  className="w-full h-full object-contain"
+                                  className="w-full h-full object-cover"
                                 />
                               </div>
                             )}
-                            {shop.label || "Shop Link"}
+                            {/* {shop.label || "Shop Link"} */}
                           </a>
                         ))}
                       </>
@@ -2036,19 +2033,16 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                           href={btn.url || "#"}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`flex flex-col items-center justify-center gap-2 px-4 py-1 ${idx === 0
-                            ? "bg-[#F50100] hover:bg-transparent border border-[#F50100] hover:text-[#F50100]"
-                            : "bg-[#8F96BF] hover:bg-transparent border border-[#8F96BF] hover:text-[#8F96BF]"
-                            } text-white rounded-2xl transition-colors text-sm`}
+                          className={`overflow-hidden flex flex-col items-center justify-center gap-2 px-4 py-1 text-white rounded-2xl transition-colors text-sm`}
                         >
                           {btn.icon && (
                             <img
                               src={btn.icon}
                               alt={btn.text || `Custom Button ${idx + 1}`}
-                              className="w-14 h-14 mt-3 object-contain"
+                              className="w-full h-full object-cover"
                             />
                           )}
-                          <span className="text-[8px] font-semibold">{btn.text || "Custom Link"}</span>
+                          {/* <span className="text-[8px] font-semibold">{btn.text || "Custom Link"}</span> */}
                         </a>
                       );
                     })}
@@ -2072,20 +2066,20 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                         href={shop.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`flex flex-col items-center justify-center gap-3 px-4 py-1 text-white rounded-2xl transition-colors text-[8px] font-medium
-                          ${idx === 0 ? "bg-blue-700" : "bg-red-600"}
+                        className={`overflow-hidden flex flex-col items-center justify-center text-white rounded-2xl transition-colors text-[8px] font-medium
+                          
                           `}
                       >
                         {shop.icon && (
-                          <div className="w-14 h-14 mt-3">
+                          <div className="w-full h-full object-cover">
                             <img
                               src={shop.icon}
                               alt="Shop Icon"
-                              className="w-full h-full object-contain"
+                              className="w-full h-full object-cover"
                             />
                           </div>
                         )}
-                        {shop.label || "Shop Link"}
+                        {/* {shop.label || "Shop Link"} */}
                       </a>
                     ))}
                   </div>

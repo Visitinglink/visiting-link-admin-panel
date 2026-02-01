@@ -15,7 +15,7 @@ import { protect, requireSuperAdmin, requireAdmin } from '../middleware/authMidd
 
 const router = express.Router();
 
-// Validation rules for authenticated users (name, email, phone from form; message can be empty)
+// Validation rules for authenticated users (name, email, phone only)
 const createInquiryValidation = [
   body('name')
     .trim()
@@ -29,18 +29,6 @@ const createInquiryValidation = [
     .trim()
     .notEmpty()
     .withMessage('Please provide a valid phone number'),
-  body('message')
-    .trim()
-    .optional(),
-  body('businessType')
-    .isIn([
-      'E-commerce',
-      'Interior Designer', 
-      'Makeup Artist',
-      'Travel Agent',
-      'Other'
-    ])
-    .withMessage('Please select a valid business type')
 ];
 
 // Inquiry creation route (requires authentication)

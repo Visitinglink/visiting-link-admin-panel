@@ -116,7 +116,7 @@ export const createInquiry = async (req, res) => {
       });
     }
 
-    const { name, email, phone, message, businessType } = req.body;
+    const { name, email, phone } = req.body;
     const userId = req.user.id;
 
     // Get user details
@@ -130,18 +130,15 @@ export const createInquiry = async (req, res) => {
 
     const normalizedName = typeof name === 'string' ? name.trim() : (user.name || '');
     const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : (user.email || '');
-    const normalizedPhone = typeof phone === 'string' ? phone.trim() : phone;
-    const normalizedMessage = typeof message === 'string' ? message.trim() : '';
-    const normalizedBusinessType = typeof businessType === 'string' ? businessType.trim() : businessType;
+    // Use the phone from the inquiry form (request body) for the inquiry contact. Link number/password are for login only.
+    const inquiryPhoneFromForm = typeof phone === 'string' ? phone.trim() : '';
+    const inquiryPhone = inquiryPhoneFromForm || (user.phone ? String(user.phone).trim() : '') || 'Not provided';
 
-    // Do not update user profile; use submitted values for the inquiry only
     const inquiry = new Inquiry({
       userId: user._id,
       name: normalizedName || user.name,
       email: normalizedEmail || user.email,
-      phone: normalizedPhone,
-      message: normalizedMessage,
-      businessType: normalizedBusinessType
+      phone: inquiryPhone,
     });
     
     await inquiry.save();
@@ -176,7 +173,7 @@ export const createInquiry = async (req, res) => {
 // Create inquiry for a user (superadmin only) – e.g. after creating user from admin panel
 export const createInquiryForUser = async (req, res) => {
   try {
-    const { userId, message, businessType } = req.body;
+    const { userId } = req.body;
     if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
       return res.status(400).json({
         success: false,
@@ -196,8 +193,6 @@ export const createInquiryForUser = async (req, res) => {
       name: user.name,
       email: emailForInquiry,
       phone: user.phone || '',
-      message: message || 'Created by superadmin',
-      businessType: businessType || 'Other',
     });
     await inquiry.save();
     user.inquiries.push(inquiry._id);
