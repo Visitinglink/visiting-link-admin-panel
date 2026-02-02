@@ -5,7 +5,11 @@ import Appointment from "../models/Appointment.js";
 import Admin from "../models/Admin.js";
 import { validationResult } from "express-validator";
 
-const validateObjectId = (id) => id && typeof id === "string" && id.length === 24 && /^[0-9a-fA-F]{24}$/.test(id);
+const validateObjectId = (id) =>
+  id &&
+  typeof id === "string" &&
+  id.length === 24 &&
+  /^[0-9a-fA-F]{24}$/.test(id);
 
 // @desc    Get all users
 // @route   GET /api/users
@@ -204,7 +208,7 @@ export const updateUser = async (req, res) => {
   }
 };
 
-// @desc    Delete user
+// @desc    Delete user (cascade: delete user's inquiries and cards for those inquiries)
 // @route   DELETE /api/users/:id
 // @access  Private
 export const deleteUser = async (req, res) => {
@@ -217,15 +221,15 @@ export const deleteUser = async (req, res) => {
       });
     }
 
-    // Check if user has inquiries
-    if (user.inquiries && user.inquiries.length > 0) {
-      return res.status(400).json({
-        success: false,
-        message:
-          "Cannot delete user with existing inquiries. Please handle inquiries first.",
-      });
+    const userInquiries = await Inquiry.find(
+      { userId: req.params.id },
+      "cardId"
+    ).lean();
+    const cardIdsToDelete = userInquiries.map((i) => i.cardId).filter(Boolean);
+    if (cardIdsToDelete.length > 0) {
+      await Card.deleteMany({ _id: { $in: cardIdsToDelete } });
     }
-
+    await Inquiry.deleteMany({ userId: req.params.id });
     await User.findByIdAndDelete(req.params.id);
 
     res.json({
@@ -284,6 +288,15 @@ export const bulkDeleteUsers = async (req, res) => {
       });
     }
 
+    const userInquiries = await Inquiry.find(
+      { userId: { $in: validIds } },
+      "cardId"
+    ).lean();
+    const cardIdsToDelete = userInquiries.map((i) => i.cardId).filter(Boolean);
+    if (cardIdsToDelete.length > 0) {
+      await Card.deleteMany({ _id: { $in: cardIdsToDelete } });
+    }
+    await Inquiry.deleteMany({ userId: { $in: validIds } });
     const result = await User.deleteMany({ _id: { $in: validIds } });
     res.json({
       success: true,
