@@ -14,8 +14,15 @@ import {
   CheckSquare,
   Trash2,
   X,
+  Pin,
 } from "lucide-react";
-import { getAllInquiries, getInquiryById, bulkDeleteInquiries } from "../api/inquiries";
+import {
+  getAllInquiries,
+  getInquiryById,
+  bulkDeleteInquiries,
+  pinInquiry,
+  unpinInquiry,
+} from "../api/inquiries";
 import { updatePaymentStatus } from "../api/cards";
 import { getCategories } from "../api/categories";
 import { adminAPI } from "../api/admins";
@@ -48,9 +55,14 @@ const BusinessDirectory = ({ onEditCard }) => {
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [pinMenuInquiryId, setPinMenuInquiryId] = useState(null);
   const selectAllCheckboxRef = useRef(null);
   const loadMoreRef = useRef(null);
+  const pinMenuRef = useRef(null);
   const { success: showSuccess, error: showError } = useToast();
+
+  const authUser = JSON.parse(localStorage.getItem("auth") || "{}").user || {};
+  const isSuperadmin = authUser.role === "superadmin";
 
   useEffect(() => {
     const el = selectAllCheckboxRef.current;
@@ -99,6 +111,21 @@ const BusinessDirectory = ({ onEditCard }) => {
   useEffect(() => {
     filterInquiries();
   }, [inquiries, searchTerm, startDate, endDate, statusFilter, paymentFilter]);
+
+  // Close pin dropdown on outside click; defer listener so the opening click doesn't close it
+  useEffect(() => {
+    if (!pinMenuInquiryId) return;
+    const onDocClick = (e) => {
+      if (pinMenuRef.current && !pinMenuRef.current.contains(e.target)) {
+        setPinMenuInquiryId(null);
+      }
+    };
+    const t = setTimeout(() => document.addEventListener("click", onDocClick), 0);
+    return () => {
+      clearTimeout(t);
+      document.removeEventListener("click", onDocClick);
+    };
+  }, [pinMenuInquiryId]);
 
   const loadInquiriesPage = async (pageToLoad, initial = false) => {
     try {
@@ -166,10 +193,9 @@ const BusinessDirectory = ({ onEditCard }) => {
     try {
       await adminAPI.assignInquiry(inquiryId, assignedTo);
       showSuccess("Inquiry assigned successfully");
-      fetchInquiries(); // Refresh the list
+      resetAndFetchInquiries();
     } catch (err) {
       showError("Failed to assign inquiry");
-      // console.error('Error assigning inquiry:', err);
     }
   };
 
@@ -240,7 +266,7 @@ const BusinessDirectory = ({ onEditCard }) => {
       closeDeleteModal();
       setSelectionMode(false);
       setSelectedIds([]);
-      fetchInquiries();
+      resetAndFetchInquiries();
     } catch (err) {
       setDeleteError(err?.message || "Failed to delete. Check your password.");
       showError(err?.message || "Failed to delete inquiries");
@@ -308,7 +334,79 @@ const BusinessDirectory = ({ onEditCard }) => {
       });
     }
 
+    // Keep pinned on top: superadmin pins first, then own pins, then by date
+    filtered = [...filtered].sort((a, b) => {
+      const order = (i) => (i.pinnedBySuperAdmin ? 0 : i.pinnedForMe ? 1 : 2);
+      const o = order(a) - order(b);
+      if (o !== 0) return o;
+      return new Date(b.createdAt) - new Date(a.createdAt);
+    });
+
     setFilteredInquiries(filtered);
+  };
+
+  const handlePinForMe = async (inquiry) => {
+    setPinMenuInquiryId(null);
+    try {
+      await pinInquiry(inquiry._id);
+      setInquiries((prev) =>
+        prev.map((i) =>
+          i._id === inquiry._id
+            ? { ...i, pinnedForMe: true, pinnedBySuperAdmin: false }
+            : i
+        )
+      );
+      showSuccess("Pinned for you");
+    } catch (err) {
+      showError(err?.message || "Failed to pin");
+    }
+  };
+
+  const handlePinForAdmin = async (inquiry, forAdminId) => {
+    setPinMenuInquiryId(null);
+    try {
+      await pinInquiry(inquiry._id, forAdminId);
+      setInquiries((prev) =>
+        prev.map((i) =>
+          i._id === inquiry._id ? { ...i, pinnedForAssignedAdmin: true } : i
+        )
+      );
+      showSuccess("Pinned for admin");
+    } catch (err) {
+      showError(err?.message || "Failed to pin");
+    }
+  };
+
+  const handleUnpinForAdmin = async (inquiry, forAdminId) => {
+    setPinMenuInquiryId(null);
+    try {
+      await unpinInquiry(inquiry._id, forAdminId);
+      setInquiries((prev) =>
+        prev.map((i) =>
+          i._id === inquiry._id ? { ...i, pinnedForAssignedAdmin: false } : i
+        )
+      );
+      showSuccess("Unpinned for admin");
+    } catch (err) {
+      showError(err?.message || "Failed to unpin");
+    }
+  };
+
+  const handleUnpin = async (inquiry) => {
+    setPinMenuInquiryId(null);
+    try {
+      await unpinInquiry(inquiry._id);
+      setInquiries((prev) =>
+        prev.map((i) =>
+          i._id === inquiry._id
+            ? { ...i, pinnedForMe: false, pinnedBySuperAdmin: false }
+            : i
+        )
+      );
+      showSuccess("Unpinned");
+    } catch (err) {
+      showError(err?.message || "Failed to unpin");
+    }
   };
 
   const handleGenerateCard = (inquiry) => {
@@ -491,8 +589,8 @@ const BusinessDirectory = ({ onEditCard }) => {
           handlePaymentStatusChange(inquiry, isDone ? "Pending" : "Done")
         }
         className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium transition-colors hover:opacity-80 ${isDone
-            ? "bg-green-100 text-green-800"
-            : "bg-yellow-100 text-yellow-800"
+          ? "bg-green-100 text-green-800"
+          : "bg-yellow-100 text-yellow-800"
           }`}
         title={`Click to change payment status to ${isDone ? "Pending" : "Done"
           }`}
@@ -789,7 +887,69 @@ const BusinessDirectory = ({ onEditCard }) => {
                         </td>
                       )}
                     <td className="py-4 px-6">
-                      <div className="flex space-x-2">
+                      <div className="flex items-center space-x-2 flex-wrap gap-1">
+                        {/* Pin: pinned = filled style; unpinned = outline; superadmin can open "Pin for" menu */}
+                        <div className="relative" ref={pinMenuInquiryId === inquiry._id ? pinMenuRef : undefined}>
+                          {inquiry.pinnedForMe ? (
+                            <button
+                              onClick={() => handleUnpin(inquiry)}
+                              className="flex items-center justify-center p-2 text-amber-600 bg-amber-50 rounded-lg hover:bg-amber-100 transition-colors"
+                              title={inquiry.pinnedBySuperAdmin ? "Pinned by superadmin (click to unpin)" : "Pinned by you (click to unpin)"}
+                            >
+                              <Pin className="h-4 w-4 fill-current" />
+                            </button>
+                          ) : isSuperadmin && pinMenuInquiryId === inquiry._id ? (
+                            <div className="absolute left-0 top-full mt-1 z-50 bg-white border border-gray-200 rounded-lg shadow-lg py-1 min-w-[140px]">
+                              <button
+                                type="button"
+                                onClick={() => handlePinForMe(inquiry)}
+                                className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                              >
+                                Pin for me
+                              </button>
+                              {inquiry.assignedTo && (() => {
+                                const assignedAdmin = admins.find((a) => a.name === inquiry.assignedTo);
+                                const isPinnedForAssigned = inquiry.pinnedForAssignedAdmin;
+                                return assignedAdmin ? (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      isPinnedForAssigned
+                                        ? handleUnpinForAdmin(inquiry, assignedAdmin._id)
+                                        : handlePinForAdmin(inquiry, assignedAdmin._id)
+                                    }
+                                    className="w-full text-left px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                  >
+                                    {isPinnedForAssigned ? "Unpin for " : "Pin for "}{inquiry.assignedTo}
+                                  </button>
+                                ) : null;
+                              })()}
+                              <button
+                                type="button"
+                                onClick={() => setPinMenuInquiryId(null)}
+                                className="w-full text-left px-3 py-2 text-sm text-gray-500 hover:bg-gray-100 border-t border-gray-100"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (isSuperadmin) {
+                                  setPinMenuInquiryId((id) => (id === inquiry._id ? null : inquiry._id));
+                                } else {
+                                  handlePinForMe(inquiry);
+                                }
+                              }}
+                              className="flex items-center justify-center p-2 text-gray-500 bg-gray-100 rounded-lg hover:bg-gray-200 hover:text-gray-700 transition-colors"
+                              title="Pin inquiry"
+                            >
+                              <Pin className="h-4 w-4" />
+                            </button>
+                          )}
+                        </div>
                         {/* Eye icon for preview - only show if card is generated */}
                         {inquiry.cardId && inquiry.generatedCard && (
                           <button

@@ -87,6 +87,24 @@ export const getInquiryStats = async () => {
   }
 };
 
+// Pin inquiry (for self; superadmin can pass forAdminId to pin for another admin)
+export const pinInquiry = async (inquiryId, forAdminId = null) => {
+  const response = await authenticatedFetch(`/inquiries/${inquiryId}/pin`, {
+    method: "POST",
+    body: JSON.stringify(forAdminId != null ? { forAdminId } : {}),
+  });
+  return response;
+};
+
+// Unpin inquiry (for self; superadmin can pass forAdminId to unpin for another admin)
+export const unpinInquiry = async (inquiryId, forAdminId = null) => {
+  const response = await authenticatedFetch(`/inquiries/${inquiryId}/unpin`, {
+    method: "POST",
+    body: JSON.stringify(forAdminId != null ? { forAdminId } : {}),
+  });
+  return response;
+};
+
 // Superadmin: create inquiry for a user (by userId)
 export const createInquiryForUser = async (userId, message, businessType) => {
   try {

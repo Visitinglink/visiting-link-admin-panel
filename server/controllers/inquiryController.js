@@ -2,6 +2,7 @@ import Inquiry from "../models/Inquiry.js";
 import User from "../models/User.js";
 import Admin from "../models/Admin.js";
 import Card from "../models/Card.js";
+import PinnedInquiry from "../models/PinnedInquiry.js";
 import { validationResult } from "express-validator";
 import mongoose from "mongoose";
 
@@ -13,49 +14,182 @@ const validateObjectId = (id) => {
   return /^[0-9a-fA-F]{24}$/.test(id);
 };
 
-// Get all inquiries
+// Normalize admin id to string for pin storage (superadmin or ObjectId string)
+const adminIdString = (user) =>
+  user && user.id != null ? String(user.id) : null;
+
+// Get all inquiries (with pin metadata and sort: superadmin pins first, then own pins)
 export const getInquiries = async (req, res) => {
   try {
     const { status, businessType, resolved, page = 1, limit = 10 } = req.query;
+    const limitNum = parseInt(limit, 10) || 10;
+    const pageNum = Math.max(1, parseInt(page, 10));
+    const skip = (pageNum - 1) * limitNum;
 
-    let query = {};
+    const matchStage = {};
 
-    // If user is a regular admin, only show inquiries assigned to them
     if (req.user && req.user.role === "admin") {
-      query.assignedTo = req.user.username;
+      matchStage.assignedTo = req.user.username;
+    }
+    if (status) matchStage.status = status;
+    if (businessType) matchStage.businessType = businessType;
+    if (resolved !== undefined) matchStage.resolved = resolved === "true";
+
+    const forAdminId = adminIdString(req.user);
+    const isAdmin =
+      req.user && (req.user.role === "admin" || req.user.role === "superadmin");
+
+    if (!isAdmin || !forAdminId) {
+      // Non-admin or no user: original behavior
+      const inquiries = await Inquiry.find(matchStage)
+        .populate("userId", "name email phone businessType")
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limitNum);
+      const total = await Inquiry.countDocuments(matchStage);
+      return res.json({
+        success: true,
+        data: inquiries,
+        pagination: {
+          currentPage: pageNum,
+          totalPages: Math.ceil(total / limitNum),
+          totalInquiries: total,
+          hasNext: pageNum * limitNum < total,
+          hasPrev: pageNum > 1,
+        },
+      });
     }
 
-    if (status) {
-      query.status = status;
-    }
+    // Admin/superadmin: use aggregation to add pin metadata and sort (pinned first: superadmin then own)
+    const pipeline = [
+      { $match: matchStage },
+      {
+        $lookup: {
+          from: "pinned_inquiries",
+          let: { inquiryId: "$_id" },
+          pipeline: [
+            {
+              $match: {
+                $expr: { $eq: ["$inquiryId", "$$inquiryId"] },
+                forAdminId,
+              },
+            },
+            { $limit: 1 },
+          ],
+          as: "pin",
+        },
+      },
+      {
+        $addFields: {
+          pinnedForMe: { $gt: [{ $size: "$pin" }, 0] },
+          pinnedBySuperAdmin: {
+            $and: [
+              { $gt: [{ $size: "$pin" }, 0] },
+              {
+                $eq: [
+                  { $arrayElemAt: ["$pin.pinnedByAdminId", 0] },
+                  "superadmin",
+                ],
+              },
+            ],
+          },
+        },
+      },
+      // For superadmin: is this inquiry pinned for the assigned admin?
+      {
+        $lookup: {
+          from: "admins",
+          localField: "assignedTo",
+          foreignField: "name",
+          as: "assignedAdminDoc",
+        },
+      },
+      {
+        $lookup: {
+          from: "pinned_inquiries",
+          let: {
+            inquiryId: "$_id",
+            assignedId: {
+              $ifNull: [
+                { $toString: { $arrayElemAt: ["$assignedAdminDoc._id", 0] } },
+                "",
+              ],
+            },
+          },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    { $eq: ["$inquiryId", "$$inquiryId"] },
+                    { $ne: ["$$assignedId", ""] },
+                    { $eq: ["$forAdminId", "$$assignedId"] },
+                  ],
+                },
+              },
+            },
+            { $limit: 1 },
+          ],
+          as: "pinForAssigned",
+        },
+      },
+      {
+        $addFields: {
+          pinnedForAssignedAdmin: {
+            $gt: [{ $size: "$pinForAssigned" }, 0],
+          },
+        },
+      },
+      {
+        $addFields: {
+          pinOrder: {
+            $cond: [
+              "$pinnedBySuperAdmin",
+              0,
+              { $cond: ["$pinnedForMe", 1, 2] },
+            ],
+          },
+        },
+      },
+      { $sort: { pinOrder: 1, createdAt: -1 } },
+      { $skip: skip },
+      { $limit: limitNum },
+      {
+        $lookup: {
+          from: "users",
+          localField: "userId",
+          foreignField: "_id",
+          as: "userIdPop",
+          pipeline: [
+            { $project: { name: 1, email: 1, phone: 1, businessType: 1 } },
+          ],
+        },
+      },
+      {
+        $set: {
+          userId: { $arrayElemAt: ["$userIdPop", 0] },
+          pin: "$$REMOVE",
+          pinForAssigned: "$$REMOVE",
+          assignedAdminDoc: "$$REMOVE",
+          userIdPop: "$$REMOVE",
+        },
+      },
+    ];
 
-    if (businessType) {
-      query.businessType = businessType;
-    }
-
-    if (resolved !== undefined) {
-      query.resolved = resolved === "true";
-    }
-
-    const skip = (page - 1) * limit;
-
-    const inquiries = await Inquiry.find(query)
-      .populate("userId", "name email phone businessType")
-      .sort({ createdAt: -1 })
-      .skip(skip)
-      .limit(parseInt(limit));
-
-    const total = await Inquiry.countDocuments(query);
+    const [inquiries, total] = await Promise.all([
+      Inquiry.aggregate(pipeline),
+      Inquiry.countDocuments(matchStage),
+    ]);
 
     res.json({
       success: true,
       data: inquiries,
       pagination: {
-        currentPage: parseInt(page),
-        totalPages: Math.ceil(total / limit),
+        currentPage: pageNum,
+        totalPages: Math.ceil(total / limitNum),
         totalInquiries: total,
-        hasNext: page * limit < total,
-        hasPrev: page > 1,
+        hasNext: pageNum * limitNum < total,
+        hasPrev: pageNum > 1,
       },
     });
   } catch (err) {
@@ -102,6 +236,130 @@ export const getInquiryById = async (req, res) => {
     res.status(500).json({
       success: false,
       error: "Failed to fetch inquiry",
+      message: err.message,
+    });
+  }
+};
+
+// Pin inquiry for an admin (self or, if superadmin, for the inquiry's assigned admin only)
+export const pinInquiry = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { forAdminId: bodyForAdminId } = req.body || {};
+    if (!validateObjectId(id)) {
+      return res
+        .status(400)
+        .json({ success: false, error: "Invalid inquiry ID" });
+    }
+    const inquiry = await Inquiry.findById(id);
+    if (!inquiry) {
+      return res
+        .status(404)
+        .json({ success: false, error: "Inquiry not found" });
+    }
+    const currentId = adminIdString(req.user);
+    if (
+      !currentId ||
+      (req.user.role !== "admin" && req.user.role !== "superadmin")
+    ) {
+      return res
+        .status(403)
+        .json({ success: false, error: "Admin access required" });
+    }
+    let forAdminId = currentId;
+    if (req.user.role === "superadmin" && bodyForAdminId) {
+      const assignedToName =
+        inquiry.assignedTo && String(inquiry.assignedTo).trim();
+      if (!assignedToName) {
+        return res.status(400).json({
+          success: false,
+          error: "Inquiry must be assigned to an admin to pin for them",
+        });
+      }
+      const assignedAdmin = await Admin.findOne({
+        name: assignedToName,
+        isActive: true,
+      });
+      if (
+        !assignedAdmin ||
+        String(assignedAdmin._id) !== String(bodyForAdminId)
+      ) {
+        return res.status(400).json({
+          success: false,
+          error:
+            "Can only pin for yourself or for the admin this inquiry is assigned to",
+        });
+      }
+      forAdminId = String(bodyForAdminId);
+    }
+    await PinnedInquiry.findOneAndUpdate(
+      { inquiryId: id, forAdminId },
+      { inquiryId: id, forAdminId, pinnedByAdminId: currentId },
+      { upsert: true, new: true }
+    );
+    res.json({ success: true, pinned: true });
+  } catch (err) {
+    console.error("Error pinning inquiry:", err);
+    res.status(500).json({
+      success: false,
+      error: "Failed to pin inquiry",
+      message: err.message,
+    });
+  }
+};
+
+// Unpin inquiry for an admin (superadmin can only unpin for self or for the inquiry's assigned admin)
+export const unpinInquiry = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { forAdminId: bodyForAdminId } = req.body || {};
+    if (!validateObjectId(id)) {
+      return res
+        .status(400)
+        .json({ success: false, error: "Invalid inquiry ID" });
+    }
+    const currentId = adminIdString(req.user);
+    if (
+      !currentId ||
+      (req.user.role !== "admin" && req.user.role !== "superadmin")
+    ) {
+      return res
+        .status(403)
+        .json({ success: false, error: "Admin access required" });
+    }
+    let forAdminId = currentId;
+    if (req.user.role === "superadmin" && bodyForAdminId) {
+      const inquiry = await Inquiry.findById(id).select("assignedTo");
+      const assignedToName =
+        inquiry?.assignedTo && String(inquiry.assignedTo).trim();
+      if (!assignedToName) {
+        return res
+          .status(400)
+          .json({ success: false, error: "Inquiry has no assigned admin" });
+      }
+      const assignedAdmin = await Admin.findOne({
+        name: assignedToName,
+        isActive: true,
+      });
+      if (
+        !assignedAdmin ||
+        String(assignedAdmin._id) !== String(bodyForAdminId)
+      ) {
+        return res.status(400).json({
+          success: false,
+          error:
+            "Can only unpin for yourself or for the admin this inquiry is assigned to",
+        });
+      }
+      forAdminId = String(bodyForAdminId);
+    }
+    await PinnedInquiry.deleteOne({ inquiryId: id, forAdminId });
+    res.json({ success: true, pinned: false });
+  } catch (err) {
+    console.error("Error unpinning inquiry:", err);
+    res.status(500).json({
+      success: false,
+      error: "Failed to unpin inquiry",
       message: err.message,
     });
   }
