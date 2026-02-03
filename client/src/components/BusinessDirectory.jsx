@@ -40,6 +40,8 @@ const BusinessDirectory = ({ onEditCard }) => {
   const [admins, setAdmins] = useState([]);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -47,6 +49,7 @@ const BusinessDirectory = ({ onEditCard }) => {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const selectAllCheckboxRef = useRef(null);
+  const loadMoreRef = useRef(null);
   const { success: showSuccess, error: showError } = useToast();
 
   useEffect(() => {
@@ -88,7 +91,7 @@ const BusinessDirectory = ({ onEditCard }) => {
   };
 
   useEffect(() => {
-    fetchInquiries();
+    resetAndFetchInquiries();
     fetchCategories();
     fetchAdmins();
   }, []);
@@ -97,18 +100,45 @@ const BusinessDirectory = ({ onEditCard }) => {
     filterInquiries();
   }, [inquiries, searchTerm, startDate, endDate, statusFilter, paymentFilter]);
 
-  const fetchInquiries = async () => {
+  const loadInquiriesPage = async (pageToLoad, initial = false) => {
     try {
-      setLoading(true);
-      const data = await getAllInquiries();
-      setInquiries(data);
+      if (initial) {
+        setLoading(true);
+      }
+      const res = await getAllInquiries({
+        page: pageToLoad,
+        limit: 20,
+        raw: true,
+      });
+      const items = Array.isArray(res.data)
+        ? res.data
+        : res.data?.inquiries || res.data || [];
+
+      setInquiries((prev) =>
+        pageToLoad === 1 ? items : [...prev, ...items]
+      );
+
+      const pagination = res.pagination;
+      if (!pagination || !pagination.hasNext) {
+        setHasMore(false);
+      } else {
+        setHasMore(true);
+        setPage(pagination.currentPage + 1);
+      }
     } catch (err) {
-      // console.error('Error fetching inquiries:', err);
       setError("Failed to load inquiries");
       showError("Failed to load inquiries");
+      setHasMore(false);
     } finally {
       setLoading(false);
     }
+  };
+
+  const resetAndFetchInquiries = async () => {
+    setInquiries([]);
+    setPage(1);
+    setHasMore(true);
+    await loadInquiriesPage(1, true);
   };
 
   const fetchCategories = async () => {
@@ -142,6 +172,27 @@ const BusinessDirectory = ({ onEditCard }) => {
       // console.error('Error assigning inquiry:', err);
     }
   };
+
+  // Infinite scroll: load next page when sentinel becomes visible
+  useEffect(() => {
+    if (!hasMore) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && hasMore && !loading) {
+            loadInquiriesPage(page, false);
+          }
+        });
+      },
+      { root: null, rootMargin: "0px", threshold: 1.0 }
+    );
+    const node = loadMoreRef.current;
+    if (node) observer.observe(node);
+    return () => {
+      if (node) observer.unobserve(node);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, hasMore, loading]);
 
   const toggleSelectionMode = () => {
     setSelectionMode((prev) => !prev);
@@ -217,10 +268,10 @@ const BusinessDirectory = ({ onEditCard }) => {
     if (startDate || endDate) {
       filtered = filtered.filter((inquiry) => {
         if (!inquiry.createdAt) return false;
-        
+
         const inquiryDate = new Date(inquiry.createdAt);
         inquiryDate.setHours(0, 0, 0, 0); // Reset time to start of day
-        
+
         if (startDate && endDate) {
           const start = new Date(startDate);
           start.setHours(0, 0, 0, 0);
@@ -394,12 +445,12 @@ const BusinessDirectory = ({ onEditCard }) => {
           prev.map((inq) =>
             inq._id === inquiry._id
               ? {
-                  ...inq,
-                  generatedCard: {
-                    ...inq.generatedCard,
-                    paymentStatus: newStatus,
-                  },
-                }
+                ...inq,
+                generatedCard: {
+                  ...inq.generatedCard,
+                  paymentStatus: newStatus,
+                },
+              }
               : inq
           )
         );
@@ -439,14 +490,12 @@ const BusinessDirectory = ({ onEditCard }) => {
         onClick={() =>
           handlePaymentStatusChange(inquiry, isDone ? "Pending" : "Done")
         }
-        className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium transition-colors hover:opacity-80 ${
-          isDone
+        className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium transition-colors hover:opacity-80 ${isDone
             ? "bg-green-100 text-green-800"
             : "bg-yellow-100 text-yellow-800"
-        }`}
-        title={`Click to change payment status to ${
-          isDone ? "Pending" : "Done"
-        }`}
+          }`}
+        title={`Click to change payment status to ${isDone ? "Pending" : "Done"
+          }`}
       >
         {isDone ? (
           <CheckCircle className="h-3 w-3 mr-1" />
@@ -482,7 +531,7 @@ const BusinessDirectory = ({ onEditCard }) => {
         </div>
         <div className="flex items-center gap-2">
           <button
-            onClick={fetchInquiries}
+            onClick={resetAndFetchInquiries}
             className="flex items-center space-x-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
           >
             <RefreshCw className="h-4 w-4" />
@@ -670,10 +719,10 @@ const BusinessDirectory = ({ onEditCard }) => {
                   </th>
                   {JSON.parse(localStorage.getItem("auth") || "{}").user
                     ?.role === "superadmin" && (
-                    <th className="text-left py-4 px-6 font-semibold text-gray-900">
-                      Assigned To
-                    </th>
-                  )}
+                      <th className="text-left py-4 px-6 font-semibold text-gray-900">
+                        Assigned To
+                      </th>
+                    )}
                   <th className="text-left py-4 px-6 font-semibold text-gray-900">
                     Actions
                   </th>
@@ -722,23 +771,23 @@ const BusinessDirectory = ({ onEditCard }) => {
                     </td>
                     {JSON.parse(localStorage.getItem("auth") || "{}").user
                       ?.role === "superadmin" && (
-                      <td className="py-4 px-6">
-                        <select
-                          value={inquiry.assignedTo || ""}
-                          onChange={(e) =>
-                            handleAssignInquiry(inquiry._id, e.target.value)
-                          }
-                          className="text-sm border border-gray-300 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        >
-                          <option value="">Unassigned</option>
-                          {admins.map((admin) => (
-                            <option key={admin._id} value={admin.name}>
-                              {admin.name}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                    )}
+                        <td className="py-4 px-6">
+                          <select
+                            value={inquiry.assignedTo || ""}
+                            onChange={(e) =>
+                              handleAssignInquiry(inquiry._id, e.target.value)
+                            }
+                            className="text-sm border border-gray-300 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          >
+                            <option value="">Unassigned</option>
+                            {admins.map((admin) => (
+                              <option key={admin._id} value={admin.name}>
+                                {admin.name}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                      )}
                     <td className="py-4 px-6">
                       <div className="flex space-x-2">
                         {/* Eye icon for preview - only show if card is generated */}
@@ -765,10 +814,10 @@ const BusinessDirectory = ({ onEditCard }) => {
                             userRole === "superadmin"
                               ? !isAssigned // Superadmin can only edit unassigned inquiries
                               : isAssigned &&
-                                inquiry.assignedTo ===
-                                  JSON.parse(
-                                    localStorage.getItem("auth") || "{}"
-                                  ).user?.username; // Admin can only edit their assigned inquiries
+                              inquiry.assignedTo ===
+                              JSON.parse(
+                                localStorage.getItem("auth") || "{}"
+                              ).user?.username; // Admin can only edit their assigned inquiries
 
                           return (
                             shouldShowEditButton && (
@@ -799,6 +848,12 @@ const BusinessDirectory = ({ onEditCard }) => {
             </table>
           </div>
         )}
+        {/* Sentinel for infinite scroll */}
+        {hasMore && (
+          <div ref={loadMoreRef} className="py-4 text-center text-sm text-gray-400">
+            Loading more...
+          </div>
+        )}
       </div>
 
       {/* Summary */}
@@ -811,7 +866,7 @@ const BusinessDirectory = ({ onEditCard }) => {
 
       {/* Delete selected – password confirmation modal */}
       {showDeleteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+        <div className="fixed inset-0 top-[-50px] z-50 flex items-center justify-center bg-black/50">
           <div className="bg-white rounded-xl shadow-xl p-6 max-w-md w-full mx-4">
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Delete selected inquiries</h3>
             <p className="text-sm text-gray-600 mb-4">

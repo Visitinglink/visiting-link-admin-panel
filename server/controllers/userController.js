@@ -19,11 +19,12 @@ export const getAllUsers = async (req, res) => {
     const { page = 1, limit = 10, search } = req.query;
     const query = {};
 
-    // Search by name or email if provided
+    // Search by name, email or phone if provided
     if (search) {
       query.$or = [
         { name: { $regex: search, $options: "i" } },
         { email: { $regex: search, $options: "i" } },
+        { phone: { $regex: search, $options: "i" } },
       ];
     }
 

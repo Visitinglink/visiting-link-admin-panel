@@ -39,45 +39,71 @@ const Dashboard = ({ onNavigate }) => {
   const loadStats = async () => {
     try {
       setLoading(true);
-      
+
       // Load categories and count templates
       // console.log('Dashboard: Loading categories...');
       try {
-        const [categoriesResponse, cardsResponse, inquiriesResponse, usersResponse] = await Promise.all([
+        const [
+          categoriesResponse,
+          cardsResponse,
+          inquiriesRes,
+          usersRes,
+        ] = await Promise.all([
           getCategories(),
           getAllCardsDebug().catch(() => ({ cards: [] })),
-          getAllInquiries().catch(() => []),
-          getAllUsers().catch(() => [])
+          // Load first page of inquiries with pagination metadata
+          getAllInquiries({ page: 1, limit: 50, raw: true }).catch(() => null),
+          // Load just enough users to get total count
+          getAllUsers({ page: 1, limit: 1, raw: true }).catch(() => null),
         ]);
 
         const categories = categoriesResponse.data || categoriesResponse || [];
         let totalTemplates = 0;
-        categories.forEach(category => {
+        categories.forEach((category) => {
           totalTemplates += category.templates?.length || 0;
         });
 
-        const cardsCount = Array.isArray(cardsResponse) ? cardsResponse.length : (cardsResponse?.cards?.length || cardsResponse?.length || 0);
-        const inquiriesCount = Array.isArray(inquiriesResponse) ? inquiriesResponse.length : (inquiriesResponse?.data?.length || inquiriesResponse?.inquiries?.length || 0);
-        const usersCount = Array.isArray(usersResponse) ? usersResponse.length : (usersResponse?.data?.length || usersResponse?.users?.length || 0);
+        const cardsCount = Array.isArray(cardsResponse)
+          ? cardsResponse.length
+          : cardsResponse?.cards?.length || cardsResponse?.length || 0;
+
+        const inquiriesData = inquiriesRes
+          ? Array.isArray(inquiriesRes.data)
+            ? inquiriesRes.data
+            : inquiriesRes.data?.inquiries || inquiriesRes.data || []
+          : [];
+        const inquiriesCount =
+          inquiriesRes?.pagination?.totalInquiries ??
+          inquiriesRes?.data?.pagination?.totalInquiries ??
+          inquiriesData.length;
+
+        const usersData = usersRes?.data?.users || usersRes?.users || [];
+        const usersCount =
+          usersRes?.data?.pagination?.totalUsers ??
+          usersRes?.pagination?.totalUsers ??
+          usersData.length;
 
         setStats({
           categories: categories.length,
           templates: totalTemplates,
           cards: cardsCount,
           submissions: inquiriesCount,
-          users: usersCount
+          users: usersCount,
         });
 
         // Build recent activity (submissions + generated cards)
-        const inquiryItems = (Array.isArray(inquiriesResponse) ? inquiriesResponse : (inquiriesResponse?.data || [])).slice(0, 10).map((inq) => ({
+        const inquiryItems = inquiriesData.slice(0, 10).map((inq) => ({
           id: inq._id,
           type: 'submission',
-          action: `New submission from ${inq.name || inq.email || 'Unknown'}`,
+          action: `New submission from ${inq.name || inq.email || 'Unknown'
+            }`,
           time: inq.createdAt,
-          admin: inq.assignedTo || 'Unassigned'
+          admin: inq.assignedTo || 'Unassigned',
         }));
 
-        const cardArray = Array.isArray(cardsResponse) ? cardsResponse : (cardsResponse?.cards || cardsResponse || []);
+        const cardArray = Array.isArray(cardsResponse)
+          ? cardsResponse
+          : cardsResponse?.cards || cardsResponse || [];
         const cardItems = cardArray.slice(0, 10).map((card) => {
           const data = card.data || {};
           const title = data.storeName || data.companyName || data.customCardData?.companyName || card.title || 'Card';
@@ -154,8 +180,8 @@ const Dashboard = ({ onNavigate }) => {
       const d = new Date(iso);
       const diff = (Date.now() - d.getTime()) / 1000;
       if (diff < 60) return `${Math.floor(diff)}s ago`;
-      if (diff < 3600) return `${Math.floor(diff/60)}m ago`;
-      if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
       return d.toLocaleString();
     } catch {
       return '';
@@ -190,13 +216,13 @@ const Dashboard = ({ onNavigate }) => {
           <p className="text-gray-600 mt-1">Welcome back! Here's what's happening with your business cards.</p>
         </div>
         <div className="flex items-center gap-3">
-            <button
-              onClick={() => navigate('/user-details')}
-              className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 border border-gray-300 transition-colors"
-            >
-              <UserCircle className="h-4 w-4" />
-              <span>View users details</span>
-            </button>
+          <button
+            onClick={() => navigate('/user-details')}
+            className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 border border-gray-300 transition-colors"
+          >
+            <UserCircle className="h-4 w-4" />
+            <span>View users details</span>
+          </button>
           <div className="flex items-center space-x-2 text-sm text-gray-500">
             <Calendar className="h-4 w-4" />
             <span>{new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
@@ -258,11 +284,10 @@ const Dashboard = ({ onNavigate }) => {
               {activity.map((item) => (
                 <div key={`${item.type}-${item.id}`} className="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg transition-colors">
                   <div className="flex items-center space-x-3">
-                    <div className={`w-2 h-2 rounded-full ${
-                      item.type === 'submission' ? 'bg-blue-500' :
-                      item.type === 'generation' ? 'bg-green-500' :
-                      'bg-orange-500'
-                    }`} />
+                    <div className={`w-2 h-2 rounded-full ${item.type === 'submission' ? 'bg-blue-500' :
+                        item.type === 'generation' ? 'bg-green-500' :
+                          'bg-orange-500'
+                      }`} />
                     <div>
                       <p className="text-sm font-medium text-gray-900">{item.action}</p>
                       <p className="text-xs text-gray-500">{formatTime(item.time)}</p>

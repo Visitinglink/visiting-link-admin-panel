@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, CheckSquare, Trash2, X } from 'lucide-react';
+import { ArrowLeft, CheckSquare, Search, Trash2, X } from 'lucide-react';
 import { getAllUsers, bulkDeleteUsers } from '../api/users';
 import { useToast } from '../contexts/ToastContext';
 
@@ -8,6 +8,9 @@ const UserDetails = () => {
   const navigate = useNavigate();
   const [userList, setUserList] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
   const [userSelectionMode, setUserSelectionMode] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState([]);
   const [showDeleteUserModal, setShowDeleteUserModal] = useState(false);
@@ -15,11 +18,29 @@ const UserDetails = () => {
   const [deleteUserLoading, setDeleteUserLoading] = useState(false);
   const [deleteUserError, setDeleteUserError] = useState('');
   const selectAllUserRef = useRef(null);
+  const loadMoreRef = useRef(null);
   const { success: showSuccess, error: showError } = useToast();
 
   useEffect(() => {
-    loadUsers();
+    resetAndLoadUsers();
   }, []);
+
+  // Debounced search: when searchTerm changes (after initial mount), reset and reload
+  const isFirstSearchEffect = useRef(true);
+  useEffect(() => {
+    if (isFirstSearchEffect.current) {
+      isFirstSearchEffect.current = false;
+      return;
+    }
+    const timer = setTimeout(() => {
+      setUserList([]);
+      setPage(1);
+      setHasMore(true);
+      loadUsersPage(1, true);
+    }, 400);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchTerm]);
 
   useEffect(() => {
     if (selectAllUserRef.current && userList.length) {
@@ -28,17 +49,43 @@ const UserDetails = () => {
     }
   }, [selectedUserIds.length, userList.length]);
 
-  const loadUsers = async () => {
-    setLoading(true);
+  const loadUsersPage = async (pageToLoad, initial = false) => {
+    if (initial) setLoading(true);
     try {
-      const users = await getAllUsers({ limit: 500 });
-      setUserList(Array.isArray(users) ? users : []);
+      const res = await getAllUsers({
+        page: pageToLoad,
+        limit: 20,
+        raw: true,
+        search: searchTerm.trim() || undefined,
+      });
+      const items = Array.isArray(res.data?.users)
+        ? res.data.users
+        : Array.isArray(res.data)
+          ? res.data
+          : res.users || [];
+      setUserList(prev => (pageToLoad === 1 ? items : [...prev, ...items]));
+
+      const pagination = res.data?.pagination || res.pagination;
+      if (!pagination || !pagination.hasNext) {
+        setHasMore(false);
+      } else {
+        setHasMore(true);
+        setPage(pagination.currentPage + 1);
+      }
     } catch (err) {
       showError('Failed to load users');
-      setUserList([]);
+      if (initial) setUserList([]);
+      setHasMore(false);
     } finally {
       setLoading(false);
     }
+  };
+
+  const resetAndLoadUsers = async () => {
+    setUserList([]);
+    setPage(1);
+    setHasMore(true);
+    await loadUsersPage(1, true);
   };
 
   const toggleUserSelectAll = () => {
@@ -48,6 +95,27 @@ const UserDetails = () => {
       setSelectedUserIds(userList.map((u) => u._id));
     }
   };
+
+  // Infinite scroll for users
+  useEffect(() => {
+    if (!hasMore) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting && hasMore && !loading) {
+            loadUsersPage(page, false);
+          }
+        });
+      },
+      { root: null, rootMargin: '0px', threshold: 1.0 }
+    );
+    const node = loadMoreRef.current;
+    if (node) observer.observe(node);
+    return () => {
+      if (node) observer.unobserve(node);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, hasMore, loading]);
 
   const toggleUserSelectOne = (userId) => {
     setSelectedUserIds((prev) =>
@@ -92,7 +160,8 @@ const UserDetails = () => {
   return (
     <div className="p-6 space-y-6 min-h-screen bg-gray-50">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-12">
+          <div className="flex items-center gap-4">
           <button
             onClick={() => navigate('/')}
             className="flex items-center gap-2 px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
@@ -101,6 +170,18 @@ const UserDetails = () => {
             <span>Back to Dashboard</span>
           </button>
           <h1 className="text-2xl font-bold text-gray-900">User details</h1>
+          </div>
+
+          <div className="relative min-w-96">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+        <input
+          type="text"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          placeholder="Search by name, email or phone..."
+          className="w-full max-w-md pl-9 pr-4 py-2 border border-gray-300 rounded-2xl bg-white text-gray-900 placeholder-gray-500 focus:ring-1 focus:ring-blue-500 outline-none"
+        />
+          </div>
         </div>
         <div className="flex items-center gap-2">
           {!userSelectionMode ? (
@@ -190,10 +271,15 @@ const UserDetails = () => {
           </div>
         )}
       </div>
+      {hasMore && (
+        <div ref={loadMoreRef} className="py-4 text-center text-sm text-gray-400">
+          Loading more...
+        </div>
+      )}
 
       {/* Delete users – password confirmation modal */}
       {showDeleteUserModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
+        <div className="fixed inset-0 top-[-50px] z-[60] flex items-center justify-center bg-black/60">
           <div className="bg-white rounded-xl shadow-xl p-6 max-w-md w-full mx-4">
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Delete selected users</h3>
             <p className="text-sm text-gray-600 mb-4">
