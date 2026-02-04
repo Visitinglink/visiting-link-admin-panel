@@ -228,6 +228,14 @@ export const createCard = async (req, res) => {
       // Don't fail the card creation if inquiry update fails
     }
 
+    // Create Details record for shareable details link (one per card)
+    try {
+      const Details = (await import("../models/Details.js")).default;
+      await Details.getOrCreateForCard(newCard._id);
+    } catch (detailsErr) {
+      console.warn("Failed to create details record:", detailsErr);
+    }
+
     res.status(201).json({
       success: true,
       message: "Card created successfully",
@@ -549,10 +557,7 @@ async function streamPdfFromUrl(catalogueUrl, res) {
   }
   const buffer = Buffer.from(await fetchRes.arrayBuffer());
   res.setHeader("Content-Type", "application/pdf");
-  res.setHeader(
-    "Content-Disposition",
-    'attachment; filename="catalogue.pdf"'
-  );
+  res.setHeader("Content-Disposition", 'attachment; filename="catalogue.pdf"');
   res.send(buffer);
 }
 
@@ -564,7 +569,9 @@ export const getCataloguePdf = async (req, res) => {
 
     const catalogueUrl = card?.data?.catalogue || card?.cardData?.catalogue;
     if (!catalogueUrl || typeof catalogueUrl !== "string") {
-      return res.status(404).json({ error: "Catalogue not found for this card" });
+      return res
+        .status(404)
+        .json({ error: "Catalogue not found for this card" });
     }
     await streamPdfFromUrl(catalogueUrl, res);
   } catch (err) {

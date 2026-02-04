@@ -9,10 +9,12 @@ import {
   AlertCircle,
   CheckCircle,
   ChevronDown,
+  Link2,
 } from "lucide-react";
 import { getCategories } from "../api/categories";
 import { createCard, updateCard, getCardById } from "../api/cards";
 import { getInquiryById } from "../api/inquiries";
+import { ensureDetailsToken, getDetailsForCard } from "../api/details";
 import { useToast } from "../contexts/ToastContext";
 import CardRenderer from "./CardRenderer";
 import CustomisedCardBuilder from "./CustomisedCardBuilder";
@@ -34,6 +36,8 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
   const [mediaOpen, setMediaOpen] = useState(false);
   const [mediaTargetField, setMediaTargetField] = useState(null);
   const [mediaDefaultTab, setMediaDefaultTab] = useState("image");
+  const [detailsUrl, setDetailsUrl] = useState(null);
+  const [detailsSubmitted, setDetailsSubmitted] = useState(false);
   // Persisted custom flag
   const [isCustom, setIsCustom] = useState(false);
   const [customizations, setCustomizations] = useState({});
@@ -255,6 +259,46 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
     if (resetData) {
       setCardData(getDefaultCardData(categoryId));
       setHiddenFields([]);
+    }
+  };
+
+  // Fetch details link info when card exists
+  useEffect(() => {
+    if (!inquiry?.cardId) {
+      setDetailsUrl(null);
+      setDetailsSubmitted(false);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await ensureDetailsToken(inquiry.cardId);
+        if (cancelled || !res?.data) return;
+        setDetailsUrl(res.data.detailsUrl || null);
+        setDetailsSubmitted(!!res.data.submittedAt);
+      } catch {
+        if (!cancelled) {
+          setDetailsUrl(null);
+          setDetailsSubmitted(false);
+        }
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [inquiry?.cardId]);
+
+  const handleCopyDetailsLink = async () => {
+    if (!inquiry?.cardId) return;
+    try {
+      const res = await ensureDetailsToken(inquiry.cardId);
+      const url = res?.data?.detailsUrl;
+      if (url) {
+        await navigator.clipboard.writeText(url);
+        showSuccess("Details link copied to clipboard");
+      } else {
+        showError("Could not get details link");
+      }
+    } catch (err) {
+      showError(err?.message || "Failed to get details link");
     }
   };
 
@@ -1918,6 +1962,15 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           >
             <Eye className="h-4 w-4" />
             <span>View Card</span>
+          </button>
+          <button
+            onClick={handleCopyDetailsLink}
+            disabled={!inquiry?.cardId}
+            className="flex items-center space-x-2 bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors duration-300 disabled:opacity-50 border border-gray-200"
+            title="Copy shareable link for client to fill details (no login)"
+          >
+            <Link2 className="h-4 w-4" />
+            <span>{detailsSubmitted ? "Details available" : "Details link"}</span>
           </button>
           <button
             onClick={handleSave}

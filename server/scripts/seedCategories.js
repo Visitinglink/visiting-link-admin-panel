@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
+import dotenv from "dotenv";
 import Category from "../models/Category.js";
+dotenv.config();
 
 // Updated categories data structure - only categories with corresponding card components
 const categoriesData = [
@@ -896,8 +898,7 @@ const categoriesData = [
 async function seedCategories() {
   try {
     // Connect to MongoDB
-    const mongoURI =
-      "mongodb+srv://harshlhagency:PeI4UI7rhKVn5GZC@lh-admin-panel.mujv4.mongodb.net/cardgen?retryWrites=true&w=majority&appName=LH-admin-panel";
+    const mongoURI = process.env.MONGO_URI;
     // console.log('🔌 Connecting to MongoDB:', mongoURI);
     await mongoose.connect(mongoURI);
     // console.log('✅ Connected to MongoDB successfully');
