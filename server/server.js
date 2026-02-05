@@ -10,7 +10,7 @@ const app = express();
 
 // Middlewares
 app.use(cors({
-  origin: ["https://teamserver.cloud", "https://www.visitinglink.com", "http://localhost:5173", "http://localhost:3000", "https://card-gen-landing-page.vercel.app"], // allowed domains
+  origin: ["https://teamserver.cloud", "https://www.visitinglink.com", "http://localhost:5173", "http://localhost:3000", "https://card-gen-landing-page.vercel.app", "http://localhost:5174"], // allowed domains
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   credentials: true,  // if you're using cookies or tokens
   allowedHeaders: ["Content-Type", "Authorization"],
@@ -24,7 +24,7 @@ app.use((req, res, next) => {
   res.setHeader('Cross-Origin-Embedder-Policy', 'unsafe-none');
   // Also set Access-Control-Allow-Origin explicitly for CORS
   const origin = req.headers.origin;
-  if (origin && ['http://localhost:5173', 'https://www.visitinglink.com', 'https://teamserver.cloud'].includes(origin)) {
+  if (origin && ['http://localhost:5173', 'http://localhost:5174', 'https://www.visitinglink.com', 'https://teamserver.cloud'].includes(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   }
   next();

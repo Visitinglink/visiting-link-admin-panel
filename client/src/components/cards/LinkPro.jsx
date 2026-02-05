@@ -592,13 +592,13 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   <img src="/share.svg" alt="Share" className="w-4 h-4" />
                   <span>Share Card</span>
                 </button>
-                <button
+                {/* <button
                   className="bg-[#234ec4] text-white px-4 py-2 rounded-xl text-[15px] flex items-center gap-3"
                   onClick={() => setIsApptOpen(true)}
                 >
                   <img src="/calender.svg" alt="Share" className="w-4 h-4" />
                   Book Appointment
-                </button>
+                </button> */}
               </div>
               <div className="flex items-center justify-center gap-4 absolute top-36">
                 {cardData.leftBgImage && (
@@ -1704,8 +1704,8 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               <p className="text-center text-white text-sm font-light mt-2">
                 I know You will forget this Contact, So Save this{" "}
               </p>
-              <div className="flex items-center justify-center gap-6 mt-8 w-[90%] mx-auto">
-                <button
+              <div className="flex items-center justify-center gap-6 mt-8 w-[90%] max-w-xl mx-auto">
+                {/* <button
                   className={`text-black font-semibold bg-white text-center rounded-lg px-4 py-2 flex items-center justify-center gap-2 w-full transition-all duration-300
           ${user?.isAdmin ||
                       user?.role === "admin" ||
@@ -1731,7 +1731,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     <><img src="/save-black.png" alt="Save" className="w-4 h-4 mb-1" /></>
                   )}
                   <span>{isCardSaved ? "Card Saved" : "Save in VisitingLink"}</span>
-                </button>
+                </button> */}
 
                 {cardData.website && (
                   <a
@@ -2399,13 +2399,13 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 <MessageCircle className="h-4 w-4" />
                 WhatsApp Business
               </button>
-              <button
+              {/* <button
                 className="bg-[#5483BC] text-white px-4 py-2 rounded-lg text-[12px] w-full flex items-center justify-center gap-2"
                 onClick={() => setIsApptOpen(true)}
               >
                 <Calendar className="h-4 w-4" />
                 Book Appointment
-              </button>
+              </button> */}
               <img
                 src="/link-pro-banner.png"
                 alt="Link Pro Banner"
@@ -2853,7 +2853,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 I know You will forget this Contact <br />
                 So Save this{" "}
               </p>
-              <button
+              {/* <button
                 className={`text-black font-semibold bg-white border-2 border-white text-center rounded-lg px-4 py-1.5 w-full mb-2 transition-all duration-300 mt-4 flex items-center justify-center gap-2
           ${user?.isAdmin ||
                     user?.role === "admin" ||
@@ -2879,14 +2879,14 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   <><img src="/save-black.png" alt="Save" className="w-4 h-4 mb-1" /></>
                 )}
                 <span>{isCardSaved ? "Card Saved" : "Save Contact"}</span>
-              </button>
+              </button> */}
 
               {cardData.website && (
                 <a
                   href={cardData.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-center text-white bg-gradient-to-r from-[#c7c3ff] to-[#4541C2] rounded-lg px-4 py-1.5 inline-block w-full mb-2 transition-all duration-300"
+                  className="mt-6 text-center text-white bg-gradient-to-r from-[#c7c3ff] to-[#4541C2] rounded-lg px-4 py-1.5 inline-block w-full mb-2 transition-all duration-300"
                 >
                   Visit Website
                 </a>
