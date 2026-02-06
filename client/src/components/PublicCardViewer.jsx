@@ -613,6 +613,8 @@ const PublicCardViewer = () => {
                     <a
                       href="https://wa.me/919236553585"
                       className="px-4 lg:px-6 py-2 rounded-[16px] bg-[#000000] border border-[#ffffff] text-white text-[14px] lg:text-base flex items-center gap-2 relative overflow-hidden group shine-btn"
+                      target="_blank"
+                      rel="noopener noreferrer"
                       style={{ WebkitTapHighlightColor: "transparent" }}
                     >
                       <span className="relative z-10">Get your own VisitingLink @10% Off</span>
