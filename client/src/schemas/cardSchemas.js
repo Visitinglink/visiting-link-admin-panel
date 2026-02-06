@@ -676,10 +676,10 @@ export const cardSchemas = {
       rightBgImage: { type: "image", label: "Right Background Image", required: false },
       logo: { type: "image", label: "Logo", required: false },
       CompanyName: { type: "text", label: "Company Name", required: true },
-      foundedYear: { type: "text", label: "Founded Year", required: false },
+      foundedYear: { type: "text", label: "Founded Year (Like 2020)", required: false },
       tagline: { type: "text", label: "Tagline", required: false },
 
-      heading:{type: "text", label: "Heading", required: false},
+      heading:{type: "text", label: "We Deals In", required: false},
       businessCategory:{type: "text", label: "Business Category", required: false},
      
 
@@ -817,7 +817,7 @@ export const cardSchemas = {
       },
 
       // Map Embed Link
-      mapEmbedLink: { type: "url", label: "Map Embed Link", required: false },
+      mapEmbedLink: { type: "url", label: "Google Map Link", required: false },
       // Headquarters
       headquarters: {
         type: "array",

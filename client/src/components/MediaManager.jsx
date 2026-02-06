@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import MediaUpload from './MediaUpload';
 import MediaLibrary from './MediaLibrary';
 
-const MediaManager = ({ isOpen, onClose, onSelect, defaultTab = 'image' }) => {
+const MediaManager = ({ isOpen, onClose, onSelect, defaultTab = 'image', multiSelect = false }) => {
   const [lastUploaded, setLastUploaded] = useState(null);
   const [currentFolder, setCurrentFolder] = useState('');
   
@@ -31,6 +31,7 @@ const MediaManager = ({ isOpen, onClose, onSelect, defaultTab = 'image' }) => {
               defaultTab={defaultTab}
               onFolderChange={setCurrentFolder}
               currentFolder={currentFolder}
+              multiSelect={multiSelect}
             />
           </div>
         </div>

@@ -12,7 +12,7 @@ const getFolderDepth = (folder = '') => {
   return parts.length > 0 ? parts.length - 1 : 0;
 };
 
-const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentFolder: propCurrentFolder }) => {
+const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentFolder: propCurrentFolder, multiSelect = false }) => {
   const { success: showSuccess, error: showError } = useToast();
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [items, setItems] = useState([]);
@@ -459,9 +459,20 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
               />
             </div>
             <div className="flex items-center gap-2">
+              {multiSelect && selectedItems.size > 0 && (
+                <button
+                  onClick={() => {
+                    const selected = items.filter((i) => selectedItems.has(i._id));
+                    if (onSelect && selected.length) onSelect(selected);
+                  }}
+                  className="px-4 py-2 bg-green-600 text-white rounded-md text-sm hover:bg-green-700 transition-colors shadow-sm"
+                >
+                  Use {selectedItems.size} selected
+                </button>
+              )}
               {selectedItems.size > 0 && (
                 <>
-                  <span className="text-sm text-gray-600 font-medium">{selectedItems.size} selected</span>
+                  {!multiSelect && <span className="text-sm text-gray-600 font-medium">{selectedItems.size} selected</span>}
                   <button
                     onClick={handleMassDelete}
                     className="px-4 py-2 bg-red-600 text-white rounded-md text-sm hover:bg-red-700 transition-colors shadow-sm"
@@ -529,7 +540,10 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
                   {/* Preview */}
                   <div
                     className="aspect-square bg-gray-100 cursor-pointer flex items-center justify-center"
-                    onClick={() => onSelect && onSelect(item)}
+                    onClick={() => {
+                      if (multiSelect) toggleSelect(item._id);
+                      else if (onSelect) onSelect(item);
+                    }}
                   >
                     {item.type === 'pdf' ? (
                       <div className="flex flex-col items-center justify-center px-2 text-center">
@@ -559,10 +573,13 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
                     {/* Actions */}
                     <div className="flex gap-1 mt-2">
                       <button
-                        onClick={() => onSelect && onSelect(item)}
+                        onClick={() => {
+                          if (multiSelect) onSelect && onSelect([item]);
+                          else onSelect && onSelect(item);
+                        }}
                         className="flex-1 px-2 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700"
                       >
-                        Select
+                        {multiSelect ? 'Use this' : 'Select'}
                       </button>
                       <button
                         onClick={() => setDeleteConfirm(item)}

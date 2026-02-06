@@ -39,6 +39,13 @@ app.use("/api", routes);
 // Error handling middleware (must be after routes)
 app.use((err, req, res, next) => {
   console.error("Error:", err);
+  // Multer file size limit (e.g. PDF or image too large)
+  if (err.code === "LIMIT_FILE_SIZE") {
+    return res.status(413).json({
+      success: false,
+      error: "File size must be 10 MB or less.",
+    });
+  }
   res.status(err.status || 500).json({
     success: false,
     error: err.message || "Internal server error"

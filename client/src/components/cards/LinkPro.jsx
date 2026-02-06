@@ -652,7 +652,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               <p className="text-2xl font-semibold">{getFieldValue("CompanyName", "Company Name")}</p>
               <div className="text-center">
                 <h3 className="text-[64px] leading-[1] font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] my-4 max-w-xl mx-auto">
-                  {cardData.heading}
+                  We Deals In <br /> {cardData.heading}
                 </h3>
 
                 <p className="text-2xl font-medium text-black mx-auto my-10"><span className="font-bold">BUSINES CATEGORY :</span> {cardData.businessCategory} </p>
@@ -1676,7 +1676,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 ) : null;
               })()}
 
-            <div className="px-4 pt-48 -mt-44 bg-gradient-to-b from-[#000000] via-[#000000] to-[#071828]">
+            <div className={`px-4 bg-gradient-to-b from-[#000000] via-[#000000] to-[#071828] ${isFieldHidden("youtubeVideo") ? "mt-0 pt-12" : "-mt-44 pt-48"}`}>
               {/* CTA Section */}
               {!isFieldHidden("ctaTitle") &&
                 (cardData.ctaTitle ||
@@ -1879,8 +1879,8 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               )}
               <p className="text-lg font-bold">{getFieldValue("CompanyName", "Company Name")}</p>
               <div className="text-center">
-                <h3 className="text-3xl leading-[1.1] font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-3 mt-4 px-4">
-                  {getFieldValue("heading", "Heading")}
+                <h3 className="text-3xl leading-[1.1] pb-1.5 font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-3 mt-4 px-4">
+                  We Deals In <br /> {getFieldValue("heading", "Heading")}
                 </h3>
                 {!isFieldHidden("tagline") && (
                   <p
@@ -1894,7 +1894,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 )}
               </div>
 
-              <div className="flex items-center justify-center gap-2 mt-3">
+              <div className="flex items-center justify-center gap-2 mt-4">
 
                 {!isFieldHidden("phoneNumber") && (
                   <a
@@ -2033,7 +2033,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                           href={btn.url || "#"}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`overflow-hidden flex flex-col items-center justify-center gap-2 px-4 py-1 text-white rounded-2xl transition-colors text-sm`}
+                          className={`overflow-hidden flex flex-col items-center justify-center gap-2 text-white rounded-2xl transition-colors text-sm`}
                         >
                           {btn.icon && (
                             <img
@@ -2808,7 +2808,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 ) : null;
               })()}
 
-            <div className="px-4 pt-36 -mt-28 bg-gradient-to-b from-[#000000] via-[#000000] to-[#071828]">
+            <div className={`px-4 bg-gradient-to-b from-[#000000] via-[#000000] to-[#071828] ${isFieldHidden("youtubeVideo") ? "mt-0 pt-12" : "-mt-28 pt-36"}`}>
               {/* CTA Section */}
               {!isFieldHidden("ctaTitle") &&
                 (cardData.ctaTitle ||

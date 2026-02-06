@@ -36,6 +36,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
   const [mediaOpen, setMediaOpen] = useState(false);
   const [mediaTargetField, setMediaTargetField] = useState(null);
   const [mediaDefaultTab, setMediaDefaultTab] = useState("image");
+  const [mediaMultiSelect, setMediaMultiSelect] = useState(false);
   const [detailsUrl, setDetailsUrl] = useState(null);
   const [detailsSubmitted, setDetailsSubmitted] = useState(false);
   // Persisted custom flag
@@ -456,9 +457,10 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
     );
   };
 
-  const openMediaForField = (fieldName, defaultTab = "image") => {
+  const openMediaForField = (fieldName, defaultTab = "image", options = {}) => {
     setMediaTargetField(fieldName);
     setMediaDefaultTab(defaultTab || "image");
+    setMediaMultiSelect(options?.multiSelect ?? false);
     setMediaOpen(true);
   };
 
@@ -466,6 +468,43 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
 
   const handleMediaSelect = (media) => {
     if (mediaTargetField) {
+      // Multi-select: media is an array of items with .url
+      if (Array.isArray(media) && media.length > 0) {
+        const urls = media.map((m) => m.url);
+        if (mediaTargetField === "galleryImages") {
+          handleFieldChange("galleryImages", [...(cardData.galleryImages || []), ...urls]);
+          setMediaOpen(false);
+          setMediaTargetField(null);
+          setMediaMultiSelect(false);
+          return;
+        }
+        if (mediaTargetField === "ourClients") {
+          setCardData((prev) => ({
+            ...prev,
+            ourClients: [...(prev.ourClients || []), ...urls.map((url) => ({ image: url }))],
+          }));
+          setMediaOpen(false);
+          setMediaTargetField(null);
+          setMediaMultiSelect(false);
+          return;
+        }
+        const galleryMatch = mediaTargetField.match(/^galleryCategories\[(\d+)\]\.images$/);
+        if (galleryMatch) {
+          const idx = parseInt(galleryMatch[1], 10);
+          setCardData((prev) => {
+            const cats = [...(prev.galleryCategories || [])];
+            if (!cats[idx]) return prev;
+            const newImages = urls.map((url) => ({ image: url }));
+            cats[idx] = { ...cats[idx], images: newImages };
+            return { ...prev, galleryCategories: cats };
+          });
+          setMediaOpen(false);
+          setMediaTargetField(null);
+          setMediaMultiSelect(false);
+          return;
+        }
+      }
+
       // Special handling: catalogue should store a direct URL string, not an array
       if (mediaTargetField === "catalogue") {
         handleFieldChange("catalogue", media.url);
@@ -1435,14 +1474,20 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => openMediaForField(fieldName, "image")}
+                    onClick={() =>
+                      openMediaForField(fieldName, "image", {
+                        multiSelect: fieldName === "galleryImages",
+                      })
+                    }
                     className={`flex items-center gap-2 px-3 py-2 rounded-lg ${isHidden
                       ? "bg-gray-400 text-gray-600"
                       : "bg-purple-600 text-white hover:bg-purple-700"
                       }`}
                   >
                     <Plus className="h-4 w-4" />
-                    Add {fieldConfig.label}
+                    {fieldName === "galleryImages"
+                      ? "Select gallery images"
+                      : `Add ${fieldConfig.label}`}
                   </button>
                 </div>
               )}
@@ -1679,29 +1724,48 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                                         )
                                       )}
                                     </div>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        const defaultNested = {};
-                                        Object.keys(
-                                          subConfig.itemSchema
-                                        ).forEach((k) => {
-                                          defaultNested[k] = "";
-                                        });
-                                        addNestedArrayItem(
-                                          fieldName,
-                                          idx,
-                                          subField,
-                                          defaultNested
-                                        );
-                                      }}
-                                      className={`px-3 py-1 rounded text-xs ${isHidden
-                                        ? "bg-gray-400 text-gray-600"
-                                        : "bg-blue-600 text-white hover:bg-blue-700"
-                                        }`}
-                                    >
-                                      Add {subConfig.label}
-                                    </button>
+                                    <div className="flex flex-wrap gap-2 mt-2">
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const defaultNested = {};
+                                          Object.keys(
+                                            subConfig.itemSchema
+                                          ).forEach((k) => {
+                                            defaultNested[k] = "";
+                                          });
+                                          addNestedArrayItem(
+                                            fieldName,
+                                            idx,
+                                            subField,
+                                            defaultNested
+                                          );
+                                        }}
+                                        className={`px-3 py-1 rounded text-xs ${isHidden
+                                          ? "bg-gray-400 text-gray-600"
+                                          : "bg-blue-600 text-white hover:bg-blue-700"
+                                          }`}
+                                      >
+                                        Add {subConfig.label}
+                                      </button>
+                                      {fieldName === "galleryCategories" && subField === "images" && (
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setMediaTargetField(`${fieldName}[${idx}].${subField}`);
+                                            setMediaDefaultTab("image");
+                                            setMediaMultiSelect(true);
+                                            setMediaOpen(true);
+                                          }}
+                                          className={`px-3 py-1 rounded text-xs ${isHidden
+                                            ? "bg-gray-400 text-gray-600"
+                                            : "bg-purple-600 text-white hover:bg-purple-700"
+                                            }`}
+                                        >
+                                          Select images for this category
+                                        </button>
+                                      )}
+                                    </div>
                                   </div>
                                 ) : subConfig.type === "textarea" ? (
                                   <textarea
@@ -1800,23 +1864,38 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                         </div>
                       </div>
                     ))}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const defaultItem = {};
-                      Object.keys(fieldConfig.itemSchema).forEach((key) => {
-                        defaultItem[key] = "";
-                      });
-                      addArrayItem(fieldName, defaultItem);
-                    }}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm ${isHidden
-                      ? "bg-gray-400 text-gray-600"
-                      : "bg-blue-600 text-white hover:bg-blue-700"
-                      }`}
-                  >
-                    <Plus className="h-4 w-4" />
-                    Add {fieldConfig.label}
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const defaultItem = {};
+                        Object.keys(fieldConfig.itemSchema).forEach((key) => {
+                          defaultItem[key] = "";
+                        });
+                        addArrayItem(fieldName, defaultItem);
+                      }}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm ${isHidden
+                        ? "bg-gray-400 text-gray-600"
+                        : "bg-blue-600 text-white hover:bg-blue-700"
+                        }`}
+                    >
+                      <Plus className="h-4 w-4" />
+                      Add {fieldConfig.label}
+                    </button>
+                    {fieldName === "ourClients" && (
+                      <button
+                        type="button"
+                        onClick={() => openMediaForField("ourClients", "image", { multiSelect: true })}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm ${isHidden
+                          ? "bg-gray-400 text-gray-600"
+                          : "bg-purple-600 text-white hover:bg-purple-700"
+                          }`}
+                      >
+                        <Plus className="h-4 w-4" />
+                        Select client images
+                      </button>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
@@ -2179,9 +2258,14 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
       {mediaOpen && (
         <MediaManager
           isOpen={mediaOpen}
-          onClose={() => setMediaOpen(false)}
+          onClose={() => {
+            setMediaOpen(false);
+            setMediaTargetField(null);
+            setMediaMultiSelect(false);
+          }}
           onSelect={handleMediaSelect}
           defaultTab={mediaDefaultTab}
+          multiSelect={mediaMultiSelect}
         />
       )}
     </div>
