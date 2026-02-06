@@ -1156,7 +1156,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                                     className="w-[6rem]"
                                   />
                                   <div>
-                                    <h5 className="font-semibold text-gray-900 mb-2 text-xl">
+                                    <h5 className="font-semibold text-gray-900 mb-2 text-xl leading-[1.25]">
                                       {hq.city || "City"}
                                     </h5>
                                     <p className="text-[12px] text-[#151213] mb-3 leading-[1.15]">
@@ -1887,12 +1887,12 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               )}
               <p className="text-lg font-bold">{getFieldValue("CompanyName", "Company Name")}</p>
               <div className="text-center">
-                <h3 className="text-3xl leading-[1.1] pb-1.5 font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-3 mt-4 px-4">
+                <h3 className="text-3xl leading-[1.1] pb-1.5 font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-4 mt-4 px-4">
                   We Deals In <br /> {getFieldValue("heading", "Heading")}
                 </h3>
                 {!isFieldHidden("tagline") && (
                   <p
-                    className={`text-[10px] leading-tight px-20 ${isFieldEmpty("tagline")
+                    className={`text-[13px] leading-tight px-12 ${isFieldEmpty("tagline")
                       ? "text-gray-400 italic"
                       : "text-gray-600"
                       }`}
@@ -2426,7 +2426,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               Array.isArray(cardData.ourClients) &&
               cardData.ourClients.length > 0 && (
                 <div className="my-6 px-6 mt-12">
-                  <h4 className="text-xl font-bold leading-[1.25] text-black mb-6 gap-2 text-center px-4">
+                  <h4 className="text-xl font-bold leading-[1.25] text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-6 gap-2 text-center px-4">
                     Our Valuable Clients we worked With
                   </h4>
                   {(() => {
@@ -2436,7 +2436,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     const secondRow = clients.slice(mid);
 
                     return (
-                      <div className="space-y-2">
+                      <div className="space-y-2 my-10">
                         {/* First row */}
                         <div className="flex overflow-x-auto gap-3 pb-1 scrollbar-hide">
                           {firstRow.map((client, idx) => (
@@ -2652,7 +2652,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                           className="w-20"
                         />
                         <div>
-                          <h5 className="font-semibold text-lg text-gray-900 mb-1">
+                          <h5 className="font-semibold text-lg text-gray-900 mb-1 leading-[1.1]">
                             {hq.city || "City"}
                           </h5>
                           <p className="text-[10px] text-gray-700 mb-2 leading-[1.15]">
@@ -2894,7 +2894,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   href={cardData.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-6 text-center text-white bg-gradient-to-r from-[#c7c3ff] to-[#4541C2] rounded-lg px-4 py-1.5 inline-block w-full mb-2 transition-all duration-300"
+                  className="mt-6 text-center text-white bg-gradient-to-r from-[#c7c3ff] to-[#4541C2] rounded-lg px-4 py-1.5 w-full mb-4 transition-all duration-300 max-w-72 mx-auto flex items-center justify-center"
                 >
                   Visit Website
                 </a>
@@ -2903,7 +2903,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               <button
                 type="button"
                 onClick={handleDownloadVCard}
-                className="text-black font-semibold bg-white border-2 text-center rounded-lg px-4 w-full mb-2 transition-all duration-300 flex items-center justify-center gap-1"
+                className="text-black font-semibold bg-white border-2 text-center rounded-lg px-4 w-full mb-2 transition-all duration-300 flex items-center justify-center gap-1 max-w-72 mx-auto"
               >
                 <Lottie animationData={downloadAnimation} loop={true} className="max-w-10 max-h-10" />
                 Download Contact
