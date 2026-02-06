@@ -570,7 +570,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       }}
                     />
                   </button>
-                  <span className="text-xs text-black">Like</span>
+                  <span className="text-xs text-black -mt-3">Like</span>
                 </div>
                 <a href={`https://wa.me/${getFieldValue(
                   "whatsappNumber",
@@ -651,7 +651,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
 
               <p className="text-2xl font-semibold">{getFieldValue("CompanyName", "Company Name")}</p>
               <div className="text-center">
-                <h3 className="text-[64px] leading-[1] font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] my-4 max-w-xl mx-auto">
+                <h3 className="text-[64px] leading-[1] pb-2 font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] my-4 max-w-xl mx-auto">
                   We Deals In <br /> {cardData.heading}
                 </h3>
 
@@ -1792,10 +1792,18 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
         <>
           {/* MobileView */}
           <div className="bg-[#ffffff] border-0 w-[24rem] mx-auto shadow-2xl overflow-hidden">
-            <div className="text-center py-3 bg-black text-white">
-              <p className="text-[10px]">
-                <span className="font-semibold">No app required </span>, works everywhere | Save and Secure Contact
-              </p>
+            <div className="text-center py-2 bg-black text-white">
+              <a
+                      href="https://wa.me/919236553585"
+                      className="px-8 rounded-[16px] bg-[#000000] border border-[#00FF11] text-white text-[10px] lg:text-base flex items-center gap-2 relative overflow-hidden group shine-btn max-w-fit mx-auto"
+                      style={{ WebkitTapHighlightColor: "transparent" }}
+                    >
+                      <span className="relative z-10 text-center mx-auto text-[12px] italic">Get your card @10% Off</span>
+                      <span
+                        className="shine-glass"
+                        aria-hidden="true"
+                      ></span>
+                    </a>
             </div>
             <div className="w-full flex items-center justify-between mt-6 gap-2 px-6">
               <div className="relative">
@@ -1804,7 +1812,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     <button
                       type="button"
                       onClick={handleToggleLike}
-                      className="flex items-center justify-center min-w-10 min-h-10"
+                      className="flex items-center justify-center min-w-12 min-h-12"
                     >
                       <Lottie
                         lottieRef={likeLottieRef}
@@ -1824,7 +1832,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                         }}
                       />
                     </button>
-                    <span className="text-xs text-black">Like</span>
+                    <span className="text-xs text-black -mt-2">Like</span>
                   </div>
                   <a href={`https://wa.me/${getFieldValue(
                     "whatsappNumber",

@@ -600,7 +600,7 @@ const PublicCardViewer = () => {
                 <div className="absolute inset-0 flex items-end justify-center px-4 pb-10 lg:pb-14 z-[99]">
                   <div className="flex flex-col items-center justify-end gap-3 lg:gap-4">
 
-                    <button
+                    {/* <button
                       onClick={() => {
                         setShowSavePrompt(false);
                         handleSaveCard();
@@ -609,7 +609,19 @@ const PublicCardViewer = () => {
                     >
                       <img src="/save-blue.png" alt="Save" className="w-4 h-4 mb-1" />
                       Save this card
-                    </button>
+                    </button> */}
+                    <a
+                      href="https://wa.me/919236553585"
+                      className="px-4 lg:px-6 py-2 rounded-[16px] bg-[#000000] border border-[#ffffff] text-white text-[14px] lg:text-base flex items-center gap-2 relative overflow-hidden group shine-btn"
+                      style={{ WebkitTapHighlightColor: "transparent" }}
+                    >
+                      <span className="relative z-10">Get your own VisitingLink @10% Off</span>
+                      <span
+                        className="shine-glass"
+                        aria-hidden="true"
+                      ></span>
+                    </a>
+
 
                     <button
                       onClick={handleDownloadVCard}

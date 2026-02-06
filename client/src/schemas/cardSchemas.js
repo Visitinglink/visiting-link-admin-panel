@@ -696,7 +696,7 @@ export const cardSchemas = {
       // Social Links
       socialLinks: {
         type: "object",
-        label: "Social Links",
+        label: "Social Media Links",
         schema: {
           instagram: { type: "url", label: "Instagram URL", required: false },
           linkedin: { type: "url", label: "LinkedIn URL", required: false },
@@ -710,7 +710,7 @@ export const cardSchemas = {
       },
       socialCustomButtons: {
         type: "array",
-        label: "Custom Social Buttons",
+        label: "Other Social Media Links",
         itemSchema: {
           icon: { type: "image", label: "Button Icon", required: false },
           text: { type: "text", label: "Button Text", required: false },
@@ -722,7 +722,7 @@ export const cardSchemas = {
       // Shop Links
       shopLinks: {
         type: "array",
-        label: "Shop Links",
+        label: "Shop Links (Like Flipkart, Amazon, etc.)",
         itemSchema: {
           icon: { type: "image", label: "Shop Icon", required: false },
           label: { type: "text", label: "Shop Name", required: true },
@@ -745,7 +745,7 @@ export const cardSchemas = {
       // Our Numbers
       ourNumbers: {
         type: "array",
-        label: "Our Numbers",
+        label: "What we have done",
         itemSchema: {
           icon: { type: "image", label: "Icon", required: false },
           number: { type: "text", label: "Number", required: true },
@@ -759,7 +759,7 @@ export const cardSchemas = {
       founderName: { type: "text", label: "Founder Name", required: false },
       founderDescription: {
         type: "textarea",
-        label: "Founder Description",
+        label: "Founder Designation (Like Founder, CEO, etc.)",
         required: false,
       },
       founderMessage: {
@@ -805,7 +805,7 @@ export const cardSchemas = {
 
       // Banner
       banner: { type: "image", label: "Banner Image", required: false },
-      bannerLink: { type: "url", label: "Banner Link", required: false },
+      bannerLink: { type: "url", label: "Banner Link (Like https://www.google.com)", required: false },
 
       whyChooseUs: {
         type: "array",
@@ -889,18 +889,87 @@ export const cardSchemas = {
         required: false,
       },
       // CTA
-      ctaTitle: { type: "text", label: "CTA Title", required: false },
-      ctaSubtitle: { type: "text", label: "CTA Subtitle", required: false },
-      buttons: {
-        type: "array",
-        label: "Buttons",
-        itemSchema: {
-          label: { type: "text", label: "Button Label", required: true },
-          url: { type: "url", label: "Button URL", required: true },
-        },
-        required: false,
-      },
+      ctaTitle: { type: "text", label: "Text (Ready to Join us)", required: false },
+      ctaSubtitle: { type: "text", label: "Heading (Contact Us Today)", required: false },
     },
+    sections: [
+      {
+        id: "ImageSection",
+        label: "Images (Logo, Background Images, Catalogue)",
+        fields: [ "logo", "leftBgImage", "rightBgImage", "catalogue"],
+      },
+      {
+        id: "companyDetails",
+        label: "Company details",
+        fields: ["CompanyName", "foundedYear", "tagline", "heading", "businessCategory"],
+      },
+      {
+        id: "contactDetails",
+        label: "Contact details",
+        fields: ["email", "phoneNumber", "whatsappNumber", "website"],
+      },
+      {
+        id: "SocialLinks",
+        label: "Social Media and other Links",
+        fields: ["socialLinks", "socialCustomButtons", "shopLinks"],
+      },
+      {
+        id: "FounderDetails",
+        label: "Founder details",
+        fields: ["founderImage", "founderName", "founderDescription", "founderMessage", "vission", "companyInfo"],
+      },
+      {
+        id: "OurNumbers",
+        label: "What we have done",
+        fields: ["ourNumbers"],
+      },
+      {
+        id: "OurServices",
+        label: "Our Services",
+        fields: ["ourServices"],
+      },
+      {
+        id: "OurProducts",
+        label: "Our Products",
+        fields: ["ourProducts"],
+      },
+      
+      {
+        id: "OurClients",
+        label: "Our Clients",
+        fields: ["ourClients"],
+      },
+      {
+        id: "Testimonials",
+        label: "Testimonials",
+        fields: ["testimonials"],
+      },
+      {
+        id: "WhyChooseUs",
+        label: "Why Choose Us",
+        fields: ["whyChooseUs"],
+      },
+      {
+        id: "GalleryImages",
+        label: "Gallery Images",
+        fields: ["galleryCategories"],
+      },
+      {
+        id: "MapEmbedLink",
+        label: "Google Map Link",
+        fields: ["mapEmbedLink", "headquarters"],
+      },
+      {
+        id: "YouTube And AppLinks",
+        label: "YouTube And App Links",
+        fields: ["appStoreUrl", "playStoreUrl", "youtubeVideo"],
+      },
+      {
+        id: "CTA",
+        label: "Botton heading and Text",
+        fields: ["ctaTitle", "ctaSubtitle"],
+      },
+    ],
   },
 };
 

@@ -29,6 +29,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
   const [cardData, setCardData] = useState({});
   const [hiddenFields, setHiddenFields] = useState([]);
   const [collapsedFields, setCollapsedFields] = useState({});
+  const [collapsedSections, setCollapsedSections] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -891,10 +892,11 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
     return cardSchemas[selectedCategory];
   };
 
-  const renderField = (fieldName, fieldConfig) => {
+  const renderField = (fieldName, fieldConfig, options = {}) => {
     const isHidden = hiddenFields.includes(fieldName);
     const value = cardData[fieldName];
-    const isCollapsed = !!collapsedFields?.[fieldName];
+    const noFieldCollapse = options.noFieldCollapse === true;
+    const isCollapsed = noFieldCollapse ? false : !!collapsedFields?.[fieldName];
 
     switch (fieldConfig.type) {
       case "text":
@@ -913,17 +915,19 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => toggleFieldCollapse(fieldName)}
-                    className="text-gray-500 hover:text-gray-700"
-                    aria-label={isCollapsed ? "Expand field" : "Collapse field"}
-                  >
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
-                        }`}
-                    />
-                  </button>
+                  {!noFieldCollapse && (
+                    <button
+                      type="button"
+                      onClick={() => toggleFieldCollapse(fieldName)}
+                      className="text-gray-500 hover:text-gray-700"
+                      aria-label={isCollapsed ? "Expand field" : "Collapse field"}
+                    >
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                          }`}
+                      />
+                    </button>
+                  )}
                   <label
                     className={`block text-base font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
                       }`}
@@ -994,6 +998,37 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           );
         }
 
+        // Compact layout for section fields (cleaner, no per-field card)
+        if (noFieldCollapse) {
+          return (
+            <div key={fieldName} className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  className={`text-sm font-medium ${isHidden ? "text-gray-400" : "text-gray-700"}`}
+                >
+                  {fieldConfig.label}
+                  {fieldConfig.required && <span className="text-red-500 ml-0.5">*</span>}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => toggleFieldVisibility(fieldName)}
+                  className="p-1 rounded text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                  title={isHidden ? "Show on card" : "Hide from card"}
+                >
+                  {isHidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              <input
+                type={fieldConfig.type}
+                value={value || ""}
+                onChange={(e) => handleFieldChange(fieldName, e.target.value)}
+                placeholder={fieldConfig.label}
+                className={`w-full px-3 py-2 text-sm border border-gray-200 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-400 ${isHidden ? "bg-gray-50 text-gray-500" : "bg-white"}`}
+              />
+            </div>
+          );
+        }
+
         return (
           <div
             key={fieldName}
@@ -1004,17 +1039,19 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => toggleFieldCollapse(fieldName)}
-                  className="text-gray-500 hover:text-gray-700"
-                  aria-label={isCollapsed ? "Expand field" : "Collapse field"}
-                >
-                  <ChevronDown
-                    className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
-                      }`}
-                  />
-                </button>
+                {!noFieldCollapse && (
+                  <button
+                    type="button"
+                    onClick={() => toggleFieldCollapse(fieldName)}
+                    className="text-gray-500 hover:text-gray-700"
+                    aria-label={isCollapsed ? "Expand field" : "Collapse field"}
+                  >
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                        }`}
+                    />
+                  </button>
+                )}
                 <label
                   className={`block text-base font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
                     }`}
@@ -1074,17 +1111,19 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => toggleFieldCollapse(fieldName)}
-                  className="text-gray-500 hover:text-gray-700"
-                  aria-label={isCollapsed ? "Expand field" : "Collapse field"}
-                >
-                  <ChevronDown
-                    className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
-                      }`}
-                  />
-                </button>
+                {!noFieldCollapse && (
+                  <button
+                    type="button"
+                    onClick={() => toggleFieldCollapse(fieldName)}
+                    className="text-gray-500 hover:text-gray-700"
+                    aria-label={isCollapsed ? "Expand field" : "Collapse field"}
+                  >
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                        }`}
+                    />
+                  </button>
+                )}
                 <label
                   className={`block text-sm font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
                     }`}
@@ -1144,17 +1183,19 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => toggleFieldCollapse(fieldName)}
-                  className="text-gray-500 hover:text-gray-700"
-                  aria-label={isCollapsed ? "Expand field" : "Collapse field"}
-                >
-                  <ChevronDown
-                    className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
-                      }`}
-                  />
-                </button>
+                {!noFieldCollapse && (
+                  <button
+                    type="button"
+                    onClick={() => toggleFieldCollapse(fieldName)}
+                    className="text-gray-500 hover:text-gray-700"
+                    aria-label={isCollapsed ? "Expand field" : "Collapse field"}
+                  >
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                        }`}
+                    />
+                  </button>
+                )}
                 <label
                   className={`block text-base font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
                     }`}
@@ -1232,17 +1273,19 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => toggleFieldCollapse(fieldName)}
-                  className="text-gray-500 hover:text-gray-700"
-                  aria-label={isCollapsed ? "Expand field" : "Collapse field"}
-                >
-                  <ChevronDown
-                    className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
-                      }`}
-                  />
-                </button>
+                {!noFieldCollapse && (
+                  <button
+                    type="button"
+                    onClick={() => toggleFieldCollapse(fieldName)}
+                    className="text-gray-500 hover:text-gray-700"
+                    aria-label={isCollapsed ? "Expand field" : "Collapse field"}
+                  >
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                        }`}
+                    />
+                  </button>
+                )}
                 <label
                   className={`block text-base font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
                     }`}
@@ -1308,17 +1351,19 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => toggleFieldCollapse(fieldName)}
-                    className="text-gray-500 hover:text-gray-700"
-                    aria-label={isCollapsed ? "Expand field" : "Collapse field"}
-                  >
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
-                        }`}
-                    />
-                  </button>
+                  {!noFieldCollapse && (
+                    <button
+                      type="button"
+                      onClick={() => toggleFieldCollapse(fieldName)}
+                      className="text-gray-500 hover:text-gray-700"
+                      aria-label={isCollapsed ? "Expand field" : "Collapse field"}
+                    >
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                          }`}
+                      />
+                    </button>
+                  )}
                   <label
                     className={`block text-base font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
                       }`}
@@ -1407,17 +1452,19 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => toggleFieldCollapse(fieldName)}
-                    className="text-gray-500 hover:text-gray-700"
-                    aria-label={isCollapsed ? "Expand field" : "Collapse field"}
-                  >
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
-                        }`}
-                    />
-                  </button>
+                  {!noFieldCollapse && (
+                    <button
+                      type="button"
+                      onClick={() => toggleFieldCollapse(fieldName)}
+                      className="text-gray-500 hover:text-gray-700"
+                      aria-label={isCollapsed ? "Expand field" : "Collapse field"}
+                    >
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                          }`}
+                      />
+                    </button>
+                  )}
                   <label
                     className={`block text-base font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
                       }`}
@@ -1507,17 +1554,19 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => toggleFieldCollapse(fieldName)}
-                    className="text-gray-500 hover:text-gray-700"
-                    aria-label={isCollapsed ? "Expand field" : "Collapse field"}
-                  >
-                    <ChevronDown
-                      className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
-                        }`}
-                    />
-                  </button>
+                  {!noFieldCollapse && (
+                    <button
+                      type="button"
+                      onClick={() => toggleFieldCollapse(fieldName)}
+                      className="text-gray-500 hover:text-gray-700"
+                      aria-label={isCollapsed ? "Expand field" : "Collapse field"}
+                    >
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                          }`}
+                      />
+                    </button>
+                  )}
                   <label
                     className={`block text-base font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
                       }`}
@@ -1915,17 +1964,19 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => toggleFieldCollapse(fieldName)}
-                  className="text-gray-500 hover:text-gray-700"
-                  aria-label={isCollapsed ? "Expand field" : "Collapse field"}
-                >
-                  <ChevronDown
-                    className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
-                      }`}
-                  />
-                </button>
+                {!noFieldCollapse && (
+                  <button
+                    type="button"
+                    onClick={() => toggleFieldCollapse(fieldName)}
+                    className="text-gray-500 hover:text-gray-700"
+                    aria-label={isCollapsed ? "Expand field" : "Collapse field"}
+                  >
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${isCollapsed ? "-rotate-90" : "rotate-0"
+                        }`}
+                    />
+                  </button>
+                )}
                 <label
                   className={`block text-base font-medium ${isHidden ? "text-gray-500" : "text-gray-700"
                     }`}
@@ -2187,8 +2238,64 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                 Card Fields
               </h3>
               <div className="space-y-4">
-                {Object.entries(schema.fields).map(([fieldName, fieldConfig]) =>
-                  renderField(fieldName, fieldConfig)
+                {schema.sections && schema.sections.length > 0 ? (
+                  <>
+                    {schema.sections.map((section) => {
+                      const isCollapsed = collapsedSections[section.id];
+                      return (
+                        <div
+                          key={section.id}
+                          className="rounded-xl border border-gray-200 bg-white overflow-hidden shadow-sm"
+                        >
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCollapsedSections((prev) => ({
+                                ...prev,
+                                [section.id]: !prev[section.id],
+                              }))
+                            }
+                            className="w-full flex items-center justify-between px-5 py-3.5 text-left font-medium text-gray-900 bg-gray-50/80 hover:bg-gray-100/80 border-b border-gray-100 transition-colors"
+                          >
+                            <span className="text-[15px]">{section.label}</span>
+                            <ChevronDown
+                              className={`h-5 w-5 text-gray-400 transition-transform duration-200 ${isCollapsed ? "-rotate-90" : ""}`}
+                            />
+                          </button>
+                          {!isCollapsed && (
+                            <div className="p-5 bg-white grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+                              {(section.fields || []).map((fieldName) => {
+                                const fieldConfig = schema.fields[fieldName];
+                                if (!fieldConfig) return null;
+                                return renderField(fieldName, fieldConfig, { noFieldCollapse: true });
+                              })}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                    <div className="mt-6 pt-2 border-t border-gray-100">
+                      <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-4">
+                        More fields
+                      </p>
+                      <div className="space-y-4">
+                        {Object.entries(schema.fields)
+                          .filter(([fieldName]) => {
+                            const inSection = (schema.sections || []).some((s) =>
+                              (s.fields || []).includes(fieldName)
+                            );
+                            return !inSection;
+                          })
+                          .map(([fieldName, fieldConfig]) =>
+                            renderField(fieldName, fieldConfig, { noFieldCollapse: true })
+                          )}
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  Object.entries(schema.fields).map(([fieldName, fieldConfig]) =>
+                    renderField(fieldName, fieldConfig)
+                  )
                 )}
               </div>
             </div>

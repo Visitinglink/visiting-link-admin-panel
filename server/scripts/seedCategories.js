@@ -677,8 +677,16 @@ const categoriesData = [
           "Comprehensive business card layout with services, products, and portfolio",
         fields: [
           { name: "customCardData", type: "object", label: "Custom Card Data" },
-          { name: "leftBgImage", type: "image", label: "Left Background Image" },
-          { name: "rightBgImage", type: "image", label: "Right Background Image" },
+          {
+            name: "leftBgImage",
+            type: "image",
+            label: "Left Background Image",
+          },
+          {
+            name: "rightBgImage",
+            type: "image",
+            label: "Right Background Image",
+          },
           { name: "logo", type: "image", label: "Logo" },
           {
             name: "CompanyName",
@@ -689,7 +697,11 @@ const categoriesData = [
           { name: "foundedYear", type: "text", label: "Founded Year" },
           { name: "tagline", type: "text", label: "Tagline" },
           { name: "heading", type: "text", label: "Heading" },
-          { name: "businessCategory", type: "text", label: "Business Category" },
+          {
+            name: "businessCategory",
+            type: "text",
+            label: "Business Category",
+          },
           { name: "email", type: "email", label: "Email" },
           { name: "phoneNumber", type: "tel", label: "Phone Number" },
           { name: "whatsappNumber", type: "tel", label: "Whatsapp Number" },
