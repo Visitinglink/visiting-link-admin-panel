@@ -631,17 +631,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     <Lottie
                       lottieRef={verifiedLottieRef}
                       animationData={verifiedAnimation}
-                      loop={false}
-                      onDOMLoaded={() => {
-                        const inst = verifiedLottieRef.current;
-                        const anim = inst?.animationItem;
-                        if (!anim) return;
-                        const total = anim.totalFrames || 0;
-                        if (total > 0) {
-                          const half = total / 2;
-                          anim.playSegments([0, half], true);
-                        }
-                      }}
+                      loop={true}
                     />
                     {/* <img src="/verified.png" alt="Logo" className="w-14 h-14" /> */}
                   </div>
@@ -1873,17 +1863,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 <Lottie
                   lottieRef={verifiedLottieRef}
                   animationData={verifiedAnimation}
-                  loop={false}
-                  onDOMLoaded={() => {
-                    const inst = verifiedLottieRef.current;
-                    const anim = inst?.animationItem;
-                    if (!anim) return;
-                    const total = anim.totalFrames || 0;
-                    if (total > 0) {
-                      const half = total / 2;
-                      anim.playSegments([0, half], true);
-                    }
-                  }}
+                  loop={true}
                 />
                 {/* <img src="/verified.png" alt="Logo" className="w-10 h-10" /> */}
               </div>
