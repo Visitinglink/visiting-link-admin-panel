@@ -7,7 +7,10 @@ const FOLDERS = {
   image: 'images',
   background: 'backgrounds',
   pdf: 'pdfs',
+  video: 'videos',
 };
+
+const MEDIA_TYPES = ['icon', 'image', 'background', 'pdf', 'video'];
 
 function fileBufferHash(buffer) {
   return crypto.createHash('sha256').update(buffer).digest('hex');
@@ -16,10 +19,10 @@ function fileBufferHash(buffer) {
 export const uploadMedia = async (req, res) => {
   try {
     const { type, customFolder } = req.body;
-    if (!type || !['icon', 'image', 'background', 'pdf'].includes(type)) {
+    if (!type || !MEDIA_TYPES.includes(type)) {
       return res
         .status(400)
-        .json({ error: 'Invalid type. Use icon, image, background, or pdf.' });
+        .json({ error: 'Invalid type. Use icon, image, background, pdf, or video.' });
     }
     if (!req.file) {
       return res.status(400).json({ error: 'No file uploaded' });
@@ -38,8 +41,8 @@ export const uploadMedia = async (req, res) => {
     const duplicate = await Media.findOne({ hash });
     if (duplicate) {
       try {
-        // Verify the resource still exists on Cloudinary
-        await cloudinary.api.resource(duplicate.publicId);
+        // Verify the resource still exists on Cloudinary (pass resource_type for video)
+        await cloudinary.api.resource(duplicate.publicId, duplicate.type === 'video' ? { resource_type: 'video' } : {});
         // If exists, return duplicate
         return res.status(200).json({ duplicate: true, media: duplicate });
       } catch (e) {
@@ -52,7 +55,7 @@ export const uploadMedia = async (req, res) => {
     // If so, we'll create a new database entry for it
     let existingCloudinaryResource = null;
     try {
-      existingCloudinaryResource = await cloudinary.api.resource(publicId);
+      existingCloudinaryResource = await cloudinary.api.resource(publicId, type === 'video' ? { resource_type: 'video' } : {});
     } catch (e) {
       // File doesn't exist in Cloudinary, proceed with upload
     }
@@ -69,8 +72,8 @@ export const uploadMedia = async (req, res) => {
           {
             folder: cloudinaryFolder,
             public_id: publicId,
-            // Use raw resource type for PDFs, image for everything else
-            resource_type: type === 'pdf' ? 'raw' : 'image',
+            // Use raw for PDFs, video for video, image for the rest
+            resource_type: type === 'pdf' ? 'raw' : type === 'video' ? 'video' : 'image',
           },
           (error, result) => {
             if (error) {
@@ -115,7 +118,7 @@ export const listMedia = async (req, res) => {
     if (
       !folder &&
       type &&
-      ['icon', 'image', 'background', 'pdf'].includes(type)
+      MEDIA_TYPES.includes(type)
     ) {
       filter.type = type;
     }
@@ -150,10 +153,10 @@ export const deleteMedia = async (req, res) => {
 export const uploadMultipleMedia = async (req, res) => {
   try {
     const { type, customFolder } = req.body;
-    if (!type || !['icon', 'image', 'background', 'pdf'].includes(type)) {
+    if (!type || !MEDIA_TYPES.includes(type)) {
       return res
         .status(400)
-        .json({ error: 'Invalid type. Use icon, image, background, or pdf.' });
+        .json({ error: 'Invalid type. Use icon, image, background, pdf, or video.' });
     }
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ error: 'No files uploaded' });
@@ -179,7 +182,7 @@ export const uploadMultipleMedia = async (req, res) => {
         let result;
         if (duplicate) {
           try {
-            await cloudinary.api.resource(duplicate.publicId);
+            await cloudinary.api.resource(duplicate.publicId, duplicate.type === 'video' ? { resource_type: 'video' } : {});
             result = { public_id: duplicate.publicId, secure_url: duplicate.url, bytes: duplicate.bytes, width: duplicate.width, height: duplicate.height, format: duplicate.format };
             results.push({ duplicate: true, media: duplicate });
             continue;
@@ -190,7 +193,7 @@ export const uploadMultipleMedia = async (req, res) => {
 
         let existingCloudinaryResource = null;
         try {
-          existingCloudinaryResource = await cloudinary.api.resource(publicId);
+          existingCloudinaryResource = await cloudinary.api.resource(publicId, type === 'video' ? { resource_type: 'video' } : {});
         } catch (e) {}
 
         if (existingCloudinaryResource) {
@@ -201,7 +204,7 @@ export const uploadMultipleMedia = async (req, res) => {
               {
                 folder: cloudinaryFolder,
                 public_id: publicId,
-                resource_type: type === 'pdf' ? 'raw' : 'image',
+                resource_type: type === 'pdf' ? 'raw' : type === 'video' ? 'video' : 'image',
               },
               (error, result) => {
                 if (error) reject(error);

@@ -1576,10 +1576,12 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
 
             {/* Gallery Images Section */}
             {!isFieldHidden("galleryImages") &&
-              Array.isArray(cardData.galleryImages) &&
-              cardData.galleryImages.length > 0 &&
+              (Array.isArray(cardData.galleryImages) && cardData.galleryImages.length > 0 ||
+                (Array.isArray(cardData.galleryCategories) && cardData.galleryCategories.some(
+                  (cat) => cat && Array.isArray(cat.images) && cat.images.length > 0
+                ))) &&
               (() => {
-                const galleryCategories = Array.isArray(cardData.galleryCategories)
+                let galleryCategories = Array.isArray(cardData.galleryCategories)
                   ? cardData.galleryCategories.filter(
                     (cat) =>
                       cat &&
@@ -1587,6 +1589,13 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       cat.images.length > 0
                   )
                   : [];
+                // Fallback: show gallery from flat galleryImages when no categories
+                if (galleryCategories.length === 0 && Array.isArray(cardData.galleryImages) && cardData.galleryImages.length > 0) {
+                  galleryCategories = [{
+                    category: "Gallery",
+                    images: cardData.galleryImages.map((url) => ({ image: typeof url === "string" ? url : url?.url || url?.image })),
+                  }].filter((cat) => cat.images.some((img) => img.image));
+                }
 
                 if (galleryCategories.length === 0) return null;
 
@@ -2123,7 +2132,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                     {cardData.ourNumbers.map((item, idx) => (
                       <div
                         key={idx}
-                        className="text-left border border-black rounded-2xl px-3 py-3"
+                        className="text-left border border-gray-400 rounded-2xl px-3 py-3"
                       >
                         {item.icon && (
                           <div className="w-8 h-8 mb-2 flex items-center justify-center">
@@ -2486,7 +2495,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
             {!isFieldHidden("testimonials") &&
               Array.isArray(cardData.testimonials) &&
               cardData.testimonials.length > 0 && (
-                <div className="mb-6 pt-4 px-6">
+                <div className={`mb-6 pt-4 px-6 ${cardData.ourClients.length > 1 ? "mt-0" : "mt-12"}`}>
                   <div className="relative">
                     {/* Left Arrow */}
                     {cardData.testimonials.length > 1 && (
@@ -2543,6 +2552,25 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                                 <p className="font-medium text-xs text-gray-900">
                                   {testimonial.name || "Customer"}
                                 </p>
+                                {testimonial.rating && (
+                                  <div className="flex items-center gap-0.5">
+                                    {(() => {
+                                      const ratingValue =
+                                        Number(testimonial.rating) || 0;
+                                      return Array.from({ length: 5 }).map(
+                                        (_, i) => (
+                                          <Star
+                                            key={i}
+                                            className={`h-3 w-3 ${i < ratingValue
+                                              ? "text-yellow-400 fill-yellow-400"
+                                              : "text-gray-300"
+                                              }`}
+                                          />
+                                        )
+                                      );
+                                    })()}
+                                  </div>
+                                )}
                               </div>
                             </div>
                           </div>
@@ -2599,14 +2627,14 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   <h4 className="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-8 text-center">
                     Why Choose Us ?
                   </h4>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4">
                     {cardData.whyChooseUs.map((item, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center justify-start gap-2"
+                        className="flex items-start justify-start gap-2"
                       >
                         <span className="bg-[#2196F3] text-white rounded-full p-1 inline-block">
-                          <Check className="h-3 w-3" />
+                          <Check className="h-2 w-2" />
                         </span>
                         {/* <h5 className="font-semibold text-gray-900 mb-1">{item.title}</h5> */}
                         <p className="text-[11px] text-black font-medium">
@@ -2679,10 +2707,12 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
 
             {/* Gallery Images Section (Mobile) */}
             {!isFieldHidden("galleryImages") &&
-              Array.isArray(cardData.galleryImages) &&
-              cardData.galleryImages.length > 0 &&
+              (Array.isArray(cardData.galleryImages) && cardData.galleryImages.length > 0 ||
+                (Array.isArray(cardData.galleryCategories) && cardData.galleryCategories.some(
+                  (cat) => cat && Array.isArray(cat.images) && cat.images.length > 0
+                ))) &&
               (() => {
-                const galleryCategories = Array.isArray(cardData.galleryCategories)
+                let galleryCategories = Array.isArray(cardData.galleryCategories)
                   ? cardData.galleryCategories.filter(
                     (cat) =>
                       cat &&
@@ -2690,6 +2720,13 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       cat.images.length > 0
                   )
                   : [];
+                // Fallback: show gallery from flat galleryImages when no categories
+                if (galleryCategories.length === 0 && Array.isArray(cardData.galleryImages) && cardData.galleryImages.length > 0) {
+                  galleryCategories = [{
+                    category: "Gallery",
+                    images: cardData.galleryImages.map((url) => ({ image: typeof url === "string" ? url : url?.url || url?.image })),
+                  }].filter((cat) => cat.images.some((img) => img.image));
+                }
 
                 if (galleryCategories.length === 0) return null;
 
@@ -2854,14 +2891,13 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   </div>
                 )}
 
-              <p className="text-center text-white text-sm font-semibold">
+              {/* <p className="text-center text-white text-sm font-semibold">
                 This is Digital Business card
                 <br /> To get more info Contact us{" "}
-              </p>
+              </p> */}
 
-              <p className="text-center text-white text-xs font-light mt-4">
-                I know You will forget this Contact <br />
-                So Save this{" "}
+              <p className="text-center text-white text-xs font-light mt-4 px-6">
+              I know you might forget this contact, so <br /> Download, Import, and Save It in your contacts.
               </p>
               {/* <button
                 className={`text-black font-semibold bg-white border-2 border-white text-center rounded-lg px-4 py-1.5 w-full mb-2 transition-all duration-300 mt-4 flex items-center justify-center gap-2
@@ -2905,7 +2941,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               <button
                 type="button"
                 onClick={handleDownloadVCard}
-                className="text-black font-semibold bg-white border-2 text-center rounded-lg px-4 w-full mb-2 transition-all duration-300 flex items-center justify-center gap-1 max-w-72 mx-auto"
+                className={`text-black font-semibold bg-white border-2 text-center rounded-lg px-4 w-full mb-2 transition-all duration-300 flex items-center justify-center gap-1 max-w-72 mx-auto ${cardData.website ? "mt-0" : "mt-6"}`}
               >
                 <Lottie animationData={downloadAnimation} loop={true} className="max-w-10 max-h-10" />
                 Download Contact

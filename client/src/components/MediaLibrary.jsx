@@ -326,6 +326,12 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
             >
               PDFs
             </button>
+            <button
+              className={`flex-1 px-2 py-1.5 text-xs rounded transition-colors ${activeTab === 'video' ? 'bg-blue-600 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+              onClick={() => { setActiveTab('video'); setCurrentFolder(''); handleFolderChange(''); }}
+            >
+              Videos
+            </button>
           </div>
         </div>
 
@@ -549,6 +555,15 @@ const MediaLibrary = ({ onSelect, defaultTab = 'image', onFolderChange, currentF
                       <div className="flex flex-col items-center justify-center px-2 text-center">
                         <div className="mb-1 text-xs font-semibold text-red-600">
                           PDF
+                        </div>
+                        <div className="text-[10px] text-gray-700 break-words">
+                          {item.name}
+                        </div>
+                      </div>
+                    ) : item.type === 'video' ? (
+                      <div className="flex flex-col items-center justify-center px-2 text-center">
+                        <div className="mb-1 text-xs font-semibold text-blue-600">
+                          Video
                         </div>
                         <div className="text-[10px] text-gray-700 break-words">
                           {item.name}

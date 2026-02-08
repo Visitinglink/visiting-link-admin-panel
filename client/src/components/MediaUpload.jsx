@@ -22,9 +22,9 @@ const MediaUpload = ({ onUploaded, defaultType = 'image', currentFolder = '' }) 
     // Add new files to existing ones
     const newFiles = [...files, ...selectedFiles];
 
-    // Only create image previews for image-like types
+    // Previews for images; PDF/video show name/placeholder only
     const newPreviews =
-      type === 'pdf'
+      type === 'pdf' || type === 'video'
         ? previews
         : [
           ...previews,
@@ -34,7 +34,6 @@ const MediaUpload = ({ onUploaded, defaultType = 'image', currentFolder = '' }) 
     setFiles(newFiles);
     setPreviews(newPreviews);
 
-    // Reset file input to allow selecting the same file again if needed
     e.target.value = '';
   };
 
@@ -116,6 +115,7 @@ const MediaUpload = ({ onUploaded, defaultType = 'image', currentFolder = '' }) 
           <option value="image">Image</option>
           <option value="background">Background</option>
           <option value="pdf">PDF</option>
+          <option value="video">Video</option>
         </select>
         <input
           type="text"
@@ -126,7 +126,13 @@ const MediaUpload = ({ onUploaded, defaultType = 'image', currentFolder = '' }) 
         />
         <input
           type="file"
-          accept={type === 'pdf' ? 'application/pdf' : 'image/*,.gif,image/gif'}
+          accept={
+            type === 'pdf'
+              ? 'application/pdf'
+              : type === 'video'
+                ? 'video/*'
+                : 'image/*,.gif,image/gif,image/avif,image/png,image/svg+xml,.avif,.png,.svg'
+          }
           onChange={handleFileChange}
           multiple
           className="text-sm"
@@ -141,7 +147,7 @@ const MediaUpload = ({ onUploaded, defaultType = 'image', currentFolder = '' }) 
       </div>
       {files.length > 0 && (
         <>
-          {type === 'pdf' ? (
+          {type === 'pdf' || type === 'video' ? (
             <div className="max-h-32 overflow-y-auto space-y-1 text-xs text-gray-700">
               {files.map((file, idx) => (
                 <div

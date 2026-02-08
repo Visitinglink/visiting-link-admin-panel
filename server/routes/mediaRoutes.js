@@ -4,8 +4,9 @@ import { protect } from '../middleware/authMiddleware.js';
 import { uploadMedia, listMedia, deleteMedia, uploadMultipleMedia, deleteMultipleMedia, renameFolder } from '../controllers/mediaController.js';
 
 const router = express.Router();
+// 10MB for images/pdf; use uploadMultiple for video (100MB)
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
-const uploadMultiple = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
+const uploadMultiple = multer({ storage: multer.memoryStorage(), limits: { fileSize: 100 * 1024 * 1024 } });
 
 router.get('/', protect, listMedia);
 router.post('/upload', protect, upload.single('file'), uploadMedia);

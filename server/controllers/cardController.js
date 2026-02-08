@@ -547,7 +547,7 @@ export const updateLikeCount = async (req, res) => {
   }
 };
 
-// Helper: fetch a URL and return PDF with correct headers (used by both catalogue endpoints)
+// Helper: fetch a URL and return PDF with correct headers so it always downloads as PDF
 async function streamPdfFromUrl(catalogueUrl, res) {
   const fetchRes = await fetch(catalogueUrl);
   if (!fetchRes.ok) {
@@ -558,6 +558,8 @@ async function streamPdfFromUrl(catalogueUrl, res) {
   const buffer = Buffer.from(await fetchRes.arrayBuffer());
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader("Content-Disposition", 'attachment; filename="catalogue.pdf"');
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Cache-Control", "private, no-cache");
   res.send(buffer);
 }
 

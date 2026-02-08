@@ -498,7 +498,7 @@ const PublicCardViewer = () => {
               </span>
             </button> */}
           </div>
-          <div className="flex justify-center items-center w-full h-full pt-6 bg-[#C0ECD7]">
+          <div className="flex justify-center items-center w-full h-full lg:pt-2 bg-[#C0ECD7]">
             <div className="w-fit relative">
               {/* <button
                 onClick={handleShare}
@@ -617,7 +617,8 @@ const PublicCardViewer = () => {
                       rel="noopener noreferrer"
                       style={{ WebkitTapHighlightColor: "transparent" }}
                     >
-                      <span className="relative z-10">Get your own VisitingLink @10% Off</span>
+                      {/* <img src="/save-blue.png" alt="Save" className="w-4 h-4 mb-1" /> */}
+                      <span className="relative z-10">Get your Link at 10% Off</span>
                       <span
                         className="shine-glass"
                         aria-hidden="true"
