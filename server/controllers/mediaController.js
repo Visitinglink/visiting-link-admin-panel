@@ -16,6 +16,23 @@ function fileBufferHash(buffer) {
   return crypto.createHash('sha256').update(buffer).digest('hex');
 }
 
+/** Derive Cloudinary resource_type from file mimetype so video/PDF never get sent as image */
+function getResourceTypeFromMimetype(mimetype) {
+  if (!mimetype) return 'image';
+  const m = mimetype.toLowerCase();
+  if (m.startsWith('video/')) return 'video';
+  if (m === 'application/pdf') return 'raw';
+  return 'image';
+}
+
+/** Effective media type for DB/folder: use file type for video/PDF so tabs work correctly */
+function getEffectiveType(mimetype, requestedType) {
+  const resourceType = getResourceTypeFromMimetype(mimetype);
+  if (resourceType === 'video') return 'video';
+  if (resourceType === 'raw') return 'pdf';
+  return requestedType;
+}
+
 export const uploadMedia = async (req, res) => {
   try {
     const { type, customFolder } = req.body;
@@ -28,8 +45,12 @@ export const uploadMedia = async (req, res) => {
       return res.status(400).json({ error: 'No file uploaded' });
     }
 
-    // Compute Cloudinary folder (kept per type), but store a global folder label in DB
-    const baseFolder = FOLDERS[type];
+    const mimetype = req.file.mimetype || '';
+    const resourceType = getResourceTypeFromMimetype(mimetype);
+    const effectiveType = getEffectiveType(mimetype, type);
+
+    // Compute Cloudinary folder from effective type (so video/PDF go to correct folder)
+    const baseFolder = FOLDERS[effectiveType];
     const custom = (customFolder || '').trim();
     const cloudinaryFolder = custom ? `${baseFolder}/${custom}` : baseFolder;
     const timestamp = Date.now();
@@ -52,10 +73,9 @@ export const uploadMedia = async (req, res) => {
     }
 
     // Check if file exists in Cloudinary but not in database (was previously deleted)
-    // If so, we'll create a new database entry for it
     let existingCloudinaryResource = null;
     try {
-      existingCloudinaryResource = await cloudinary.api.resource(publicId, type === 'video' ? { resource_type: 'video' } : {});
+      existingCloudinaryResource = await cloudinary.api.resource(publicId, resourceType === 'video' ? { resource_type: 'video' } : {});
     } catch (e) {
       // File doesn't exist in Cloudinary, proceed with upload
     }
@@ -63,17 +83,15 @@ export const uploadMedia = async (req, res) => {
     let result;
     
     if (existingCloudinaryResource) {
-      // File already exists in Cloudinary, use existing resource
       result = existingCloudinaryResource;
     } else {
-      // Upload new file to Cloudinary
+      // Upload: use resource_type from file mimetype so video/GIF/PDF are handled correctly
       result = await new Promise((resolve, reject) => {
         const uploadStream = cloudinary.uploader.upload_stream(
           {
             folder: cloudinaryFolder,
             public_id: publicId,
-            // Use raw for PDFs, video for video, image for the rest
-            resource_type: type === 'pdf' ? 'raw' : type === 'video' ? 'video' : 'image',
+            resource_type: resourceType,
           },
           (error, result) => {
             if (error) {
@@ -84,14 +102,13 @@ export const uploadMedia = async (req, res) => {
           }
         );
 
-        // Write the file buffer into the upload stream
         uploadStream.end(req.file.buffer);
       });
     }
 
-    // Save to database (creates new entry even if file existed in Cloudinary)
+    // Save to database with effective type (video/pdf/image) so tabs and listing work
     const media = await Media.create({
-      type,
+      type: effectiveType,
       name: baseName,
       publicId: result.public_id,
       url: result.secure_url,
@@ -162,19 +179,23 @@ export const uploadMultipleMedia = async (req, res) => {
       return res.status(400).json({ error: 'No files uploaded' });
     }
 
-    const baseFolder = FOLDERS[type];
     const custom = (customFolder || '').trim();
-    const cloudinaryFolder = custom ? `${baseFolder}/${custom}` : baseFolder;
 
     const results = [];
     const errors = [];
 
     for (const file of req.files) {
       try {
+        const mimetype = file.mimetype || '';
+        const resourceType = getResourceTypeFromMimetype(mimetype);
+        const effectiveType = getEffectiveType(mimetype, type);
+        const baseFolder = FOLDERS[effectiveType];
+        const cloudinaryFolderFile = custom ? `${baseFolder}/${custom}` : baseFolder;
+
         const timestamp = Date.now();
         const originalName = file.originalname.replace(/\s+/g, '-').toLowerCase();
         const baseName = originalName.replace(/\.[^.]+$/, '');
-        const publicId = `${cloudinaryFolder}/${baseName}-${timestamp}`;
+        const publicId = `${cloudinaryFolderFile}/${baseName}-${timestamp}`;
 
         const hash = fileBufferHash(file.buffer);
         const duplicate = await Media.findOne({ hash });
@@ -193,7 +214,7 @@ export const uploadMultipleMedia = async (req, res) => {
 
         let existingCloudinaryResource = null;
         try {
-          existingCloudinaryResource = await cloudinary.api.resource(publicId, type === 'video' ? { resource_type: 'video' } : {});
+          existingCloudinaryResource = await cloudinary.api.resource(publicId, resourceType === 'video' ? { resource_type: 'video' } : {});
         } catch (e) {}
 
         if (existingCloudinaryResource) {
@@ -202,9 +223,9 @@ export const uploadMultipleMedia = async (req, res) => {
           result = await new Promise((resolve, reject) => {
             const uploadStream = cloudinary.uploader.upload_stream(
               {
-                folder: cloudinaryFolder,
+                folder: cloudinaryFolderFile,
                 public_id: publicId,
-                resource_type: type === 'pdf' ? 'raw' : type === 'video' ? 'video' : 'image',
+                resource_type: resourceType,
               },
               (error, result) => {
                 if (error) reject(error);
@@ -216,7 +237,7 @@ export const uploadMultipleMedia = async (req, res) => {
         }
 
         const media = await Media.create({
-          type,
+          type: effectiveType,
           name: baseName,
           publicId: result.public_id,
           url: result.secure_url,
