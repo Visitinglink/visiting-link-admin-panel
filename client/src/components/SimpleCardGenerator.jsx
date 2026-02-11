@@ -2241,7 +2241,7 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                 {schema.sections && schema.sections.length > 0 ? (
                   <>
                     {schema.sections.map((section) => {
-                      const isCollapsed = collapsedSections[section.id];
+                      const isCollapsed = collapsedSections[section.id] ?? true;
                       return (
                         <div
                           key={section.id}
@@ -2250,10 +2250,13 @@ const SimpleCardGenerator = ({ inquiryId, onBack, onCardGenerated }) => {
                           <button
                             type="button"
                             onClick={() =>
-                              setCollapsedSections((prev) => ({
-                                ...prev,
-                                [section.id]: !prev[section.id],
-                              }))
+                              setCollapsedSections((prev) => {
+                                const current = prev[section.id] ?? true;
+                                return {
+                                  ...prev,
+                                  [section.id]: !current,
+                                };
+                              })
                             }
                             className="w-full flex items-center justify-between px-5 py-3.5 text-left font-medium text-gray-900 bg-gray-50/80 hover:bg-gray-100/80 border-b border-gray-100 transition-colors"
                           >
