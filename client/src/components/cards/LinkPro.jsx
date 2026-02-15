@@ -1793,13 +1793,13 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
           <div className="bg-[#ffffff] border-0 w-[24rem] mx-auto shadow-2xl overflow-hidden">
             <div className="text-center py-2.5 bg-black text-white">
               <a
-                      href="https://wa.me/919236553585"
+                      href="https://bundelkhandexpo.com/visitor-pass"
                       className="px-10 py-1 rounded-[16px] bg-[#000000] border border-[#00FF11] text-white text-[10px] lg:text-base flex items-center gap-2 relative overflow-hidden group shine-btn max-w-fit mx-auto"
                       style={{ WebkitTapHighlightColor: "transparent" }}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      <span className="relative z-10 text-center mx-auto text-[12px] italic">Get your card @10% Off</span>
+                      <span className="relative z-10 text-center mx-auto text-[12px] italic">Get you free vistor passes</span>
                       <span
                         className="shine-glass"
                         aria-hidden="true"

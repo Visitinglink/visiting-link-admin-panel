@@ -611,14 +611,14 @@ const PublicCardViewer = () => {
                       Save this card
                     </button> */}
                     <a
-                      href="https://wa.me/919236553585"
+                      href="https://bundelkhandexpo.com/visitor-pass"
                       className="px-4 lg:px-6 py-2 rounded-[16px] bg-[#000000] border border-[#ffffff] text-white text-[14px] lg:text-base flex items-center gap-2 relative overflow-hidden group shine-btn"
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{ WebkitTapHighlightColor: "transparent" }}
                     >
                       {/* <img src="/save-blue.png" alt="Save" className="w-4 h-4 mb-1" /> */}
-                      <span className="relative z-10">Get your Link at 10% Off</span>
+                      <span className="relative z-10">Get you free vistor passes</span>
                       <span
                         className="shine-glass"
                         aria-hidden="true"
