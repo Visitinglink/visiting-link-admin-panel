@@ -642,7 +642,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               <p className="text-2xl font-semibold">{getFieldValue("CompanyName", "Company Name")}</p>
               <div className="text-center">
                 <h3 className="text-[64px] leading-[1] pb-2 font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] my-4 max-w-xl mx-auto">
-                  We Deals In <br /> {cardData.heading}
+                  {cardData.heading}
                 </h3>
 
                 <p className="text-2xl font-medium text-black mx-auto my-10"><span className="font-bold">BUSINES CATEGORY :</span> {cardData.businessCategory} </p>
@@ -933,7 +933,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               {cardData.vission && (
                 <div className="py-2 px-4 flex items-center justify-center gap-4 w-[90%] mx-auto mt-20 mb-12 relative z-10">
                   <div className="text-[32px] leading-[1.25] font-bold text-black min-w-48">
-                    Vission <br /> & Mission
+                    Vision <br /> & Mission
                     <div className="h-[6px] w-12 bg-black mt-1 rounded-full"></div>
                   </div>
                   <p className="text-[16px] leading-[1.45] text-black">{cardData.vission}</p>
@@ -1879,7 +1879,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
               <p className="text-lg font-bold">{getFieldValue("CompanyName", "Company Name")}</p>
               <div className="text-center">
                 <h3 className="text-3xl leading-[1.1] pb-1.5 font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#151213] to-[#524EDA] mb-4 mt-4 px-4">
-                  We Deals In <br /> {getFieldValue("heading", "Heading")}
+                  {getFieldValue("heading", "Heading")}
                 </h3>
                 {!isFieldHidden("tagline") && (
                   <p
@@ -2218,7 +2218,7 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                   {cardData.vission && (
                     <div className="pt-8 pb-6 px-6 bg-gradient-to-b from-[#0A66C2] to-[#0866FF] rounded-3xl flex items-center justify-center gap-4">
                       <p className="text-[14px] font-semibold text-white">
-                        Vission
+                        Vision
                       </p>
                       <p className="text-[10px] text-white">
                         {cardData.vission}
