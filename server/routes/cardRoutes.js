@@ -14,6 +14,7 @@ import {
   updateShareCount,
   updateDownloadCount,
   updateLikeCount,
+  trackShopLinkClick,
   getCataloguePdf,
   getCataloguePdfByUrl,
 } from "../controllers/cardController.js";
@@ -32,6 +33,7 @@ router.post("/:id/view", updateViewCount); // Update view count for a card
 router.post("/:id/share", updateShareCount); // Update share count for a card
 router.post("/:id/download", updateDownloadCount); // Update download (vcf) count for a card
 router.post("/:id/like", updateLikeCount); // Update like count for a card
+router.post("/:id/shoplink-click", trackShopLinkClick); // Track shop link click
 
 // Protected routes (auth required)
 router.post("/", protect, createCard); // Create new card

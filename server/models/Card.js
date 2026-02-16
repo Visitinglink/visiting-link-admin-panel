@@ -201,6 +201,7 @@ const cardSchema = new mongoose.Schema(
     shares: { type: Number, default: 0 },
     saves: { type: Number, default: 0 },
     downloads: { type: Number, default: 0 },
+    shopLinkClicks: { type: Map, of: Number, default: () => new Map() }, // Track clicks per shop name: { "amazon": 50, "flipkart": 45 }
     lastViewed: Date,
 
     // Legacy fields for backward compatibility

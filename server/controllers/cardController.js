@@ -51,13 +51,13 @@ export const getCardById = async (req, res) => {
 export const getCardBySubmissionId = async (req, res) => {
   try {
     const { submissionId } = req.params;
-    console.log("Looking for card with submissionId:", submissionId);
+    // console.log("Looking for card with submissionId:", submissionId);
 
     const card = await Card.findOne({ submissionId }).populate("submissionId");
-    console.log("Found card:", card ? "Yes" : "No");
+    // console.log("Found card:", card ? "Yes" : "No");
 
     if (!card) {
-      console.log("No card found for submissionId:", submissionId);
+      // console.log("No card found for submissionId:", submissionId);
       return res
         .status(404)
         .json({ error: "No customized card found for this submission" });
@@ -74,13 +74,13 @@ export const getCardBySubmissionId = async (req, res) => {
 export const getCardByClientId = async (req, res) => {
   try {
     const { clientId } = req.params;
-    console.log("Looking for card with clientId:", clientId);
+    // console.log("Looking for card with clientId:", clientId);
 
     const card = await Card.findOne({ clientId }).populate("clientId");
-    console.log("Found card:", card ? "Yes" : "No");
+    // console.log("Found card:", card ? "Yes" : "No");
 
     if (!card) {
-      console.log("No card found for clientId:", clientId);
+      // console.log("No card found for clientId:", clientId);
       return res
         .status(404)
         .json({ error: "No generated card found for this inquiry" });
@@ -149,9 +149,9 @@ export const createCard = async (req, res) => {
 
     // Process and validate card data using the new validation system
     if (process.env.DEBUG === "true") {
-      console.log("Processing card data:", data);
-      console.log("Template fields:", template.fields);
-      console.log("Hidden fields:", hiddenFields);
+      // console.log("Processing card data:", data);
+      // console.log("Template fields:", template.fields);
+      // console.log("Hidden fields:", hiddenFields);
     }
 
     const validation = isCustomCard
@@ -159,7 +159,7 @@ export const createCard = async (req, res) => {
       : dataValidator.processCardData(data, template, hiddenFields);
 
     if (process.env.DEBUG === "true") {
-      console.log("Validation result:", validation);
+      // console.log("Validation result:", validation);
     }
 
     if (!validation.isValid) {
@@ -191,14 +191,14 @@ export const createCard = async (req, res) => {
     };
 
     if (process.env.DEBUG === "true") {
-      console.log("Creating card with data:", cardDataToSave);
+      // console.log("Creating card with data:", cardDataToSave);
     }
 
     const newCard = new Card(cardDataToSave);
     await newCard.save();
 
     if (process.env.DEBUG === "true") {
-      console.log("Card created successfully with ID:", newCard._id);
+      // console.log("Card created successfully with ID:", newCard._id);
     }
 
     // Generate QR code for the new card
@@ -543,6 +543,49 @@ export const updateLikeCount = async (req, res) => {
     });
   } catch (err) {
     console.error("Update like count error:", err);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+// @desc    Track shop link click for a card
+// @route   POST /api/cards/:id/shoplink-click
+// @access  Public
+export const trackShopLinkClick = async (req, res) => {
+  try {
+    const { shopName } = req.body;
+    
+    if (!shopName || typeof shopName !== "string") {
+      return res.status(400).json({ error: "shopName is required" });
+    }
+
+    const card = await Card.findById(req.params.id);
+    if (!card) {
+      return res.status(404).json({ error: "Card not found" });
+    }
+
+    // Initialize shopLinkClicks if it doesn't exist or is not a Map
+    if (!card.shopLinkClicks || !(card.shopLinkClicks instanceof Map)) {
+      card.shopLinkClicks = new Map();
+    }
+
+    // Increment click count for this shop
+    const currentClicks = card.shopLinkClicks.get(shopName) || 0;
+    card.shopLinkClicks.set(shopName, currentClicks + 1);
+
+    await card.save();
+
+    // Convert Map to object for response
+    const clicksObject = {};
+    card.shopLinkClicks.forEach((value, key) => {
+      clicksObject[key] = value;
+    });
+
+    res.json({
+      success: true,
+      shopLinkClicks: clicksObject,
+    });
+  } catch (err) {
+    console.error("Track shop link click error:", err);
     res.status(500).json({ error: err.message });
   }
 };

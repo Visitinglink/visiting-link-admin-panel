@@ -391,6 +391,24 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
     }
   };
 
+  const handleShopLinkClick = async (shopUrl, shopName) => {
+    const effectiveCardId = cardId || cardData?._id || cardData?.cardId;
+    
+    // Track the click (best-effort, don't block navigation)
+    if (effectiveCardId && shopName) {
+      fetch(`/api/cards/${effectiveCardId}/shoplink-click`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ shopName }),
+      }).catch(() => {
+        // ignore analytics errors
+      });
+    }
+    
+    // Open the shop link
+    window.open(shopUrl, "_blank", "noopener,noreferrer");
+  };
+
   const getFieldValue = (fieldName, fallback = "Not provided") => {
     const value = cardData[fieldName];
     if (typeof value === "object" && value !== null && !Array.isArray(value)) {
@@ -843,6 +861,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                           <a
                             key={idx}
                             href={shop.url}
+                            onClick={(e) => {
+                              e.preventDefault();
+                              handleShopLinkClick(shop.url, shop.label || shop.shopname || `shop-${idx}`);
+                            }}
                             target="_blank"
                             rel="noopener noreferrer"
                             className={`overflow-hidden flex flex-col items-center justify-center gap-1 w-[110px] h-[110px] shrink-0 text-white rounded-2xl transition-colors text-[10px] font-semibold
@@ -2063,6 +2085,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                       <a
                         key={idx}
                         href={shop.url}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleShopLinkClick(shop.url, shop.label || shop.shopname || `shop-${idx}`);
+                        }}
                         target="_blank"
                         rel="noopener noreferrer"
                         className={`overflow-hidden flex flex-col items-center justify-center text-white rounded-2xl transition-colors text-[8px] font-medium
@@ -2394,10 +2420,10 @@ const LinkPro = ({ cardData, hiddenFields = [], cardId }) => {
                 <DownloadIcon className="h-4 w-4" />
                 Save in contact library{" "}
               </button>
-              <button className="bg-[#5DB36B] text-white px-4 py-2 rounded-lg text-[12px] w-full my-2 flex items-center justify-center gap-2">
+              <a href={`https://wa.me/${getFieldValue("whatsappNumber", "")}`} target="_blank" rel="noopener noreferrer" className="bg-[#5DB36B] text-white px-4 py-2 rounded-lg text-[12px] w-full my-2 flex items-center justify-center gap-2">
                 <MessageCircle className="h-4 w-4" />
                 WhatsApp Business
-              </button>
+              </a>
               {/* <button
                 className="bg-[#5483BC] text-white px-4 py-2 rounded-lg text-[12px] w-full flex items-center justify-center gap-2"
                 onClick={() => setIsApptOpen(true)}
