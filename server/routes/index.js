@@ -11,6 +11,7 @@ import adminRoutes from "./adminRoutes.js";
 import paymentRoutes from "./paymentRoutes.js";
 import contactRoutes from "./contactRoutes.js";
 import detailsRoutes from "./detailsRoutes.js";
+import expoRoutes from "./expoRoutes.js";
 
 const router = express.Router();
 
@@ -26,5 +27,6 @@ router.use("/admins", adminRoutes);
 router.use("/payment", paymentRoutes);
 router.use("/contacts", contactRoutes);
 router.use("/details", detailsRoutes);
+router.use("/expo", expoRoutes);
 
 export default router;
