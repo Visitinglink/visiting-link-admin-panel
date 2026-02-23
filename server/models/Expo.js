@@ -16,5 +16,6 @@ const expoSchema = new mongoose.Schema(
 );
 
 expoSchema.index({ type: 1, createdAt: -1 });
+expoSchema.index({ type: 1, name: 1, phone: 1 }); // for idempotent submission lookup
 
 export default mongoose.model("Expo", expoSchema);

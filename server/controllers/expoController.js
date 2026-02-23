@@ -1,7 +1,7 @@
 import Expo from "../models/Expo.js";
 import ExpoStats from "../models/ExpoStats.js";
 
-// @desc    Submit expo visitor form (name, phone)
+// @desc    Submit expo visitor form (name, phone). Idempotent: same name+phone returns existing record.
 // @route   POST /api/expo/submissions
 // @access  Public
 export const createSubmission = async (req, res) => {
@@ -15,10 +15,26 @@ export const createSubmission = async (req, res) => {
       });
     }
 
+    const nameTrimmed = String(name).trim();
+    const phoneTrimmed = String(phone).trim();
+
+    const existing = await Expo.findOne({
+      type: "submission",
+      name: nameTrimmed,
+      phone: phoneTrimmed,
+    });
+
+    if (existing) {
+      return res.status(201).json({
+        success: true,
+        data: { _id: existing._id, name: existing.name, phone: existing.phone },
+      });
+    }
+
     const doc = await Expo.create({
       type: "submission",
-      name: String(name).trim(),
-      phone: String(phone).trim(),
+      name: nameTrimmed,
+      phone: phoneTrimmed,
     });
 
     res.status(201).json({
