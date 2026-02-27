@@ -88,6 +88,11 @@ const inquirySchema = new mongoose.Schema({
   },
   // Payment information
   payment: {
+    // Selected plan for this inquiry (e.g. basic, pro)
+    plan: {
+      type: String,
+      enum: ["basic", "pro"],
+    },
     status: {
       type: String,
       enum: ['Pending', 'Processing', 'Completed', 'Failed', 'Refunded'],

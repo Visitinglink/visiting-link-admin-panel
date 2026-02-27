@@ -583,25 +583,40 @@ const BusinessDirectory = ({ onEditCard }) => {
     const paymentStatus = inquiry.generatedCard?.paymentStatus || "Pending";
     const isDone = paymentStatus === "Done";
 
+    // Plan now lives on the user; fall back to any card-level plan if present.
+    const rawPlan =
+      inquiry.userId?.plan || inquiry.generatedCard?.plan || null;
+    const planLabel =
+      rawPlan === "basic" ? "Basic" : rawPlan === "pro" ? "Pro" : null;
+
     return (
-      <button
-        onClick={() =>
-          handlePaymentStatusChange(inquiry, isDone ? "Pending" : "Done")
-        }
-        className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium transition-colors hover:opacity-80 ${isDone
-          ? "bg-green-100 text-green-800"
-          : "bg-yellow-100 text-yellow-800"
+      <div className="flex flex-col items-start gap-1">
+        <button
+          onClick={() =>
+            handlePaymentStatusChange(inquiry, isDone ? "Pending" : "Done")
+          }
+          className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium transition-colors hover:opacity-80 ${
+            isDone
+              ? "bg-green-100 text-green-800"
+              : "bg-yellow-100 text-yellow-800"
           }`}
-        title={`Click to change payment status to ${isDone ? "Pending" : "Done"
+          title={`Click to change payment status to ${
+            isDone ? "Pending" : "Done"
           }`}
-      >
-        {isDone ? (
-          <CheckCircle className="h-3 w-3 mr-1" />
-        ) : (
-          <DollarSign className="h-3 w-3 mr-1" />
+        >
+          {isDone ? (
+            <CheckCircle className="h-3 w-3 mr-1" />
+          ) : (
+            <DollarSign className="h-3 w-3 mr-1" />
+          )}
+          {paymentStatus}
+        </button>
+        {planLabel && (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700">
+            Plan: {planLabel}
+          </span>
         )}
-        {paymentStatus}
-      </button>
+      </div>
     );
   };
 

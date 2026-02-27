@@ -36,6 +36,30 @@ const userSchema = new mongoose.Schema(
         'Other'
       ]
     },
+    // Subscription / plan info
+    plan: {
+      type: String,
+      enum: ['free', 'basic', 'pro'],
+      default: 'free',
+    },
+    planPayment: {
+      status: {
+        type: String,
+        enum: ['Pending', 'Processing', 'Completed', 'Failed'],
+        default: 'Pending',
+      },
+      plan: {
+        type: String,
+        enum: ['basic', 'pro'],
+      },
+      amount: { type: Number },
+      currency: { type: String, default: 'INR' },
+      gateway: { type: String },
+      paymentId: { type: String },
+      orderId: { type: String },
+      paymentDate: { type: Date },
+      gatewayResponse: { type: mongoose.Schema.Types.Mixed },
+    },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true }

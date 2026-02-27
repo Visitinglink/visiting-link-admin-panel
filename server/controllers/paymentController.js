@@ -1,5 +1,8 @@
 import Inquiry from '../models/Inquiry.js';
 import Card from '../models/Card.js';
+import User from '../models/User.js';
+import Plan from '../models/Plan.js';
+import Coupon from '../models/Coupon.js';
 import crypto from 'crypto';
 import Razorpay from 'razorpay';
 
@@ -48,13 +51,27 @@ export const createPaymentOrder = async (req, res) => {
 
     // Default amount if not provided
     const paymentAmount = amount || 500; // Default ₹500
-    const orderId = `order_${inquiryId}_${Date.now()}`;
+    // Derive plan from amount (simple mapping for now)
+    // e.g. ₹3 -> basic, ₹5 -> pro
+    let plan = undefined;
+    if (typeof paymentAmount === "number") {
+      if (paymentAmount <= 1) {
+        plan = "basic";
+      } else if (paymentAmount >= 2) {
+        plan = "pro";
+      }
+    }
+    // Razorpay's receipt field has a max length of 40 characters.
+    // Build a short, deterministic receipt value tied to this inquiry.
+    const shortInquiryId = inquiryId.toString().slice(-10);
+    const shortTimestamp = Date.now().toString().slice(-8);
+    const receiptId = `inq_${shortInquiryId}_${shortTimestamp}`.slice(0, 40);
 
     // Create Razorpay order
     const razorpayOrder = await razorpay.orders.create({
       amount: paymentAmount * 100, // Amount in paise (₹1 = 100 paise)
       currency: 'INR',
-      receipt: orderId,
+      receipt: receiptId,
       notes: {
         inquiryId: inquiryId.toString(),
         customerName: inquiry.name,
@@ -64,6 +81,8 @@ export const createPaymentOrder = async (req, res) => {
 
     // Update inquiry with payment info
     inquiry.payment = {
+      ...(inquiry.payment || {}),
+      ...(plan ? { plan } : {}),
       status: 'Processing',
       amount: paymentAmount,
       currency: 'INR',
@@ -140,11 +159,15 @@ export const verifyPayment = async (req, res) => {
     };
     await inquiry.save();
 
-    // Update card payment status if card exists
+    // Update card payment status and plan if card exists
     if (inquiry.cardId) {
-      await Card.findByIdAndUpdate(inquiry.cardId, { 
-        paymentStatus: 'Done' 
-      });
+      const update = {
+        paymentStatus: 'Done',
+      };
+      if (inquiry.payment && inquiry.payment.plan) {
+        update.plan = inquiry.payment.plan;
+      }
+      await Card.findByIdAndUpdate(inquiry.cardId, update);
     }
 
     res.json({
@@ -159,6 +182,281 @@ export const verifyPayment = async (req, res) => {
     res.status(500).json({ 
       success: false, 
       error: err.message || 'Failed to verify payment' 
+    });
+  }
+};
+
+// Helper to compute payable amount for a user plan (with optional coupon)
+const computeUserPlanAmount = async ({ user, planKey, couponCode }) => {
+  const planDoc = await Plan.findOne({ key: planKey, active: true });
+  if (!planDoc) {
+    const error = new Error('Invalid or inactive plan');
+    error.code = 'INVALID_PLAN';
+    throw error;
+  }
+
+  let paymentAmount = planDoc.amount;
+
+  if (planKey === 'pro' && user.plan === 'basic') {
+    const basicPlanDoc = await Plan.findOne({ key: 'basic', active: true });
+    if (basicPlanDoc && typeof basicPlanDoc.amount === 'number') {
+      const diff = planDoc.amount - basicPlanDoc.amount;
+      if (diff > 0) {
+        paymentAmount = diff;
+      }
+    }
+  }
+
+  let appliedCoupon = null;
+
+  if (couponCode) {
+    const coupon = await Coupon.findOne({
+      code: couponCode.toUpperCase(),
+      active: true,
+    });
+
+    if (coupon) {
+      const now = new Date();
+      if (
+        (!coupon.validFrom || coupon.validFrom <= now) &&
+        (!coupon.validUntil || coupon.validUntil >= now) &&
+        (!coupon.applicablePlans ||
+          coupon.applicablePlans.length === 0 ||
+          coupon.applicablePlans.includes(planKey))
+      ) {
+        let discount = 0;
+        if (coupon.discountType === 'percentage') {
+          discount = (paymentAmount * coupon.discountValue) / 100;
+          if (coupon.maxDiscountAmount != null) {
+            discount = Math.min(discount, coupon.maxDiscountAmount);
+          }
+        } else {
+          discount = coupon.discountValue;
+        }
+        paymentAmount = Math.max(0, paymentAmount - discount);
+        appliedCoupon = {
+          code: coupon.code,
+          discountType: coupon.discountType,
+          discountValue: coupon.discountValue,
+        };
+      }
+    }
+  }
+
+  return {
+    baseAmount: planDoc.amount,
+    payableAmount: paymentAmount,
+    appliedCoupon,
+  };
+};
+
+// Create payment order for user plan (basic/pro)
+export const createUserPlanOrder = async (req, res) => {
+  try {
+    const { plan, couponCode } = req.body;
+
+    if (!req.user || !req.user.id) {
+      return res.status(401).json({
+        success: false,
+        error: 'User not authenticated',
+      });
+    }
+
+    if (!plan || !['basic', 'pro'].includes(plan)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Valid plan is required (basic or pro)',
+      });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: 'User not found',
+      });
+    }
+
+    const razorpay = getRazorpayInstance();
+    if (!razorpay) {
+      return res.status(500).json({
+        success: false,
+        error: 'Razorpay not configured. Please set RAZORPAY_KEY_ID and RAZORPAY_SECRET in environment variables',
+      });
+    }
+
+    const { payableAmount, appliedCoupon } = await computeUserPlanAmount({
+      user,
+      planKey: plan,
+      couponCode,
+    });
+
+    // Razorpay receipt (<= 40 chars)
+    const shortUserId = user._id.toString().slice(-10);
+    const shortTimestamp = Date.now().toString().slice(-8);
+    const receiptId = `usr_${shortUserId}_${shortTimestamp}`.slice(0, 40);
+
+    const razorpayOrder = await razorpay.orders.create({
+      amount: payableAmount * 100,
+      currency: 'INR',
+      receipt: receiptId,
+      notes: {
+        userId: user._id.toString(),
+        plan,
+        customerName: user.name,
+        customerEmail: user.email,
+      },
+    });
+
+    user.planPayment = {
+      status: 'Processing',
+      plan,
+      amount: payableAmount,
+      currency: 'INR',
+      gateway: 'razorpay',
+      orderId: razorpayOrder.id,
+      gatewayResponse: razorpayOrder,
+      ...(appliedCoupon ? { appliedCoupon } : {}),
+    };
+    await user.save();
+
+    res.json({
+      success: true,
+      orderId: razorpayOrder.id,
+      amount: payableAmount,
+      currency: 'INR',
+      key: process.env.RAZORPAY_KEY_ID,
+      receipt: razorpayOrder.receipt,
+    });
+  } catch (err) {
+    console.error('User plan order creation error:', err);
+    res.status(500).json({
+      success: false,
+      error: err.message || 'Failed to create user plan payment order',
+    });
+  }
+};
+
+// Verify user plan payment and update user.plan
+export const verifyUserPlanPayment = async (req, res) => {
+  try {
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body;
+
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return res.status(400).json({
+        success: false,
+        error: 'Missing payment verification parameters',
+      });
+    }
+
+    const text = `${razorpay_order_id}|${razorpay_payment_id}`;
+    const signature = crypto
+      .createHmac('sha256', process.env.RAZORPAY_SECRET)
+      .update(text)
+      .digest('hex');
+
+    if (signature !== razorpay_signature) {
+      return res.status(400).json({
+        success: false,
+        error: 'Invalid payment signature',
+      });
+    }
+
+    // Find user by planPayment.orderId
+    const user = await User.findOne({ 'planPayment.orderId': razorpay_order_id });
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: 'User not found for this payment order',
+      });
+    }
+
+    user.planPayment.status = 'Completed';
+    user.planPayment.paymentId = razorpay_payment_id;
+    user.planPayment.paymentDate = new Date();
+    user.planPayment.gatewayResponse = {
+      ...user.planPayment.gatewayResponse,
+      verification: {
+        orderId: razorpay_order_id,
+        paymentId: razorpay_payment_id,
+        signature: razorpay_signature,
+        verifiedAt: new Date(),
+      },
+    };
+
+    // Activate plan on user
+    if (user.planPayment.plan === 'basic' || user.planPayment.plan === 'pro') {
+      user.plan = user.planPayment.plan;
+    }
+    await user.save();
+
+    res.json({
+      success: true,
+      message: 'Plan payment verified successfully',
+      plan: user.plan,
+    });
+  } catch (err) {
+    console.error('User plan payment verification error:', err);
+    res.status(500).json({
+      success: false,
+      error: err.message || 'Failed to verify user plan payment',
+    });
+  }
+};
+
+// Preview user plan price (without creating Razorpay order)
+export const previewUserPlanPrice = async (req, res) => {
+  try {
+    const { plan, couponCode } = req.body;
+
+    if (!req.user || !req.user.id) {
+      return res.status(401).json({
+        success: false,
+        error: 'User not authenticated',
+      });
+    }
+
+    if (!plan || !['basic', 'pro'].includes(plan)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Valid plan is required (basic or pro)',
+      });
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        error: 'User not found',
+      });
+    }
+
+    const { baseAmount, payableAmount, appliedCoupon } = await computeUserPlanAmount({
+      user,
+      planKey: plan,
+      couponCode,
+    });
+
+    res.json({
+      success: true,
+      data: {
+        plan,
+        baseAmount,
+        amount: payableAmount,
+        ...(appliedCoupon ? { appliedCoupon } : {}),
+      },
+    });
+  } catch (err) {
+    console.error('User plan price preview error:', err);
+    if (err.code === 'INVALID_PLAN') {
+      return res.status(400).json({
+        success: false,
+        error: err.message,
+      });
+    }
+    res.status(500).json({
+      success: false,
+      error: err.message || 'Failed to preview user plan price',
     });
   }
 };

@@ -161,7 +161,7 @@ export const getInquiries = async (req, res) => {
           foreignField: "_id",
           as: "userIdPop",
           pipeline: [
-            { $project: { name: 1, email: 1, phone: 1, businessType: 1 } },
+            { $project: { name: 1, email: 1, phone: 1, businessType: 1, plan: 1 } },
           ],
         },
       },

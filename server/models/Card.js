@@ -182,6 +182,12 @@ const cardSchema = new mongoose.Schema(
       default: "Pending",
     },
 
+    // Purchased plan associated with this card (e.g. basic, pro)
+    plan: {
+      type: String,
+      enum: ["basic", "pro"],
+    },
+
     // Admin reference
     adminId: {
       type: String,

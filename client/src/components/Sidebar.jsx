@@ -7,6 +7,7 @@ import {
   UserCog,
   Calendar,
   UserPlus,
+  Tag,
 } from 'lucide-react';
 import { getAuthData } from '../api/auth';
 
@@ -24,6 +25,7 @@ const Sidebar = ({ currentPage, setCurrentPage, onLogout }) => {
     menuItems.push({ id: 'createUser', label: 'Create User', icon: UserPlus });
     menuItems.push({ id: 'admins', label: 'Admin Management', icon: UserCog });
     menuItems.push({ id: 'calendar', label: 'Calendar', icon: Calendar });
+    menuItems.push({ id: 'coupons', label: 'Coupons', icon: Tag });
   } else {
     menuItems.push({ id: 'directory', label: 'Business Directory', icon: Users });
   }
