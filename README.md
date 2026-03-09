@@ -6,12 +6,13 @@ A comprehensive digital business card generation platform with admin panel, supp
 
 - **Dynamic Card Generation**: Create cards based on configurable templates
 - **Multiple Categories**: E-commerce, Interior Designer, Makeup Artist, Travel Agent
-- **Template Types**: Static and Custom templates with different customization options
-- **Admin Panel**: Complete dashboard with statistics and management tools
+- **Template Types**: Static and custom templates with different customization options
+- **Admin Panel**: Dashboard with statistics, assignments, and management tools
 - **Public Access**: Public card generator and card viewing
 - **User Management**: Registration, authentication, and user profiles
-- **Card Saving**: Users can save and manage their favorite cards
-- **Appointment System**: Book consultations and appointments
+- **Card Saving & Analytics**: Save cards and track views, shares, downloads, likes, and shop link clicks
+- **Appointment System**: Book consultations and appointments from cards
+- **Payments & Plans**: Razorpay-powered payments, user plans, and coupons
 - **MongoDB Integration**: Scalable data storage with Mongoose ODM
 
 ## 📁 Project Structure
@@ -75,38 +76,57 @@ server/
 ├── config/
 │   └── db.js                  # Database connection configuration
 ├── controllers/               # Request handlers
-│   ├── adminController.js     # Admin panel logic
+│   ├── adminController.js       # Admin panel logic
 │   ├── appointmentController.js # Appointment management
-│   ├── authController.js      # Authentication logic
-│   ├── cardController.js      # Card CRUD operations
-│   ├── categoryController.js  # Category and template management
-│   ├── inquiryController.js   # Inquiry management
-│   ├── mediaController.js     # Media upload/management
-│   ├── submissionController.js # Form submission handling
-│   └── userController.js      # User management
+│   ├── authController.js        # Authentication logic (email/phone + Google)
+│   ├── cardController.js        # Card CRUD, analytics & counters
+│   ├── categoryController.js    # Category and template management
+│   ├── inquiryController.js     # Inquiry management & stats
+│   ├── mediaController.js       # Media upload/management
+│   ├── paymentController.js     # Razorpay payments for inquiries and plans
+│   ├── planController.js        # Public plans/pricing
+│   ├── couponController.js      # Admin coupon management
+│   ├── detailsController.js     # Extra details forms (token-based)
+│   ├── contactController.js     # Per-user contacts
+│   ├── expoController.js        # Expo landing page submissions & clicks
+│   ├── submissionController.js  # Form submission handling
+│   └── userController.js        # User management
 ├── middleware/
 │   └── authMiddleware.js      # Authentication middleware
 ├── models/                    # Mongoose schemas
-│   ├── Admin.js               # Admin user model
-│   ├── Appointment.js         # Appointment model
-│   ├── Card.js                # Card data model
-│   ├── Category.js            # Category and template model
-│   ├── Inquiry.js             # Inquiry model
-│   ├── Media.js             # Media model
-│   ├── Submission.js          # Form submission model
-│   ├── Template.js            # Legacy template model
-│   └── User.js                # User authentication model
+│   ├── Admin.js           # Admin user model
+│   ├── Appointment.js     # Appointment model
+│   ├── Card.js            # Card data & analytics model
+│   ├── Category.js        # Category and template model
+│   ├── Contact.js         # Per-user contacts
+│   ├── Coupon.js          # Discount coupons for plans/payments
+│   ├── Details.js         # Extra details submitted via token links
+│   ├── Expo.js            # Expo submissions
+│   ├── ExpoStats.js       # Aggregated expo click stats
+│   ├── Inquiry.js         # Inquiry model
+│   ├── Media.js           # Media model
+│   ├── PinnedInquiry.js   # Pinned inquiries for admin focus
+│   ├── Plan.js            # User plans/pricing
+│   ├── Submission.js      # Generic submission model
+│   ├── Templte.js         # Legacy template model
+│   └── User.js            # User authentication model
 ├── routes/                    # API routes
-│   ├── adminRoutes.js         # Admin panel endpoints
+│   ├── adminRoutes.js       # Admin panel endpoints
 │   ├── appointmentRoutes.js  # Appointment endpoints
-│   ├── authRoutes.js          # Authentication endpoints
-│   ├── cardRoutes.js          # Card management endpoints
-│   ├── categoryRoutes.js      # Category endpoints
-│   ├── inquiryRoutes.js       # Inquiry endpoints
-│   ├── index.js               # Main router configuration
-│   ├── mediaRoutes.js         # Media endpoints
-│   ├── submissionRoutes.js    # Form submission endpoints
-│   └── userRoutes.js          # User management endpoints
+│   ├── authRoutes.js         # Authentication endpoints
+│   ├── cardRoutes.js         # Card management, analytics & counters
+│   ├── categoryRoutes.js     # Category endpoints
+│   ├── contactRoutes.js      # Contact endpoints
+│   ├── couponRoutes.js       # Coupon endpoints (admin)
+│   ├── detailsRoutes.js      # Token-based extra details endpoints
+│   ├── expoRoutes.js         # Expo campaign endpoints
+│   ├── inquiryRoutes.js      # Inquiry endpoints
+│   ├── mediaRoutes.js        # Media endpoints
+│   ├── paymentRoutes.js      # Payment & Razorpay endpoints
+│   ├── planRoutes.js         # Public plans endpoints
+│   ├── submissionRoutes.js   # Form submission endpoints
+│   ├── userRoutes.js         # User management endpoints
+│   └── index.js              # Main router configuration
 ├── services/                  # External services
 │   ├── cloudinary.js          # Cloudinary integration
 │   └── emailService.js        # Email notification service
@@ -151,6 +171,11 @@ NODE_ENV=development
 CLOUDINARY_CLOUD_NAME=your-cloudinary-cloud-name
 CLOUDINARY_API_KEY=your-cloudinary-api-key
 CLOUDINARY_API_SECRET=your-cloudinary-api-secret
+RAZORPAY_KEY_ID=your-razorpay-key-id
+RAZORPAY_SECRET=your-razorpay-secret
+GOOGLE_CLIENT_ID=your-google-oauth-client-id
+EMAIL_USER=your-notification-email@gmail.com
+EMAIL_PASS=your-email-app-password
 ```
 
 Create a `.env` file in the client directory:

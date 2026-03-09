@@ -194,9 +194,41 @@ http://localhost:5000/api
   }
   ```
 
+### 6. Link Credentials (email/phone + password)
+- **POST** `/api/auth/link-credentials`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Link an email/phone + password login to an existing account (e.g. Google-only users).
+
+### 7. Mint Short-Lived Auth Code
+- **POST** `/api/auth/mint-code`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Generate a short-lived auth code that can be exchanged for a JWT on another device.
+
+### 8. Exchange Auth Code
+- **POST** `/api/auth/exchange-code`
+- **Description**: Exchange a previously minted auth code for a JWT.
+
+### 9. Google OAuth Login
+- **POST** `/api/auth/google`
+- **Description**: Login or register using a Google ID token.
+- **Body** (simplified):
+  ```json
+  {
+    "idToken": "google-id-token"
+  }
+  ```
+
 ## 👥 User Management Endpoints
 
-### 1. Get All Users
+### 1. Create User (public)
+- **POST** `/api/users`
+- **Description**: Create a user record (used by admin tools or linked flows).
+
+### 2. Find or Create User (public)
+- **POST** `/api/users/find-or-create`
+- **Description**: Find an existing user by email (and optionally phone) or create a new one.
+
+### 3. Get All Users
 - **GET** `/api/users`
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Get paginated list of users
@@ -204,65 +236,53 @@ http://localhost:5000/api
   - `page`: Page number (default: 1)
   - `limit`: Items per page (default: 10)
   - `search`: Search by name or email
-- **Response**:
-  ```json
-  {
-    "success": true,
-    "data": {
-      "users": [/* array of users */],
-      "pagination": {
-        "currentPage": 1,
-        "totalPages": 5,
-        "totalUsers": 50,
-        "hasNext": true,
-        "hasPrev": false
-      }
-    }
-  }
-  ```
 
-### 2. Get User by ID
+### 4. Bulk Delete Users
+- **POST** `/api/users/bulk-delete`
+- **Headers**: `Authorization: Bearer <token>` (admin)
+- **Description**: Bulk delete multiple users (with safety checks).
+
+### 5. Get User by ID
 - **GET** `/api/users/:id`
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Get specific user with populated data
 
-### 3. Update User
+### 6. Update User
 - **PUT** `/api/users/:id`
 - **Headers**: `Authorization: Bearer <token>`
-- **Description**: Update user information
-- **Body**:
-  ```json
-  {
-    "name": "Updated Name",
-    "email": "newemail@example.com",
-    "phone": "+9876543210",
-    "businessType": "Interior Designer",
-    "isActive": true
-  }
-  ```
+- **Description**: Update user information (name, email, phone, businessType, isActive)
 
-### 4. Delete User
+### 7. Delete User
 - **DELETE** `/api/users/:id`
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Delete user (cannot delete users with existing inquiries)
 
-### 5. Get User's Saved Cards
+### 8. Get User's Inquiries
+- **GET** `/api/users/:id/inquiries`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Get inquiries belonging to a user.
+
+### 9. Get User Stats
+- **GET** `/api/users/:id/stats`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Get aggregate stats for a user (inquiries, cards, appointments).
+
+### 10. Get User's Saved Cards
 - **GET** `/api/users/:id/saved-cards`
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Get all cards saved by a specific user
 
-### 6. Save Card for User
+### 11. Get User's Appointments
+- **GET** `/api/users/:id/appointments`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Get appointments created by or for a specific user.
+
+### 12. Save Card for User
 - **POST** `/api/users/:id/save-card`
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Save a card for a specific user
-- **Body**:
-  ```json
-  {
-    "cardId": "card_object_id"
-  }
-  ```
 
-### 7. Remove Saved Card
+### 13. Remove Saved Card
 - **DELETE** `/api/users/:id/saved-cards/:cardId`
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Remove a card from user's saved cards
@@ -366,6 +386,27 @@ http://localhost:5000/api
   }
   ```
 
+### 7. Create Inquiry for User (admin)
+- **POST** `/api/inquiries/admin/create-for-user`
+- **Headers**: `Authorization: Bearer <token>` (superadmin)
+- **Description**: Create an inquiry on behalf of a specific user (by userId).
+
+### 8. Bulk Delete Inquiries (admin)
+- **POST** `/api/inquiries/bulk-delete`
+- **Headers**: `Authorization: Bearer <token>` (admin/superadmin)
+- **Description**: Bulk delete inquiries after password confirmation.
+
+### 9. Pin/Unpin Inquiry
+- **POST** `/api/inquiries/:id/pin`
+- **POST** `/api/inquiries/:id/unpin`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Mark an inquiry as pinned/unpinned for admin focus.
+
+### 10. Update Inquiry Payment Status
+- **PUT** `/api/inquiries/:id/payment-status`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Update payment status metadata attached to an inquiry.
+
 ## 📅 Appointment Management Endpoints
 
 ### 1. Create Appointment
@@ -441,12 +482,26 @@ http://localhost:5000/api
   }
   ```
 
+### 7. Get Appointments by User
+- **GET** `/api/appointments/user/:userId`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Get all appointments for a given user.
+
+### 8. Get User Appointment Summary
+- **GET** `/api/appointments/user/:userId/summary`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Aggregated appointment summary for a user.
+
+### 9. Get Appointments by Card
+- **GET** `/api/appointments/card/:cardId`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Get all appointments created from a specific card.
+
 ## 🎨 Card Management Endpoints
 
 ### 1. Get All Cards
 - **GET** `/api/cards`
-- **Headers**: `Authorization: Bearer <token>`
-- **Description**: Get paginated list of cards
+- **Description**: Get public cards or filtered cards
 - **Query Parameters**:
   - `page`: Page number (default: 1)
   - `limit`: Items per page (default: 10)
@@ -455,7 +510,6 @@ http://localhost:5000/api
 
 ### 2. Get Card by ID
 - **GET** `/api/cards/:id`
-- **Headers**: `Authorization: Bearer <token>`
 - **Description**: Get specific card details
 
 ### 3. Create Card
@@ -489,6 +543,41 @@ http://localhost:5000/api
 - **DELETE** `/api/cards/:id`
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Delete card
+
+### 6. Toggle Card Public Status
+- **PATCH** `/api/cards/:id/toggle-public`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Toggle a card between public and private visibility.
+
+### 7. Get Card Analytics
+- **GET** `/api/cards/:id/analytics`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Get view/share/download/like counts and other analytics for a card.
+
+### 8. Card Interaction Counters (public)
+- **POST** `/api/cards/:id/view`
+- **POST** `/api/cards/:id/share`
+- **POST** `/api/cards/:id/download`
+- **POST** `/api/cards/:id/like`
+- **POST** `/api/cards/:id/shoplink-click`
+- **Description**: Increment counters for card interactions (no auth; used by public viewer).
+
+### 9. Card Payment Status
+- **PATCH** `/api/cards/:cardId/payment-status`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Update a card's paymentStatus field.
+
+### 10. Catalogue PDF
+- **GET** `/api/cards/catalogue`
+- **Description**: Stream a catalogue PDF by Cloudinary URL (preview/unsaved).
+- **GET** `/api/cards/:id/catalogue`
+- **Description**: Stream a catalogue PDF generated for a specific card.
+
+### 11. Lookup by Submission / Client
+- **GET** `/api/cards/submission/:submissionId`
+- **Description**: Get a card by submission ID.
+- **GET** `/api/cards/client/:clientId`
+- **Description**: Get a card by client/inquiry ID.
 
 ## 📁 Category Management Endpoints
 
@@ -565,6 +654,156 @@ http://localhost:5000/api
 - **DELETE** `/api/media/:id`
 - **Headers**: `Authorization: Bearer <token>`
 - **Description**: Delete media file
+
+### 5. Upload Multiple Media
+- **POST** `/api/media/upload-multiple`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Upload multiple files (supports larger/video files).
+
+### 6. Delete Multiple Media
+- **POST** `/api/media/delete-multiple`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Bulk delete multiple media items.
+
+### 7. Rename Folder
+- **POST** `/api/media/rename-folder`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Rename a folder in the media library (Cloudinary).
+
+## 💳 Payment & Plan Endpoints
+
+### 1. Create Payment Order (Inquiry)
+- **POST** `/api/payments/create-order`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Create a Razorpay order linked to an inquiry.
+
+### 2. Verify Payment (Inquiry)
+- **POST** `/api/payments/verify`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Verify a completed Razorpay payment for an inquiry.
+
+### 3. Get Payment Status
+- **GET** `/api/payments/status/:inquiryId`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Get payment status for a specific inquiry.
+
+### 4. User Plan Payments
+- **POST** `/api/payments/user-plan/create-order`
+- **POST** `/api/payments/user-plan/verify`
+- **POST** `/api/payments/user-plan/preview`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Create/verify Razorpay orders for user plans, or preview pricing.
+
+### 5. Razorpay Webhook
+- **POST** `/api/payments/webhook`
+- **Description**: Razorpay webhook (no auth; signature-verified on the server).
+
+### 6. Public Plans
+- **GET** `/api/plans`
+- **Description**: Get active public plans for pricing display.
+
+## 🎟 Coupon Endpoints
+
+> All coupon endpoints require admin-panel authentication (superadmin).
+
+### 1. List Coupons
+- **GET** `/api/coupons`
+
+### 2. Create Coupon
+- **POST** `/api/coupons`
+
+### 3. Delete Coupon
+- **DELETE** `/api/coupons/:id`
+
+## 🛠 Admin Panel Endpoints
+
+> These endpoints use an admin-panel token (`authenticateToken`) and often require **superadmin**.
+
+### 1. Admin Management
+- **GET** `/api/admins` – list admins (superadmin)
+- **GET** `/api/admins/:id` – get admin by ID (superadmin)
+- **POST** `/api/admins` – create admin (superadmin)
+- **PUT** `/api/admins/:id` – update admin (superadmin)
+- **DELETE** `/api/admins/:id` – delete admin (superadmin)
+
+### 2. Admin Inquiry Assignment
+- **PUT** `/api/admins/assign/:inquiryId` – assign an inquiry to an admin.
+- **GET** `/api/admins/inquiries/:adminName` – get inquiries assigned to a specific admin.
+- **GET** `/api/admins/calendar-stats` – calendar-style stats for admins.
+
+## 📇 Contact Endpoints
+
+### 1. Create Contact
+- **POST** `/api/contacts`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Create a contact linked to a user.
+
+### 2. Get Contacts for User
+- **GET** `/api/contacts/user/:userId`
+- **Headers**: `Authorization: Bearer <token>`
+
+### 3. Update Contact
+- **PUT** `/api/contacts/:contactId`
+- **Headers**: `Authorization: Bearer <token>`
+
+### 4. Delete Contact
+- **DELETE** `/api/contacts/:contactId`
+- **Headers**: `Authorization: Bearer <token>`
+
+## 🧾 Details (Extra Info) Endpoints
+
+### 1. Get Details by Token (public)
+- **GET** `/api/details/by-token/:token`
+- **Description**: Fetch extra-details form configuration using a token (for public flows).
+
+### 2. Submit Details by Token (public)
+- **POST** `/api/details/submit-by-token/:token`
+- **Description**: Submit extra details using a tokenized link.
+
+### 3. Get Details for Card
+- **GET** `/api/details/for-card/:cardId`
+- **Headers**: `Authorization: Bearer <token>`
+
+### 4. Ensure Details Token for Card
+- **POST** `/api/details/ensure-token/:cardId`
+- **Headers**: `Authorization: Bearer <token>`
+- **Description**: Create or return a tokenized link for collecting extra details for a card.
+
+### 5. Mark Details as Applied
+- **PATCH** `/api/details/:id/applied`
+- **Headers**: `Authorization: Bearer <token>`
+
+## 📨 Submission Endpoints
+
+> Generic submission model used for internal tools and integrations.
+
+### 1. List Submissions
+- **GET** `/api/submissions`
+
+### 2. Get Submission by ID
+- **GET** `/api/submissions/:id`
+
+### 3. Create Submission
+- **POST** `/api/submissions`
+
+### 4. Update Submission
+- **PUT** `/api/submissions/:id`
+
+### 5. Delete Submission
+- **DELETE** `/api/submissions/:id`
+
+## 🎪 Expo Campaign Endpoints
+
+> Used by the separate expo landing page for tracking interest and clicks.
+
+### 1. Expo Submissions
+- **POST** `/api/expo/submissions`
+- **Description**: Create a submission from the expo landing page.
+
+### 2. Track Clicks
+- **POST** `/api/expo/clicks/bookmyshow`
+- **POST** `/api/expo/clicks/razorpay`
+- **Description**: Track specific outbound CTA clicks from the expo page.
 
 ## 🔧 Validation Rules
 
